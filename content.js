@@ -191,6 +191,13 @@ async function initDualSubs(detail, settings) {
             if (!res.ok) return null; 
             
             const originalData = await res.json();
+
+            // ✨ 核心修复：拿到字幕链接后，立刻销毁后台临时创建的日配 Session Token，将唯一的播放名额还给主视频（英配）
+            if (originalData.assetId && originalData.token) {
+                const deleteUrl = `https://www.crunchyroll.com/playback/v1/token/${originalData.assetId}/${originalData.token}`;
+                fetch(deleteUrl, { method: 'DELETE', headers: safeHeaders }).catch(() => {});
+            }
+
             return findTrackInManifest(originalData, lang, preferCaptions);
         } catch (e) { return null; }
     };
