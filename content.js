@@ -167,7 +167,7 @@ async function initDualSubs(detail, settings) {
         }
         if (!targetVersion || !targetVersion.guid || !url) return null;
         
-        const currentGuidMatch = url.match(/\/v3\/([^\/]+)\//);
+        const currentGuidMatch = url.match(/\/(?:v3|v2\/manifest)\/([^\/]+)\//);
         if (currentGuidMatch && currentGuidMatch[1] === targetVersion.guid) {
             return findTrackInManifest(data, lang, preferCaptions);
         }
@@ -178,7 +178,7 @@ async function initDualSubs(detail, settings) {
             await new Promise(r => setTimeout(r, 2500));
         }
 
-        const newUrl = url.replace(/\/v3\/[^\/]+\//, `/v3/${targetVersion.guid}/`);
+        const newUrl = url.replace(/\/(v3|v2\/manifest)\/[^\/]+\//, `/$1/${targetVersion.guid}/`);
         const fetchUrl = newUrl.includes('?') ? newUrl + '&cr_cross_track=1' : newUrl + '?cr_cross_track=1';
         
         try {
@@ -191,13 +191,6 @@ async function initDualSubs(detail, settings) {
             if (!res.ok) return null; 
             
             const originalData = await res.json();
-
-            // 阅后即焚，销毁并发后台 Token
-            if (originalData.assetId && originalData.token) {
-                const deleteUrl = `https://www.crunchyroll.com/playback/v1/token/${originalData.assetId}/${originalData.token}`;
-                fetch(deleteUrl, { method: 'DELETE', headers: safeHeaders }).catch(()=>{});
-            }
-
             return findTrackInManifest(originalData, lang, preferCaptions);
         } catch (e) { return null; }
     };
