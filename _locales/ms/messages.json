@@ -208,5 +208,11 @@
     },
     "lang_ms_my": {
         "message": "Malay (ms-MY)"
+    },
+    "rpm_limit_label": {
+        "message": "Had Kadar RPM"
+    },
+    "rpm_value_label": {
+        "message": "Maks permintaan/min:"
     }
 }

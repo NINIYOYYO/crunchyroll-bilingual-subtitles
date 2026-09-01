@@ -208,5 +208,11 @@
     },
     "lang_ms_my": {
         "message": "Malay (ms-MY)"
+    },
+    "rpm_limit_label": {
+        "message": "RPM レート制限"
+    },
+    "rpm_value_label": {
+        "message": "毎分最大リクエスト数:"
     }
 }

@@ -208,5 +208,11 @@
     },
     "lang_ms_my": {
         "message": "Malay (ms-MY)"
+    },
+    "rpm_limit_label": {
+        "message": "حد معدل RPM"
+    },
+    "rpm_value_label": {
+        "message": "الحد الأقصى للطلبات/الدقيقة:"
     }
 }

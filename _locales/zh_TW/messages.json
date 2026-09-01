@@ -220,5 +220,11 @@
     },
     "lang_ms_my": {
         "message": "马来语 (ms-MY)"
+    },
+    "rpm_limit_label": {
+        "message": "RPM 速率限制"
+    },
+    "rpm_value_label": {
+        "message": "每分鐘最大請求數:"
     }
 }

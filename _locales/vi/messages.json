@@ -208,5 +208,11 @@
     },
     "lang_ms_my": {
         "message": "Malay (ms-MY)"
+    },
+    "rpm_limit_label": {
+        "message": "Giới hạn tốc độ RPM"
+    },
+    "rpm_value_label": {
+        "message": "Yêu cầu tối đa/phút:"
     }
 }

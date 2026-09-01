@@ -15,6 +15,8 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("label-effort").textContent = chrome.i18n.getMessage("reasoning_effort_label");
     document.getElementById("label-streaming").textContent = chrome.i18n.getMessage("streaming_label");
     document.getElementById("label-autorepair").textContent = chrome.i18n.getMessage("auto_repair_label");
+    document.getElementById("label-rpm-limit").textContent = chrome.i18n.getMessage("rpm_limit_label") || "RPM Rate Limit";
+    document.getElementById("label-rpm-value").textContent = chrome.i18n.getMessage("rpm_value_label") || "Max Requests/Min:";
     document.getElementById("label-batch").textContent = chrome.i18n.getMessage("batch_size_label");
     document.getElementById("label-concurrency").textContent = chrome.i18n.getMessage("concurrency_label");
     saveBtn.textContent = chrome.i18n.getMessage("save_button");
@@ -28,6 +30,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const langSelect = document.getElementById("lang-select");
     const modeSelect = document.getElementById("mode-select");
     const engineSelectEl = document.getElementById("engine-select");
+    const rpmLimitToggle = document.getElementById("rpm-limit-toggle");
+    const rpmInputContainer = document.getElementById("rpm-input-container");
+    const rpmValueInput = document.getElementById("rpm-value");
 
     // Set option texts (keep values unchanged)
     // Note: lang options are already set via __MSG__ in HTML attributes if needed,
@@ -56,6 +61,10 @@ document.addEventListener("DOMContentLoaded", () => {
         aiFields.style.display = engineSelect.value === "custom_llm" ? "block" : "none";
     };
 
+    rpmLimitToggle.addEventListener("change", () => {
+        rpmInputContainer.style.display = rpmLimitToggle.checked ? "flex" : "none";
+    });
+
     chrome.storage.local.get({
         secondLang: "zh-CN",
         transMode: "fallback",
@@ -67,7 +76,9 @@ document.addEventListener("DOMContentLoaded", () => {
         concurrency: 3,
         reasoningEnabled: true,
         streaming: true,
-        autoRepairEnabled: true
+        autoRepairEnabled: true,
+        rpmLimitEnabled: false,
+        rpmValue: 20
     }, (s) => {
         langSelect.value = s.secondLang || "zh-CN";
         modeSelect.value = s.transMode || "fallback";
@@ -80,6 +91,9 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("reasoning-toggle").checked = s.reasoningEnabled !== false;
         document.getElementById("streaming-toggle").checked = s.streaming !== false;
         document.getElementById("autorepair-toggle").checked = s.autoRepairEnabled !== false;
+        rpmLimitToggle.checked = s.rpmLimitEnabled === true;
+        rpmValueInput.value = s.rpmValue || 20;
+        rpmInputContainer.style.display = s.rpmLimitEnabled ? "flex" : "none";
         updateVisibility();
     });
 
@@ -97,7 +111,9 @@ document.addEventListener("DOMContentLoaded", () => {
             concurrency: parseInt(document.getElementById("concurrency").value) || 3,
             reasoningEnabled: document.getElementById("reasoning-toggle").checked,
             streaming: document.getElementById("streaming-toggle").checked,
-            autoRepairEnabled: document.getElementById("autorepair-toggle").checked
+            autoRepairEnabled: document.getElementById("autorepair-toggle").checked,
+            rpmLimitEnabled: rpmLimitToggle.checked,
+            rpmValue: parseInt(rpmValueInput.value) || 20
         };
 
         saveBtn.disabled = true;

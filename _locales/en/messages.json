@@ -259,5 +259,11 @@
     },
     "lang_tl_ph": {
         "message": "Tagalog (tl-PH)"
+    },
+    "rpm_limit_label": {
+        "message": "RPM Rate Limit"
+    },
+    "rpm_value_label": {
+        "message": "Max Requests/Min:"
     }
 }

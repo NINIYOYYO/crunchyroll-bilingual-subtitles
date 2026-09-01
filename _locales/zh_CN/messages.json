@@ -256,5 +256,11 @@
     },
     "lang_tl_ph": {
         "message": "他加禄语 (tl-PH)"
+    },
+    "rpm_limit_label": {
+        "message": "RPM 速率限制"
+    },
+    "rpm_value_label": {
+        "message": "每分钟最大请求数:"
     }
 }

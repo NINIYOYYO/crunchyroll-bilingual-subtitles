@@ -22,8 +22,38 @@ const DEFAULT_SETTINGS = {
     subBgOpacity: 65,
     subTop: "auto",
     subLeft: "0",
-    subWidth: "100%"
+    subWidth: "100%",
+    rpmLimitEnabled: false,
+    rpmValue: 20
 };
+
+// 全局请求时间戳记录，用于 60 秒滑动窗口限速
+const requestTimestamps = [];
+
+/**
+ * 获取 RPM 速率配额：当启用限流时，严格保证过去 60 秒内的请求数不超过 rpmValue。
+ */
+async function acquireRateLimitPermit(rpmLimitEnabled, rpmValue) {
+    if (!rpmLimitEnabled || !rpmValue || rpmValue <= 0) return;
+
+    while (true) {
+        const now = Date.now();
+        // 清理 60 秒以前的旧时间戳
+        while (requestTimestamps.length > 0 && now - requestTimestamps[0] >= 60000) {
+            requestTimestamps.shift();
+        }
+
+        if (requestTimestamps.length < rpmValue) {
+            requestTimestamps.push(Date.now());
+            return;
+        }
+
+        // 达到 RPM 上限，计算需要等待多长时间（直到最早的时间戳超出 60 秒）
+        const oldest = requestTimestamps[0];
+        const waitMs = Math.max(100, 60000 - (now - oldest) + 50);
+        await new Promise(r => setTimeout(r, waitMs));
+    }
+}
 
 const translationCache = {};
 let activeEpisodeSession = {
@@ -626,7 +656,7 @@ function setupContainerAndListen(video, playerContainer, parsedSubs, useAI, sett
     }
 
     /**
-     * 连续预加载逻辑：按绝对 cueId 进行过滤预载，绑定 SessionId。
+     * 连续预加载逻辑：按绝对 cueId 进行过滤预载，采用【滑动窗口动态工作池】+【RPM 速率限制】。
      */
     const runContinuousPreload = async () => {
         if (!useAI || isPreloading) return;
@@ -659,18 +689,35 @@ function setupContainerAndListen(video, playerContainer, parsedSubs, useAI, sett
 
             if (uncachedCues.length === 0) break;
 
-            const targetCues = uncachedCues.slice(0, BATCH_SIZE * MAX_CONCURRENCY);
             const chunks = [];
-            for (let i = 0; i < targetCues.length; i += BATCH_SIZE) {
-                const batchItems = targetCues.slice(i, i + BATCH_SIZE).map(c => ({ id: c.cueId, text: c.text }));
+            for (let i = 0; i < uncachedCues.length; i += BATCH_SIZE) {
+                const batchItems = uncachedCues.slice(i, i + BATCH_SIZE).map(c => ({ id: c.cueId, text: c.text }));
                 chunks.push(batchItems);
             }
 
-            const promises = chunks.map(chunk => requestBatch(chunk));
+            // ✨ 经典独立 Worker Pool 并发工作池：取消 Promise.all 死等，任何一个 Worker 跑完立刻领取下一个批次
+            let chunkIndex = 0;
+            const workers = [];
 
-            await Promise.all(promises);
+            for (let w = 0; w < MAX_CONCURRENCY; w++) {
+                workers.push((async () => {
+                    while (chunkIndex < chunks.length) {
+                        if (currentSessionId !== activeEpisodeSession.id || activeEpisodeSession.isCancelled) break;
+                        const chunk = chunks[chunkIndex++];
+
+                        // 检查并获取 RPM 速率配额（若开启）
+                        await acquireRateLimitPermit(settings.rpmLimitEnabled, settings.rpmValue);
+                        if (currentSessionId !== activeEpisodeSession.id || activeEpisodeSession.isCancelled) break;
+
+                        await requestBatch(chunk);
+                    }
+                })());
+            }
+
+            await Promise.all(workers);
+
             if (currentSessionId !== activeEpisodeSession.id || activeEpisodeSession.isCancelled) break;
-            await new Promise(r => setTimeout(r, 1000));
+            await new Promise(r => setTimeout(r, 500));
         }
 
         isPreloading = false;
