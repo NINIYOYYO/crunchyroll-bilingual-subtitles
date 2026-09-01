@@ -355,7 +355,7 @@ function extractPartialTranslations(content, count) {
 
 async function handleBatchTranslation(lines, settings) {
     const { secondLang, transEngine, apiUrl, aiModel, apiKey, reasoningEnabled } = settings;
-    const MAX_RETRIES = 3; // max retries: 3
+    const MAX_RETRIES = 4; // 增加重试上限到 4 次，应对 OpenRouter 上游 502 节点抖动
 
     if (transEngine === 'custom_llm' && apiUrl) {
         const payload = buildTranslationPayload(lines, settings);
@@ -383,6 +383,15 @@ async function handleBatchTranslation(lines, settings) {
                 }
 
                 const data = await res.json();
+                
+                // ✨ 核心修复：就算 HTTP 状态码是 200 OK，也要校验 JSON 内部是否包裹了 error 对象（如 OpenRouter 返回的上游 Nvidia 502 错误）
+                if (data && data.error) {
+                    const errObj = data.error;
+                    const errMsg = (errObj && errObj.message) ? errObj.message : JSON.stringify(errObj);
+                    const errCode = (errObj && errObj.code) ? errObj.code : 502;
+                    throw new Error(`HTTP ${errCode}: ${errMsg}`);
+                }
+
                 if (!data.choices || !data.choices[0] || !data.choices[0].message) {
                     throw new Error("Interface returned malformed data, missing choices[0].message");
                 }
@@ -411,11 +420,13 @@ async function handleBatchTranslation(lines, settings) {
                 // 如果已经达到最大重试次数，抛出最终错误
                 if (attempt === MAX_RETRIES) break;
 
-                // 计算退避延迟 (Exponential Backoff)，如果是 429 错误则惩罚时间翻倍
-                let delay = 1000 * attempt;
-                if (e.message.includes('429')) delay = 2500 * attempt;
+                // 计算退避延迟 (Exponential Backoff)，如果是 429 或 502/503 错误则惩罚时间翻倍
+                let delay = 1500 * attempt;
+                if (e.message.includes('429') || e.message.includes('502') || e.message.includes('503') || e.message.includes('overloaded')) {
+                    delay = 2000 * attempt;
+                }
 
-                console.warn(`[CR Bilingual Subtitles] Model request failed or misaligned, retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_RETRIES})`, e.message);
+                console.warn(`[CR Bilingual Subtitles] Model request failed or overloaded, retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_RETRIES})`, e.message);
                 await new Promise(r => setTimeout(r, delay));
             }
         }
@@ -567,11 +578,17 @@ async function handleStreamTranslation(lines, settings, port) {
             if (!gotSSE) {
                 try {
                     const env = JSON.parse(rawBody);
+                    if (env && env.error) {
+                        const errObj = env.error;
+                        const errMsg = (errObj && errObj.message) ? errObj.message : JSON.stringify(errObj);
+                        const errCode = (errObj && errObj.code) ? errObj.code : 502;
+                        throw new Error(`HTTP ${errCode}: ${errMsg}`);
+                    }
                     const content = (env.choices && env.choices[0] && env.choices[0].message && env.choices[0].message.content) || '';
                     if (!content) throw new Error('No content in response');
                     fullContent = content;
                 } catch (e) {
-                    throw new Error('Streaming unsupported and response is not a valid chat completion');
+                    throw e;
                 }
             }
 
@@ -606,10 +623,12 @@ async function handleStreamTranslation(lines, settings, port) {
             }
             if (attempt === MAX_RETRIES) break;
 
-            let delay = 1000 * attempt;
-            if (e.message.includes('429')) delay = 2500 * attempt;
+            let delay = 1500 * attempt;
+            if (e.message.includes('429') || e.message.includes('502') || e.message.includes('503') || e.message.includes('overloaded')) {
+                delay = 2000 * attempt;
+            }
 
-            console.warn(`[CR Bilingual Subtitles] Stream request failed or misaligned, retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_RETRIES})`, e.message);
+            console.warn(`[CR Bilingual Subtitles] Stream request failed or overloaded, retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_RETRIES})`, e.message);
             await new Promise(r => setTimeout(r, delay));
         }
     }
