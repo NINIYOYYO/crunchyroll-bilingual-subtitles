@@ -219,10 +219,18 @@ function parseJsonTranslations(content, lines) {
 
         for (let i = 0; i < lines.length; i++) {
             const id = getItemId(lines[i], i);
-            const translatedLine = parsedObj[id] !== undefined ? parsedObj[id] : (parsedObj[i] !== undefined ? parsedObj[i] : parsedObj[String(i)]);
-            if (translatedLine !== undefined && translatedLine !== null && String(translatedLine).trim() !== "") {
-                translatedArray[i] = String(translatedLine).trim();
-                validKeysCount++;
+            let translatedLine = parsedObj[id] !== undefined ? parsedObj[id] : (parsedObj[i] !== undefined ? parsedObj[i] : parsedObj[String(i)]);
+            if (translatedLine !== undefined && translatedLine !== null) {
+                if (typeof translatedLine === 'object') {
+                    translatedLine = translatedLine.translation || translatedLine.text || translatedLine.target || translatedLine.content || JSON.stringify(translatedLine);
+                }
+                const str = String(translatedLine).trim();
+                if (str !== "" && str !== "[object Object]") {
+                    translatedArray[i] = str;
+                    validKeysCount++;
+                } else {
+                    missingIndices.push(i);
+                }
             } else {
                 missingIndices.push(i);
             }

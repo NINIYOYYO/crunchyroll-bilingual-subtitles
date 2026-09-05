@@ -555,11 +555,24 @@ function setupContainerAndListen(video, playerContainer, parsedSubs, useAI, sett
             return;
         }
         const activeCues = currentActiveSubs;
-        const fmt = (t) => t.replace(/\n/g, '<br>').replace(/\\n/g, '<br>');
+        const fmt = (t) => {
+            if (t == null) return '';
+            if (typeof t === 'object') {
+                if (typeof t.translation === 'string') t = t.translation;
+                else if (typeof t.text === 'string') t = t.text;
+                else if (typeof t.target === 'string') t = t.target;
+                else if (typeof t.content === 'string') t = t.content;
+                else if (Array.isArray(t)) t = t.join('\n');
+                else {
+                    try { t = JSON.stringify(t); } catch (_) { t = String(t); }
+                }
+            }
+            return String(t).replace(/\n/g, '<br>').replace(/\\n/g, '<br>');
+        };
         const parts = activeCues.map(sub => {
             const id = sub.cueId !== undefined ? sub.cueId : sub.text;
-            if (translationCache[id]) return fmt(translationCache[id]);
-            if (translationCache[sub.text]) return fmt(translationCache[sub.text]);
+            if (translationCache[id] != null) return fmt(translationCache[id]);
+            if (translationCache[sub.text] != null) return fmt(translationCache[sub.text]);
             const sp = streamingCache[id] || streamingCache[sub.text];
             if (sp != null) return fmt(sp) + '▌'; // 仍在生成中，加光标提示
             return `<span style="color:#888;font-size:16px;">…</span>`;
