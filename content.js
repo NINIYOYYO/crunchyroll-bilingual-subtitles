@@ -92,13 +92,48 @@ function resetSubtitlePipeline() {
     });
 }
 
-// 信号 A：前端点击即时响应（0ms 清屏与作废旧请求）
+/**
+ * 校验点击事件是否真正属于离开当前集的切集导航操作。
+ * 严格过滤纯 UI 抽屉展开按钮、辅助按键新标签页打开以及对当前集自身的点击。
+ *
+ * @param {MouseEvent} event - 鼠标点击事件对象。
+ * @returns {boolean} 若确认为有效切集导航则返回 true，否则返回 false。
+ */
+function isGenuineEpisodeNavigation(event) {
+    if (!event || event.button !== 0) return false;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return false;
+
+    // 显式排除纯 UI 展开面板与抽屉按钮（如查看更多剧集按钮）
+    if (event.target.closest('[data-t="see-more-episodes-btn"]')) {
+        return false;
+    }
+
+    // 明确的下一集/上一集导航按钮
+    if (event.target.closest('[data-testid="next-episode-button"]') || event.target.closest('.erc-prev-next-episode')) {
+        return true;
+    }
+
+    // 剧集超链接检查：确保其指向不同的具体剧集页面
+    const watchAnchor = event.target.closest('a[href*="/watch/"]');
+    if (watchAnchor && watchAnchor.href) {
+        try {
+            const targetUrl = new URL(watchAnchor.href, location.href);
+            // 若点击的是当前正在播放的同一剧集（忽略 query 和 hash），则不判定为切集
+            if (targetUrl.pathname === location.pathname) {
+                return false;
+            }
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    return false;
+}
+
+// 信号 A：前端点击即时响应（0ms 清屏与作废旧请求，仅对真实切集生效）
 document.addEventListener('click', (e) => {
-    const isEpisodeNav = e.target.closest('[data-testid="next-episode-button"]') ||
-                         e.target.closest('.erc-prev-next-episode') ||
-                         e.target.closest('a[href*="/watch/"]') ||
-                         e.target.closest('[data-t="see-more-episodes-btn"]');
-    if (isEpisodeNav) {
+    if (isGenuineEpisodeNavigation(e)) {
         lastProcessedUrl = '';
         resetSubtitlePipeline();
     }
@@ -293,7 +328,12 @@ async function fetchAIBatchTranslation(linesArray, settings) {
             if (response && response.success) {
                 consecutiveErrors = 0;
                 response.data.forEach((translated, index) => {
-                    translationCache[linesArray[index]] = translated;
+                    const item = linesArray[index];
+                    const key = (item && typeof item === 'object' && item.id !== undefined) ? item.id : item;
+                    translationCache[key] = translated;
+                    if (item && typeof item === 'object' && item.text) {
+                        translationCache[item.text] = translated;
+                    }
                 });
                 resolve(response.data);
             } else {
@@ -635,6 +675,11 @@ function setupContainerAndListen(video, playerContainer, parsedSubs, useAI, sett
                             chunk.forEach(item => {
                                 const key = item && item.id !== undefined ? item.id : item;
                                 delete streamingCache[key];
+                                const fallbackText = (item && typeof item === 'object' && item.text) ? item.text : String(item);
+                                translationCache[key] = fallbackText;
+                                if (item && typeof item === 'object' && item.text) {
+                                    translationCache[item.text] = fallbackText;
+                                }
                             });
                         }
                         if (currentDisplayedSourceText) renderActive();
@@ -773,6 +818,23 @@ function setupContainerAndListen(video, playerContainer, parsedSubs, useAI, sett
         }
     };
     video.addEventListener('timeupdate', video._dualSubListener);
+
+    // 播放器 DOM 自愈与心跳检测：当播放器切换画质、码率自适应或广告重构 video 元素时，自动重新挂载
+    const heartbeatInterval = setInterval(() => {
+        if (currentSessionId !== activeEpisodeSession.id || activeEpisodeSession.isCancelled) {
+            clearInterval(heartbeatInterval);
+            return;
+        }
+        const currentVideo = document.querySelector('video');
+        if (currentVideo && !currentVideo._dualSubListener) {
+            currentVideo._dualSubListener = video._dualSubListener;
+            currentVideo.addEventListener('timeupdate', currentVideo._dualSubListener);
+        }
+        const currentPlayerContainer = document.querySelector('.bitmovinplayer-container') || document.getElementById('player-container');
+        if (currentPlayerContainer && (!subContainer.isConnected || !document.getElementById('my-cr-dual-sub-container'))) {
+            currentPlayerContainer.appendChild(subContainer);
+        }
+    }, 1500);
 }
 
 function removeExistingSubtitles() {
