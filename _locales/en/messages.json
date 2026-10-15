@@ -15,7 +15,7 @@
         "message": "[AI translation in progress...]"
     },
     "model_placeholder": {
-        "message": "moonshotai/kimi-k2.5-0127"
+        "message": "nvidia/nemotron-3-super-120b-a12b:free"
     },
     "mode_fallback": {
         "message": "Official First, AI Fallback"
@@ -78,7 +78,7 @@
         "message": "High (Deep reasoning, slower speed)"
     },
     "save_button": {
-        "message": "Save Settings & Refresh Page"
+        "message": "Save translation settings"
     },
     "lang_es_419": {
         "message": "Spanish - LA (es-419)"
@@ -117,7 +117,7 @@
         "message": "Reasoning Effort (turn off to save free-tier tokens & speed up)"
     },
     "streaming_label": {
-        "message": "Real-time streaming (show translation as it generates)"
+        "message": "Stream translations as they generate"
     },
     "auto_repair_label": {
         "message": "Auto repair missing cues (Secondary micro-retry when LLM drops lines)"
@@ -153,7 +153,7 @@
         "message": "Target Language"
     },
     "extension_description": {
-        "message": "AI-powered bilingual subtitles that bypass CSP restrictions, supporting real-time position and size adjustments in the player."
+        "message": "AI bilingual subtitles for Crunchyroll with adjustable appearance and timing."
     },
     "popup_title": {
         "message": "Crunchyroll Bilingual Subtitles"
@@ -171,34 +171,34 @@
         "message": "API Endpoint URL"
     },
     "toast_parse_failed": {
-        "message": "Parse failed! No official subtitles, no backup for translation."
+        "message": "No subtitle source is available for translation."
     },
     "toast_no_official_subs": {
-        "message": "No official subtitles found, AI fallback disabled."
+        "message": "No official subtitles found; AI fallback is disabled."
     },
     "toast_loaded": {
-        "message": "Successfully loaded [ENGINE]!"
+        "message": "Subtitles ready."
     },
     "toast_connection_lost": {
         "message": "[Connection lost]"
     },
     "toast_api_error": {
-        "message": "Batch API error: "
+        "message": "Translation API error: "
     },
     "toast_download_failed": {
         "message": "Subtitle file download failed."
     },
     "toast_no_dialogue": {
-        "message": "No dialogue parsed!"
+        "message": "No dialogue could be parsed."
     },
     "style_adjust_btn": {
-        "message": "Style Settings"
+        "message": "Subtitle settings"
     },
     "font_size_label": {
-        "message": "Font Size"
+        "message": "Font size"
     },
     "vertical_pos_label": {
-        "message": "Vertical Position"
+        "message": "Vertical position"
     },
     "font_color_label": {
         "message": "Font Color"
@@ -265,5 +265,224 @@
     },
     "rpm_value_label": {
         "message": "Max Requests/Min:"
+    },
+    "translation_section_title": {
+        "message": "Translation settings"
+    },
+    "style_section_title": {
+        "message": "Subtitle appearance"
+    },
+    "style_live_hint": {
+        "message": "Changes save automatically and apply to open players."
+    },
+    "sub_locked_label": {
+        "message": "Lock subtitle position"
+    },
+    "sub_delay_label": {
+        "message": "Time offset (seconds)"
+    },
+    "sub_delay_hint": {
+        "message": "Positive: later. Negative: earlier. Range: −10 to +10 s."
+    },
+    "color_auto": {
+        "message": "Automatic color"
+    },
+    "style_saved": {
+        "message": "Subtitle settings saved."
+    },
+    "preview_caption": {
+        "message": "Style preview · approximate position"
+    },
+    "preview_text": {
+        "message": "Hello, world"
+    },
+    "api_url_hint": {
+        "message": "Enter a base URL or a full /chat/completions URL."
+    },
+    "translation_save_hint": {
+        "message": "Changes apply without reloading. Scheduling changes preserve translated subtitles."
+    },
+    "validation_number": {
+        "message": "Enter a number from {min} to {max}; request counts must be whole numbers."
+    },
+    "validation_api_url": {
+        "message": "Enter an HTTP or HTTPS API URL without embedded credentials."
+    },
+    "validation_model": {
+        "message": "Enter a model name for the custom AI engine."
+    },
+    "save_failed": {
+        "message": "Could not save settings."
+    },
+    "settings_load_failed": {
+        "message": "Could not load settings. Reopen this popup to retry."
+    },
+    "settings_saved": {
+        "message": "Translation settings saved."
+    },
+    "saved_reload_failed": {
+        "message": "Settings saved, but the page could not refresh."
+    },
+    "style_close": {
+        "message": "Close subtitle settings"
+    },
+    "reset_position_btn": {
+        "message": "Reset position"
+    },
+    "reset_all_style_btn": {
+        "message": "Reset all styles"
+    },
+    "subtitle_drag_hint": {
+        "message": "Drag subtitles to move them. Lock position to prevent changes."
+    },
+    "subtitle_position_free": {
+        "message": "Custom position"
+    },
+    "style_save_failed": {
+        "message": "Could not save settings. Please try again."
+    },
+    "preload_seconds_label": {
+        "message": "Preload ahead (seconds)"
+    },
+    "preload_whole_episode_label": {
+        "message": "Pretranslate the whole episode"
+    },
+    "preload_hint": {
+        "message": "While paused, only current subtitles are translated. Whole-episode pretranslation during playback may use more API credits."
+    },
+    "settings_saved_live": {
+        "message": "Settings saved. Open Crunchyroll players update without reloading."
+    },
+    "extension_reload_required": {
+        "message": "Extension updated. Refresh this page to continue."
+    },
+    "tools_toggle": {
+        "message": "Translation tools"
+    },
+    "tools_title": {
+        "message": "Translation status & history"
+    },
+    "tools_close": {
+        "message": "Close translation tools"
+    },
+    "tools_phase_idle": {
+        "message": "Ready"
+    },
+    "tools_phase_translating": {
+        "message": "Translating"
+    },
+    "tools_phase_queued": {
+        "message": "Queued"
+    },
+    "tools_phase_rate_limited": {
+        "message": "Waiting for rate limit"
+    },
+    "tools_phase_retrying": {
+        "message": "Retrying"
+    },
+    "tools_phase_paused": {
+        "message": "Paused"
+    },
+    "tools_phase_complete": {
+        "message": "Complete"
+    },
+    "tools_phase_error": {
+        "message": "Translation error"
+    },
+    "tools_counts": {
+        "message": "{completed} / {total} translated · {active} active · {queued} queued"
+    },
+    "tools_cache_hits": {
+        "message": "Loaded from cache: {count}"
+    },
+    "tools_retry_after": {
+        "message": "Retry in {seconds}s"
+    },
+    "tools_retry_current": {
+        "message": "Retranslate current subtitles"
+    },
+    "tools_retry_started": {
+        "message": "Current subtitles queued for translation."
+    },
+    "tools_action_failed": {
+        "message": "The action could not be completed."
+    },
+    "tools_clear_cache": {
+        "message": "Clear translation cache"
+    },
+    "tools_cache_cleared": {
+        "message": "Translation cache cleared. Current subtitles are kept."
+    },
+    "tools_search": {
+        "message": "Search original or translation"
+    },
+    "tools_search_placeholder": {
+        "message": "Search subtitles…"
+    },
+    "tools_empty": {
+        "message": "No subtitles match your search."
+    },
+    "tools_no_history": {
+        "message": "No subtitles are available yet."
+    },
+    "tools_previous": {
+        "message": "Previous"
+    },
+    "tools_next": {
+        "message": "Next"
+    },
+    "tools_page": {
+        "message": "Page {page} of {pages} · {count} subtitles"
+    },
+    "tools_source": {
+        "message": "Original"
+    },
+    "tools_translation": {
+        "message": "Translation"
+    },
+    "tools_untranslated": {
+        "message": "Not translated yet"
+    },
+    "tools_official": {
+        "message": "Official subtitle"
+    },
+    "tools_seek": {
+        "message": "Seek to {time}"
+    },
+    "tools_copy": {
+        "message": "Copy subtitle"
+    },
+    "tools_copied": {
+        "message": "Subtitle copied."
+    },
+    "tools_copy_failed": {
+        "message": "Could not copy the subtitle."
+    },
+    "tools_working": {
+        "message": "Working…"
+    },
+    "tools_read_failed": {
+        "message": "Could not read translation status."
+    },
+    "tools_phase_cache": {
+        "message": "Loaded from saved translations"
+    },
+    "tools_no_ai_cue": {
+        "message": "No AI subtitle is active at this time."
+    },
+    "tools_retry_in_progress": {
+        "message": "These subtitles are already being translated again."
+    },
+    "player_tools_label": {
+        "message": "Subtitle tools"
+    },
+    "player_tools_close": {
+        "message": "Close subtitle tools"
+    },
+    "player_tools_appearance": {
+        "message": "Appearance"
+    },
+    "player_tools_history": {
+        "message": "Translation & history"
     }
 }

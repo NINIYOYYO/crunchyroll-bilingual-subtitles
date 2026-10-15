@@ -39,7 +39,7 @@
         "message": "Высокое (Глубокое рассуждение, медленнее)"
     },
     "save_button": {
-        "message": "Сохранить настройки и обновить страницу"
+        "message": "Сохранить настройки перевода"
     },
     "target_language": {
         "message": "Целевой язык"
@@ -96,7 +96,7 @@
         "message": "No official subtitles found, AI fallback disabled."
     },
     "toast_loaded": {
-        "message": "Successfully loaded [ENGINE]!"
+        "message": "Субтитры готовы."
     },
     "toast_connection_lost": {
         "message": "[Connection lost]"
@@ -214,5 +214,275 @@
     },
     "rpm_value_label": {
         "message": "Макс. запросов/мин:"
+    },
+    "streaming_label": {
+        "message": "Показывать перевод по мере генерации"
+    },
+    "extension_description": {
+        "message": "Двуязычные ИИ-субтитры для Crunchyroll с настройкой оформления, положения и времени."
+    },
+    "style_adjust_btn": {
+        "message": "Настройки субтитров"
+    },
+    "font_size_label": {
+        "message": "Размер шрифта"
+    },
+    "vertical_pos_label": {
+        "message": "Положение по вертикали"
+    },
+    "translation_section_title": {
+        "message": "Настройки перевода"
+    },
+    "style_section_title": {
+        "message": "Оформление субтитров"
+    },
+    "style_live_hint": {
+        "message": "Изменения сохраняются автоматически и применяются к открытым плеерам."
+    },
+    "sub_locked_label": {
+        "message": "Закрепить положение"
+    },
+    "sub_delay_label": {
+        "message": "Сдвиг времени (секунды)"
+    },
+    "sub_delay_hint": {
+        "message": "Плюс: позже. Минус: раньше. Диапазон: от −10 до +10 с."
+    },
+    "color_auto": {
+        "message": "Автоматический цвет"
+    },
+    "style_saved": {
+        "message": "Настройки субтитров сохранены."
+    },
+    "preview_caption": {
+        "message": "Предпросмотр · положение приблизительное"
+    },
+    "preview_text": {
+        "message": "Привет, мир"
+    },
+    "api_url_hint": {
+        "message": "Введите базовый URL или полный URL /chat/completions."
+    },
+    "translation_save_hint": {
+        "message": "Применяется без перезагрузки. Настройки обработки не удаляют готовые переводы."
+    },
+    "validation_number": {
+        "message": "Введите число от {min} до {max}; количество запросов должно быть целым."
+    },
+    "validation_api_url": {
+        "message": "Введите HTTP- или HTTPS-адрес API без встроенных учётных данных."
+    },
+    "validation_model": {
+        "message": "Введите имя модели для пользовательского ИИ."
+    },
+    "save_failed": {
+        "message": "Не удалось сохранить настройки."
+    },
+    "settings_load_failed": {
+        "message": "Не удалось загрузить настройки. Откройте это окно заново."
+    },
+    "settings_saved": {
+        "message": "Настройки перевода сохранены."
+    },
+    "saved_reload_failed": {
+        "message": "Настройки сохранены, но перезагрузить страницу не удалось."
+    },
+    "style_close": {
+        "message": "Закрыть настройки субтитров"
+    },
+    "reset_position_btn": {
+        "message": "Сбросить положение"
+    },
+    "reset_all_style_btn": {
+        "message": "Сбросить все стили"
+    },
+    "subtitle_drag_hint": {
+        "message": "Перетаскивайте субтитры для перемещения. Закрепите положение, чтобы избежать изменений."
+    },
+    "subtitle_position_free": {
+        "message": "Свое положение"
+    },
+    "style_save_failed": {
+        "message": "Не удалось сохранить. Повторите попытку."
+    },
+    "preload_seconds_label": {
+        "message": "Перевод вперёд (секунды)"
+    },
+    "preload_whole_episode_label": {
+        "message": "Заранее перевести всю серию"
+    },
+    "preload_hint": {
+        "message": "На паузе переводятся только текущие субтитры. Предварительный перевод всей серии при воспроизведении может расходовать больше средств API."
+    },
+    "settings_saved_live": {
+        "message": "Настройки сохранены. Открытые плееры Crunchyroll обновятся без перезагрузки."
+    },
+    "extension_reload_required": {
+        "message": "Расширение обновлено. Перезагрузите страницу для продолжения."
+    },
+    "log_max_retries_failed": {
+        "message": "Достигнуто максимальное число попыток"
+    },
+    "log_model_no_json": {
+        "message": "Модель не вернула корректный объект JSON"
+    },
+    "log_critical_error": {
+        "message": "Критическая ошибка HTTP"
+    },
+    "log_google_translation_failed": {
+        "message": "Ошибка Google Переводчика; повторная попытка"
+    },
+    "log_retry_attempt": {
+        "message": "Попытка"
+    },
+    "log_batch_translation_failed": {
+        "message": "Ошибка пакетного перевода"
+    },
+    "log_subtitle_data": {
+        "message": "Данные субтитров"
+    },
+    "log_json_parse_failed": {
+        "message": "Не удалось разобрать ответ модели"
+    },
+    "log_network_interceptor_loaded": {
+        "message": "Перехватчик сети загружен"
+    },
+    "model_placeholder": {
+        "message": "nvidia/nemotron-3-super-120b-a12b:free"
+    },
+    "api_key_placeholder": {
+        "message": "sk-or-v1-..."
+    },
+    "api_url_placeholder": {
+        "message": "https://openrouter.ai/api/v1/chat/completions"
+    },
+    "tools_toggle": {
+        "message": "Инструменты перевода"
+    },
+    "tools_title": {
+        "message": "Статус перевода и история"
+    },
+    "tools_close": {
+        "message": "Закрыть инструменты перевода"
+    },
+    "tools_phase_idle": {
+        "message": "Готово"
+    },
+    "tools_phase_translating": {
+        "message": "Перевод"
+    },
+    "tools_phase_queued": {
+        "message": "В очереди"
+    },
+    "tools_phase_rate_limited": {
+        "message": "Ожидание снятия ограничения запросов"
+    },
+    "tools_phase_retrying": {
+        "message": "Повторная попытка"
+    },
+    "tools_phase_paused": {
+        "message": "Приостановлено"
+    },
+    "tools_phase_complete": {
+        "message": "Завершено"
+    },
+    "tools_phase_error": {
+        "message": "Ошибка перевода"
+    },
+    "tools_counts": {
+        "message": "Переведено {completed} / {total} · активных {active} · в очереди {queued}"
+    },
+    "tools_cache_hits": {
+        "message": "Загружено из кэша: {count}"
+    },
+    "tools_retry_after": {
+        "message": "Повтор через {seconds} с"
+    },
+    "tools_retry_current": {
+        "message": "Перевести текущие субтитры заново"
+    },
+    "tools_retry_started": {
+        "message": "Текущие субтитры добавлены в очередь перевода."
+    },
+    "tools_action_failed": {
+        "message": "Не удалось выполнить действие."
+    },
+    "tools_clear_cache": {
+        "message": "Очистить кэш переводов"
+    },
+    "tools_cache_cleared": {
+        "message": "Кэш очищен. Текущие субтитры сохранены."
+    },
+    "tools_search": {
+        "message": "Поиск по оригиналу или переводу"
+    },
+    "tools_search_placeholder": {
+        "message": "Поиск субтитров…"
+    },
+    "tools_empty": {
+        "message": "Подходящие субтитры не найдены."
+    },
+    "tools_no_history": {
+        "message": "Субтитры пока недоступны."
+    },
+    "tools_previous": {
+        "message": "Назад"
+    },
+    "tools_next": {
+        "message": "Далее"
+    },
+    "tools_page": {
+        "message": "Страница {page} из {pages} · субтитров: {count}"
+    },
+    "tools_source": {
+        "message": "Оригинал"
+    },
+    "tools_translation": {
+        "message": "Перевод"
+    },
+    "tools_untranslated": {
+        "message": "Пока не переведено"
+    },
+    "tools_official": {
+        "message": "Официальные субтитры"
+    },
+    "tools_seek": {
+        "message": "Перейти к {time}"
+    },
+    "tools_copy": {
+        "message": "Копировать субтитр"
+    },
+    "tools_copied": {
+        "message": "Субтитр скопирован."
+    },
+    "tools_copy_failed": {
+        "message": "Не удалось скопировать субтитр."
+    },
+    "tools_working": {
+        "message": "Обработка…"
+    },
+    "tools_read_failed": {
+        "message": "Не удалось получить статус перевода."
+    },
+    "tools_phase_cache": {
+        "message": "Сохранённые переводы загружены"
+    },
+    "tools_no_ai_cue": {
+        "message": "Сейчас нет активных субтитров ИИ."
+    },
+    "tools_retry_in_progress": {
+        "message": "Эти субтитры уже переводятся заново."
+    },
+    "player_tools_label": {
+        "message": "Инструменты субтитров"
+    },
+    "player_tools_close": {
+        "message": "Закрыть инструменты субтитров"
+    },
+    "player_tools_appearance": {
+        "message": "Оформление"
+    },
+    "player_tools_history": {
+        "message": "Перевод и история"
     }
 }

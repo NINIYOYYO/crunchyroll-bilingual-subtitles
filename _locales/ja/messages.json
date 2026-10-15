@@ -39,7 +39,7 @@
         "message": "高 (深い推論、低速)"
     },
     "save_button": {
-        "message": "設定を保存してページを更新"
+        "message": "翻訳設定を保存"
     },
     "target_language": {
         "message": "目標言語"
@@ -96,7 +96,7 @@
         "message": "No official subtitles found, AI fallback disabled."
     },
     "toast_loaded": {
-        "message": "Successfully loaded [ENGINE]!"
+        "message": "字幕の準備ができました。"
     },
     "toast_connection_lost": {
         "message": "[Connection lost]"
@@ -214,5 +214,275 @@
     },
     "rpm_value_label": {
         "message": "毎分最大リクエスト数:"
+    },
+    "streaming_label": {
+        "message": "翻訳をストリーミング表示"
+    },
+    "extension_description": {
+        "message": "Crunchyroll の AI 二言語字幕。表示スタイル、位置、タイミングを調整できます。"
+    },
+    "style_adjust_btn": {
+        "message": "字幕設定"
+    },
+    "font_size_label": {
+        "message": "文字サイズ"
+    },
+    "vertical_pos_label": {
+        "message": "縦位置"
+    },
+    "translation_section_title": {
+        "message": "翻訳設定"
+    },
+    "style_section_title": {
+        "message": "字幕の表示"
+    },
+    "style_live_hint": {
+        "message": "変更は自動保存され、開いているプレーヤーに適用されます。"
+    },
+    "sub_locked_label": {
+        "message": "字幕の位置を固定"
+    },
+    "sub_delay_label": {
+        "message": "時間オフセット（秒）"
+    },
+    "sub_delay_hint": {
+        "message": "正の値は遅く、負の値は早く表示。範囲：−10〜+10 秒。"
+    },
+    "color_auto": {
+        "message": "自動カラー"
+    },
+    "style_saved": {
+        "message": "字幕設定を保存しました。"
+    },
+    "preview_caption": {
+        "message": "スタイルのプレビュー・位置は目安です"
+    },
+    "preview_text": {
+        "message": "こんにちは、世界"
+    },
+    "api_url_hint": {
+        "message": "ベース URL または完全な /chat/completions URL を入力してください。"
+    },
+    "translation_save_hint": {
+        "message": "再読み込みせずに反映されます。処理設定の変更では翻訳済み字幕を保持します。"
+    },
+    "validation_number": {
+        "message": "{min}〜{max} の数値を入力してください。リクエスト数は整数です。"
+    },
+    "validation_api_url": {
+        "message": "認証情報を含まない HTTP または HTTPS の API URL を入力してください。"
+    },
+    "validation_model": {
+        "message": "カスタム AI エンジンのモデル名を入力してください。"
+    },
+    "save_failed": {
+        "message": "設定を保存できませんでした。"
+    },
+    "settings_load_failed": {
+        "message": "設定を読み込めませんでした。この画面を開き直してください。"
+    },
+    "settings_saved": {
+        "message": "翻訳設定を保存しました。"
+    },
+    "saved_reload_failed": {
+        "message": "設定は保存されましたが、ページを再読み込みできませんでした。"
+    },
+    "style_close": {
+        "message": "字幕設定を閉じる"
+    },
+    "reset_position_btn": {
+        "message": "位置をリセット"
+    },
+    "reset_all_style_btn": {
+        "message": "すべてのスタイルをリセット"
+    },
+    "subtitle_drag_hint": {
+        "message": "字幕をドラッグして移動できます。位置を固定すると変更を防げます。"
+    },
+    "subtitle_position_free": {
+        "message": "カスタム位置"
+    },
+    "style_save_failed": {
+        "message": "保存できませんでした。もう一度お試しください。"
+    },
+    "preload_seconds_label": {
+        "message": "先読みする秒数"
+    },
+    "preload_whole_episode_label": {
+        "message": "エピソード全体を先に翻訳"
+    },
+    "preload_hint": {
+        "message": "一時停止中は現在の字幕のみ翻訳します。再生中の全体先行翻訳は API 利用量が増える場合があります。"
+    },
+    "settings_saved_live": {
+        "message": "設定を保存しました。開いている Crunchyroll のプレーヤーに再読み込みなしで反映されます。"
+    },
+    "extension_reload_required": {
+        "message": "拡張機能が更新されました。ページを再読み込みしてください。"
+    },
+    "log_max_retries_failed": {
+        "message": "再試行回数の上限に達しました"
+    },
+    "log_model_no_json": {
+        "message": "モデルが有効な JSON オブジェクトを返しませんでした"
+    },
+    "log_critical_error": {
+        "message": "重大な HTTP エラー"
+    },
+    "log_google_translation_failed": {
+        "message": "Google 翻訳に失敗しました。再試行中"
+    },
+    "log_retry_attempt": {
+        "message": "試行"
+    },
+    "log_batch_translation_failed": {
+        "message": "一括翻訳に失敗しました"
+    },
+    "log_subtitle_data": {
+        "message": "字幕データ"
+    },
+    "log_json_parse_failed": {
+        "message": "モデルの応答を解析できませんでした"
+    },
+    "log_network_interceptor_loaded": {
+        "message": "ネットワーク監視を読み込みました"
+    },
+    "model_placeholder": {
+        "message": "nvidia/nemotron-3-super-120b-a12b:free"
+    },
+    "api_key_placeholder": {
+        "message": "sk-or-v1-..."
+    },
+    "api_url_placeholder": {
+        "message": "https://openrouter.ai/api/v1/chat/completions"
+    },
+    "tools_toggle": {
+        "message": "翻訳ツール"
+    },
+    "tools_title": {
+        "message": "翻訳状況と字幕履歴"
+    },
+    "tools_close": {
+        "message": "翻訳ツールを閉じる"
+    },
+    "tools_phase_idle": {
+        "message": "準備完了"
+    },
+    "tools_phase_translating": {
+        "message": "翻訳中"
+    },
+    "tools_phase_queued": {
+        "message": "待機中"
+    },
+    "tools_phase_rate_limited": {
+        "message": "レート制限の解除待ち"
+    },
+    "tools_phase_retrying": {
+        "message": "再試行中"
+    },
+    "tools_phase_paused": {
+        "message": "一時停止中"
+    },
+    "tools_phase_complete": {
+        "message": "完了"
+    },
+    "tools_phase_error": {
+        "message": "翻訳エラー"
+    },
+    "tools_counts": {
+        "message": "翻訳済み {completed} / {total} · 処理中 {active} · 待機中 {queued}"
+    },
+    "tools_cache_hits": {
+        "message": "キャッシュから読み込み：{count} 件"
+    },
+    "tools_retry_after": {
+        "message": "{seconds} 秒後に再試行"
+    },
+    "tools_retry_current": {
+        "message": "現在の字幕を再翻訳"
+    },
+    "tools_retry_started": {
+        "message": "現在の字幕を翻訳キューに追加しました。"
+    },
+    "tools_action_failed": {
+        "message": "操作を完了できませんでした。"
+    },
+    "tools_clear_cache": {
+        "message": "翻訳キャッシュを消去"
+    },
+    "tools_cache_cleared": {
+        "message": "翻訳キャッシュを消去しました。現在の字幕は保持されます。"
+    },
+    "tools_search": {
+        "message": "原文または訳文を検索"
+    },
+    "tools_search_placeholder": {
+        "message": "字幕を検索…"
+    },
+    "tools_empty": {
+        "message": "一致する字幕がありません。"
+    },
+    "tools_no_history": {
+        "message": "字幕はまだありません。"
+    },
+    "tools_previous": {
+        "message": "前へ"
+    },
+    "tools_next": {
+        "message": "次へ"
+    },
+    "tools_page": {
+        "message": "{page} / {pages} ページ · 字幕 {count} 件"
+    },
+    "tools_source": {
+        "message": "原文"
+    },
+    "tools_translation": {
+        "message": "訳文"
+    },
+    "tools_untranslated": {
+        "message": "未翻訳"
+    },
+    "tools_official": {
+        "message": "公式字幕"
+    },
+    "tools_seek": {
+        "message": "{time} に移動"
+    },
+    "tools_copy": {
+        "message": "字幕をコピー"
+    },
+    "tools_copied": {
+        "message": "字幕をコピーしました。"
+    },
+    "tools_copy_failed": {
+        "message": "字幕をコピーできませんでした。"
+    },
+    "tools_working": {
+        "message": "処理中…"
+    },
+    "tools_read_failed": {
+        "message": "翻訳状況を取得できませんでした。"
+    },
+    "tools_phase_cache": {
+        "message": "保存済みの訳文を読み込みました"
+    },
+    "tools_no_ai_cue": {
+        "message": "現在、再翻訳できる AI 字幕はありません。"
+    },
+    "tools_retry_in_progress": {
+        "message": "これらの字幕はすでに再翻訳中です。"
+    },
+    "player_tools_label": {
+        "message": "字幕ツール"
+    },
+    "player_tools_close": {
+        "message": "字幕ツールを閉じる"
+    },
+    "player_tools_appearance": {
+        "message": "表示設定"
+    },
+    "player_tools_history": {
+        "message": "翻訳と履歴"
     }
 }

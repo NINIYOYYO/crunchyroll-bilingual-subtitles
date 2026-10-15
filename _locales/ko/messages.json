@@ -39,7 +39,7 @@
         "message": "높음 (심층 추론, 속도 느림)"
     },
     "save_button": {
-        "message": "설정 저장 및 페이지 새로고침"
+        "message": "번역 설정 저장"
     },
     "target_language": {
         "message": "대상 언어"
@@ -96,7 +96,7 @@
         "message": "No official subtitles found, AI fallback disabled."
     },
     "toast_loaded": {
-        "message": "Successfully loaded [ENGINE]!"
+        "message": "자막이 준비되었습니다."
     },
     "toast_connection_lost": {
         "message": "[Connection lost]"
@@ -214,5 +214,275 @@
     },
     "rpm_value_label": {
         "message": "분당 최대 요청 수:"
+    },
+    "streaming_label": {
+        "message": "생성 중인 번역을 실시간으로 표시"
+    },
+    "extension_description": {
+        "message": "Crunchyroll AI 이중 자막. 스타일, 위치 및 표시 시간을 조절할 수 있습니다."
+    },
+    "style_adjust_btn": {
+        "message": "자막 설정"
+    },
+    "font_size_label": {
+        "message": "글자 크기"
+    },
+    "vertical_pos_label": {
+        "message": "세로 위치"
+    },
+    "translation_section_title": {
+        "message": "번역 설정"
+    },
+    "style_section_title": {
+        "message": "자막 스타일"
+    },
+    "style_live_hint": {
+        "message": "변경 사항은 자동으로 저장되어 열려 있는 플레이어에 적용됩니다."
+    },
+    "sub_locked_label": {
+        "message": "자막 위치 잠금"
+    },
+    "sub_delay_label": {
+        "message": "시간 오프셋(초)"
+    },
+    "sub_delay_hint": {
+        "message": "양수: 늦게 표시. 음수: 일찍 표시. 범위: −10~+10초."
+    },
+    "color_auto": {
+        "message": "자동 색상"
+    },
+    "style_saved": {
+        "message": "자막 설정을 저장했습니다."
+    },
+    "preview_caption": {
+        "message": "스타일 미리 보기 · 위치는 참고용"
+    },
+    "preview_text": {
+        "message": "안녕하세요"
+    },
+    "api_url_hint": {
+        "message": "기본 URL 또는 전체 /chat/completions URL을 입력하세요."
+    },
+    "translation_save_hint": {
+        "message": "새로고침 없이 적용됩니다. 처리 설정을 바꿔도 번역된 자막은 유지됩니다."
+    },
+    "validation_number": {
+        "message": "{min}~{max} 사이의 숫자를 입력하세요. 요청 횟수는 정수여야 합니다."
+    },
+    "validation_api_url": {
+        "message": "인증 정보가 없는 HTTP 또는 HTTPS API URL을 입력하세요."
+    },
+    "validation_model": {
+        "message": "사용자 지정 AI 엔진의 모델 이름을 입력하세요."
+    },
+    "save_failed": {
+        "message": "설정을 저장하지 못했습니다."
+    },
+    "settings_load_failed": {
+        "message": "설정을 불러오지 못했습니다. 팝업을 다시 열어 주세요."
+    },
+    "settings_saved": {
+        "message": "번역 설정을 저장했습니다."
+    },
+    "saved_reload_failed": {
+        "message": "설정은 저장했지만 페이지를 새로고침하지 못했습니다."
+    },
+    "style_close": {
+        "message": "자막 설정 닫기"
+    },
+    "reset_position_btn": {
+        "message": "위치 초기화"
+    },
+    "reset_all_style_btn": {
+        "message": "모든 스타일 초기화"
+    },
+    "subtitle_drag_hint": {
+        "message": "자막을 드래그하여 이동하세요. 위치를 잠그면 변경을 방지합니다."
+    },
+    "subtitle_position_free": {
+        "message": "사용자 지정 위치"
+    },
+    "style_save_failed": {
+        "message": "저장하지 못했습니다. 다시 시도하세요."
+    },
+    "preload_seconds_label": {
+        "message": "미리 번역할 시간(초)"
+    },
+    "preload_whole_episode_label": {
+        "message": "에피소드 전체 미리 번역"
+    },
+    "preload_hint": {
+        "message": "일시 정지 중에는 현재 자막만 번역합니다. 재생 중 전체 미리 번역은 API 사용량을 늘릴 수 있습니다."
+    },
+    "settings_saved_live": {
+        "message": "설정을 저장했습니다. 열려 있는 Crunchyroll 플레이어에 새로고침 없이 적용됩니다."
+    },
+    "extension_reload_required": {
+        "message": "확장 프로그램이 업데이트되었습니다. 페이지를 새로고침하세요."
+    },
+    "log_max_retries_failed": {
+        "message": "최대 재시도 횟수에 도달했습니다"
+    },
+    "log_model_no_json": {
+        "message": "모델이 유효한 JSON 객체를 반환하지 않았습니다"
+    },
+    "log_critical_error": {
+        "message": "심각한 HTTP 오류"
+    },
+    "log_google_translation_failed": {
+        "message": "Google 번역에 실패했습니다. 재시도 중"
+    },
+    "log_retry_attempt": {
+        "message": "시도"
+    },
+    "log_batch_translation_failed": {
+        "message": "일괄 번역 실패"
+    },
+    "log_subtitle_data": {
+        "message": "자막 데이터"
+    },
+    "log_json_parse_failed": {
+        "message": "모델 응답을 분석할 수 없습니다"
+    },
+    "log_network_interceptor_loaded": {
+        "message": "네트워크 감시가 로드되었습니다"
+    },
+    "model_placeholder": {
+        "message": "nvidia/nemotron-3-super-120b-a12b:free"
+    },
+    "api_key_placeholder": {
+        "message": "sk-or-v1-..."
+    },
+    "api_url_placeholder": {
+        "message": "https://openrouter.ai/api/v1/chat/completions"
+    },
+    "tools_toggle": {
+        "message": "번역 도구"
+    },
+    "tools_title": {
+        "message": "번역 상태 및 자막 기록"
+    },
+    "tools_close": {
+        "message": "번역 도구 닫기"
+    },
+    "tools_phase_idle": {
+        "message": "준비됨"
+    },
+    "tools_phase_translating": {
+        "message": "번역 중"
+    },
+    "tools_phase_queued": {
+        "message": "대기 중"
+    },
+    "tools_phase_rate_limited": {
+        "message": "요청 제한 해제 대기 중"
+    },
+    "tools_phase_retrying": {
+        "message": "재시도 중"
+    },
+    "tools_phase_paused": {
+        "message": "일시 정지됨"
+    },
+    "tools_phase_complete": {
+        "message": "완료"
+    },
+    "tools_phase_error": {
+        "message": "번역 오류"
+    },
+    "tools_counts": {
+        "message": "번역됨 {completed} / {total} · 처리 중 {active} · 대기 중 {queued}"
+    },
+    "tools_cache_hits": {
+        "message": "캐시에서 불러옴: {count}개"
+    },
+    "tools_retry_after": {
+        "message": "{seconds}초 후 재시도"
+    },
+    "tools_retry_current": {
+        "message": "현재 자막 다시 번역"
+    },
+    "tools_retry_started": {
+        "message": "현재 자막을 번역 대기열에 추가했습니다."
+    },
+    "tools_action_failed": {
+        "message": "작업을 완료하지 못했습니다."
+    },
+    "tools_clear_cache": {
+        "message": "번역 캐시 지우기"
+    },
+    "tools_cache_cleared": {
+        "message": "번역 캐시를 지웠습니다. 현재 자막은 유지됩니다."
+    },
+    "tools_search": {
+        "message": "원문 또는 번역 검색"
+    },
+    "tools_search_placeholder": {
+        "message": "자막 검색…"
+    },
+    "tools_empty": {
+        "message": "일치하는 자막이 없습니다."
+    },
+    "tools_no_history": {
+        "message": "아직 자막이 없습니다."
+    },
+    "tools_previous": {
+        "message": "이전"
+    },
+    "tools_next": {
+        "message": "다음"
+    },
+    "tools_page": {
+        "message": "{page} / {pages}페이지 · 자막 {count}개"
+    },
+    "tools_source": {
+        "message": "원문"
+    },
+    "tools_translation": {
+        "message": "번역"
+    },
+    "tools_untranslated": {
+        "message": "아직 번역되지 않음"
+    },
+    "tools_official": {
+        "message": "공식 자막"
+    },
+    "tools_seek": {
+        "message": "{time}(으)로 이동"
+    },
+    "tools_copy": {
+        "message": "자막 복사"
+    },
+    "tools_copied": {
+        "message": "자막을 복사했습니다."
+    },
+    "tools_copy_failed": {
+        "message": "자막을 복사하지 못했습니다."
+    },
+    "tools_working": {
+        "message": "처리 중…"
+    },
+    "tools_read_failed": {
+        "message": "번역 상태를 읽지 못했습니다."
+    },
+    "tools_phase_cache": {
+        "message": "저장된 번역을 불러왔습니다"
+    },
+    "tools_no_ai_cue": {
+        "message": "현재 다시 번역할 AI 자막이 없습니다."
+    },
+    "tools_retry_in_progress": {
+        "message": "이 자막은 이미 다시 번역 중입니다."
+    },
+    "player_tools_label": {
+        "message": "자막 도구"
+    },
+    "player_tools_close": {
+        "message": "자막 도구 닫기"
+    },
+    "player_tools_appearance": {
+        "message": "모양"
+    },
+    "player_tools_history": {
+        "message": "번역 및 기록"
     }
 }

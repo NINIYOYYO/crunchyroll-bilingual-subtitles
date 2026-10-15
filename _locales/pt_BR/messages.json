@@ -39,7 +39,7 @@
         "message": "Alto (Raciocínio profundo, mais lento)"
     },
     "save_button": {
-        "message": "Salvar configurações e atualizar página"
+        "message": "Salvar configurações de tradução"
     },
     "target_language": {
         "message": "Idioma alvo"
@@ -96,7 +96,7 @@
         "message": "No official subtitles found, AI fallback disabled."
     },
     "toast_loaded": {
-        "message": "Successfully loaded [ENGINE]!"
+        "message": "Legendas prontas."
     },
     "toast_connection_lost": {
         "message": "[Connection lost]"
@@ -214,5 +214,275 @@
     },
     "rpm_value_label": {
         "message": "Máx. requisições/min:"
+    },
+    "streaming_label": {
+        "message": "Exibir a tradução enquanto é gerada"
+    },
+    "extension_description": {
+        "message": "Legendas bilíngues com IA para Crunchyroll, com ajustes de estilo, posição e tempo."
+    },
+    "style_adjust_btn": {
+        "message": "Configurações de legendas"
+    },
+    "font_size_label": {
+        "message": "Tamanho da fonte"
+    },
+    "vertical_pos_label": {
+        "message": "Posição vertical"
+    },
+    "translation_section_title": {
+        "message": "Configurações de tradução"
+    },
+    "style_section_title": {
+        "message": "Aparência das legendas"
+    },
+    "style_live_hint": {
+        "message": "As alterações são salvas e aplicadas aos players abertos."
+    },
+    "sub_locked_label": {
+        "message": "Bloquear posição"
+    },
+    "sub_delay_label": {
+        "message": "Deslocamento de tempo (segundos)"
+    },
+    "sub_delay_hint": {
+        "message": "Positivo: depois. Negativo: antes. De −10 a +10 s."
+    },
+    "color_auto": {
+        "message": "Cor automática"
+    },
+    "style_saved": {
+        "message": "Configurações de legendas salvas."
+    },
+    "preview_caption": {
+        "message": "Prévia do estilo · posição aproximada"
+    },
+    "preview_text": {
+        "message": "Olá, mundo"
+    },
+    "api_url_hint": {
+        "message": "Informe uma URL base ou uma URL /chat/completions completa."
+    },
+    "translation_save_hint": {
+        "message": "Aplicado sem recarregar. Ajustes de processamento preservam as traduções."
+    },
+    "validation_number": {
+        "message": "Informe um número de {min} a {max}; as quantidades de solicitações devem ser inteiras."
+    },
+    "validation_api_url": {
+        "message": "Informe uma URL de API HTTP ou HTTPS sem credenciais incorporadas."
+    },
+    "validation_model": {
+        "message": "Informe o nome do modelo do mecanismo de IA personalizado."
+    },
+    "save_failed": {
+        "message": "Não foi possível salvar as configurações."
+    },
+    "settings_load_failed": {
+        "message": "Não foi possível carregar as configurações. Reabra esta janela."
+    },
+    "settings_saved": {
+        "message": "Configurações de tradução salvas."
+    },
+    "saved_reload_failed": {
+        "message": "Configurações salvas, mas não foi possível recarregar a página."
+    },
+    "style_close": {
+        "message": "Fechar configurações de legendas"
+    },
+    "reset_position_btn": {
+        "message": "Redefinir posição"
+    },
+    "reset_all_style_btn": {
+        "message": "Redefinir todos os estilos"
+    },
+    "subtitle_drag_hint": {
+        "message": "Arraste as legendas para movê-las. Bloqueie a posição para evitar alterações."
+    },
+    "subtitle_position_free": {
+        "message": "Posição personalizada"
+    },
+    "style_save_failed": {
+        "message": "Falha ao salvar. Tente novamente."
+    },
+    "preload_seconds_label": {
+        "message": "Tradução antecipada (segundos)"
+    },
+    "preload_whole_episode_label": {
+        "message": "Traduzir todo o episódio antecipadamente"
+    },
+    "preload_hint": {
+        "message": "Em pausa, apenas as legendas atuais são traduzidas. Traduzir todo o episódio durante a reprodução pode consumir mais créditos de API."
+    },
+    "settings_saved_live": {
+        "message": "Configurações salvas. Os players do Crunchyroll abertos são atualizados sem recarregar."
+    },
+    "extension_reload_required": {
+        "message": "Extensão atualizada. Recarregue a página para continuar."
+    },
+    "log_max_retries_failed": {
+        "message": "Limite de tentativas atingido"
+    },
+    "log_model_no_json": {
+        "message": "O modelo não retornou um objeto JSON válido"
+    },
+    "log_critical_error": {
+        "message": "Erro HTTP crítico"
+    },
+    "log_google_translation_failed": {
+        "message": "Falha no Google Tradutor; tentando novamente"
+    },
+    "log_retry_attempt": {
+        "message": "Tentativa"
+    },
+    "log_batch_translation_failed": {
+        "message": "Falha na tradução em lote"
+    },
+    "log_subtitle_data": {
+        "message": "Dados das legendas"
+    },
+    "log_json_parse_failed": {
+        "message": "Não foi possível analisar a resposta do modelo"
+    },
+    "log_network_interceptor_loaded": {
+        "message": "Interceptador de rede carregado"
+    },
+    "model_placeholder": {
+        "message": "nvidia/nemotron-3-super-120b-a12b:free"
+    },
+    "api_key_placeholder": {
+        "message": "sk-or-v1-..."
+    },
+    "api_url_placeholder": {
+        "message": "https://openrouter.ai/api/v1/chat/completions"
+    },
+    "tools_toggle": {
+        "message": "Ferramentas de tradução"
+    },
+    "tools_title": {
+        "message": "Status da tradução e histórico"
+    },
+    "tools_close": {
+        "message": "Fechar ferramentas de tradução"
+    },
+    "tools_phase_idle": {
+        "message": "Pronto"
+    },
+    "tools_phase_translating": {
+        "message": "Traduzindo"
+    },
+    "tools_phase_queued": {
+        "message": "Na fila"
+    },
+    "tools_phase_rate_limited": {
+        "message": "Aguardando liberação do limite de solicitações"
+    },
+    "tools_phase_retrying": {
+        "message": "Tentando novamente"
+    },
+    "tools_phase_paused": {
+        "message": "Pausado"
+    },
+    "tools_phase_complete": {
+        "message": "Concluído"
+    },
+    "tools_phase_error": {
+        "message": "Erro de tradução"
+    },
+    "tools_counts": {
+        "message": "{completed} / {total} traduzidos · {active} ativos · {queued} na fila"
+    },
+    "tools_cache_hits": {
+        "message": "Carregados do cache: {count}"
+    },
+    "tools_retry_after": {
+        "message": "Nova tentativa em {seconds} s"
+    },
+    "tools_retry_current": {
+        "message": "Retraduzir legendas atuais"
+    },
+    "tools_retry_started": {
+        "message": "Legendas atuais adicionadas à fila de tradução."
+    },
+    "tools_action_failed": {
+        "message": "Não foi possível concluir a ação."
+    },
+    "tools_clear_cache": {
+        "message": "Limpar cache de tradução"
+    },
+    "tools_cache_cleared": {
+        "message": "Cache limpo. As legendas atuais foram mantidas."
+    },
+    "tools_search": {
+        "message": "Pesquisar original ou tradução"
+    },
+    "tools_search_placeholder": {
+        "message": "Pesquisar legendas…"
+    },
+    "tools_empty": {
+        "message": "Nenhuma legenda corresponde à pesquisa."
+    },
+    "tools_no_history": {
+        "message": "Nenhuma legenda disponível ainda."
+    },
+    "tools_previous": {
+        "message": "Anterior"
+    },
+    "tools_next": {
+        "message": "Próxima"
+    },
+    "tools_page": {
+        "message": "Página {page} de {pages} · {count} legendas"
+    },
+    "tools_source": {
+        "message": "Original"
+    },
+    "tools_translation": {
+        "message": "Tradução"
+    },
+    "tools_untranslated": {
+        "message": "Ainda não traduzido"
+    },
+    "tools_official": {
+        "message": "Legenda oficial"
+    },
+    "tools_seek": {
+        "message": "Ir para {time}"
+    },
+    "tools_copy": {
+        "message": "Copiar legenda"
+    },
+    "tools_copied": {
+        "message": "Legenda copiada."
+    },
+    "tools_copy_failed": {
+        "message": "Não foi possível copiar a legenda."
+    },
+    "tools_working": {
+        "message": "Processando…"
+    },
+    "tools_read_failed": {
+        "message": "Não foi possível ler o status da tradução."
+    },
+    "tools_phase_cache": {
+        "message": "Traduções salvas carregadas"
+    },
+    "tools_no_ai_cue": {
+        "message": "Nenhuma legenda de IA está ativa neste momento."
+    },
+    "tools_retry_in_progress": {
+        "message": "Estas legendas já estão sendo retraduzidas."
+    },
+    "player_tools_label": {
+        "message": "Ferramentas de legendas"
+    },
+    "player_tools_close": {
+        "message": "Fechar ferramentas de legendas"
+    },
+    "player_tools_appearance": {
+        "message": "Aparência"
+    },
+    "player_tools_history": {
+        "message": "Tradução e histórico"
     }
 }

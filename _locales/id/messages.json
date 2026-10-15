@@ -39,7 +39,7 @@
         "message": "Tinggi (Penalaran mendalam, lebih lambat)"
     },
     "save_button": {
-        "message": "Simpan pengaturan & segarkan halaman"
+        "message": "Simpan pengaturan terjemahan"
     },
     "target_language": {
         "message": "Bahasa target"
@@ -96,7 +96,7 @@
         "message": "No official subtitles found, AI fallback disabled."
     },
     "toast_loaded": {
-        "message": "Successfully loaded [ENGINE]!"
+        "message": "Subtitel siap."
     },
     "toast_connection_lost": {
         "message": "[Connection lost]"
@@ -214,5 +214,275 @@
     },
     "rpm_value_label": {
         "message": "Maks permintaan/mnt:"
+    },
+    "streaming_label": {
+        "message": "Tampilkan terjemahan saat dibuat"
+    },
+    "extension_description": {
+        "message": "Subtitel dwibahasa AI untuk Crunchyroll dengan pengaturan tampilan, posisi, dan waktu."
+    },
+    "style_adjust_btn": {
+        "message": "Pengaturan subtitel"
+    },
+    "font_size_label": {
+        "message": "Ukuran huruf"
+    },
+    "vertical_pos_label": {
+        "message": "Posisi vertikal"
+    },
+    "translation_section_title": {
+        "message": "Pengaturan terjemahan"
+    },
+    "style_section_title": {
+        "message": "Tampilan subtitel"
+    },
+    "style_live_hint": {
+        "message": "Perubahan disimpan otomatis dan diterapkan pada pemutar yang terbuka."
+    },
+    "sub_locked_label": {
+        "message": "Kunci posisi subtitel"
+    },
+    "sub_delay_label": {
+        "message": "Pergeseran waktu (detik)"
+    },
+    "sub_delay_hint": {
+        "message": "Positif: lebih lambat. Negatif: lebih awal. Rentang: −10 hingga +10 dtk."
+    },
+    "color_auto": {
+        "message": "Warna otomatis"
+    },
+    "style_saved": {
+        "message": "Pengaturan subtitel disimpan."
+    },
+    "preview_caption": {
+        "message": "Pratinjau tampilan · perkiraan posisi"
+    },
+    "preview_text": {
+        "message": "Halo, dunia"
+    },
+    "api_url_hint": {
+        "message": "Masukkan URL dasar atau URL /chat/completions lengkap."
+    },
+    "translation_save_hint": {
+        "message": "Diterapkan tanpa memuat ulang. Pengaturan penjadwalan mempertahankan terjemahan."
+    },
+    "validation_number": {
+        "message": "Masukkan angka dari {min} hingga {max}; jumlah permintaan harus bilangan bulat."
+    },
+    "validation_api_url": {
+        "message": "Masukkan URL API HTTP atau HTTPS tanpa kredensial di dalamnya."
+    },
+    "validation_model": {
+        "message": "Masukkan nama model untuk mesin AI khusus."
+    },
+    "save_failed": {
+        "message": "Pengaturan tidak dapat disimpan."
+    },
+    "settings_load_failed": {
+        "message": "Pengaturan tidak dapat dimuat. Buka kembali jendela ini."
+    },
+    "settings_saved": {
+        "message": "Pengaturan terjemahan disimpan."
+    },
+    "saved_reload_failed": {
+        "message": "Pengaturan disimpan, tetapi halaman tidak dapat dimuat ulang."
+    },
+    "style_close": {
+        "message": "Tutup pengaturan subtitel"
+    },
+    "reset_position_btn": {
+        "message": "Atur ulang posisi"
+    },
+    "reset_all_style_btn": {
+        "message": "Atur ulang semua tampilan"
+    },
+    "subtitle_drag_hint": {
+        "message": "Seret subtitel untuk memindahkannya. Kunci posisi untuk mencegah perubahan."
+    },
+    "subtitle_position_free": {
+        "message": "Posisi khusus"
+    },
+    "style_save_failed": {
+        "message": "Tidak dapat menyimpan. Coba lagi."
+    },
+    "preload_seconds_label": {
+        "message": "Terjemahkan ke depan (detik)"
+    },
+    "preload_whole_episode_label": {
+        "message": "Terjemahkan seluruh episode di awal"
+    },
+    "preload_hint": {
+        "message": "Saat dijeda, hanya subtitel saat ini yang diterjemahkan. Menerjemahkan seluruh episode saat diputar dapat memakai lebih banyak kredit API."
+    },
+    "settings_saved_live": {
+        "message": "Pengaturan disimpan. Pemutar Crunchyroll yang terbuka diperbarui tanpa memuat ulang."
+    },
+    "extension_reload_required": {
+        "message": "Ekstensi diperbarui. Muat ulang halaman untuk melanjutkan."
+    },
+    "log_max_retries_failed": {
+        "message": "Batas percobaan ulang tercapai"
+    },
+    "log_model_no_json": {
+        "message": "Model tidak mengembalikan objek JSON yang valid"
+    },
+    "log_critical_error": {
+        "message": "Kesalahan HTTP kritis"
+    },
+    "log_google_translation_failed": {
+        "message": "Google Terjemahan gagal; mencoba lagi"
+    },
+    "log_retry_attempt": {
+        "message": "Percobaan"
+    },
+    "log_batch_translation_failed": {
+        "message": "Terjemahan kelompok gagal"
+    },
+    "log_subtitle_data": {
+        "message": "Data subtitel"
+    },
+    "log_json_parse_failed": {
+        "message": "Respons model tidak dapat diurai"
+    },
+    "log_network_interceptor_loaded": {
+        "message": "Penyadap jaringan dimuat"
+    },
+    "model_placeholder": {
+        "message": "nvidia/nemotron-3-super-120b-a12b:free"
+    },
+    "api_key_placeholder": {
+        "message": "sk-or-v1-..."
+    },
+    "api_url_placeholder": {
+        "message": "https://openrouter.ai/api/v1/chat/completions"
+    },
+    "tools_toggle": {
+        "message": "Alat terjemahan"
+    },
+    "tools_title": {
+        "message": "Status terjemahan dan riwayat"
+    },
+    "tools_close": {
+        "message": "Tutup alat terjemahan"
+    },
+    "tools_phase_idle": {
+        "message": "Siap"
+    },
+    "tools_phase_translating": {
+        "message": "Menerjemahkan"
+    },
+    "tools_phase_queued": {
+        "message": "Dalam antrean"
+    },
+    "tools_phase_rate_limited": {
+        "message": "Menunggu batas permintaan berakhir"
+    },
+    "tools_phase_retrying": {
+        "message": "Mencoba lagi"
+    },
+    "tools_phase_paused": {
+        "message": "Dijeda"
+    },
+    "tools_phase_complete": {
+        "message": "Selesai"
+    },
+    "tools_phase_error": {
+        "message": "Kesalahan terjemahan"
+    },
+    "tools_counts": {
+        "message": "{completed} / {total} diterjemahkan · {active} aktif · {queued} mengantre"
+    },
+    "tools_cache_hits": {
+        "message": "Dimuat dari cache: {count}"
+    },
+    "tools_retry_after": {
+        "message": "Coba lagi dalam {seconds} dtk"
+    },
+    "tools_retry_current": {
+        "message": "Terjemahkan ulang subtitel saat ini"
+    },
+    "tools_retry_started": {
+        "message": "Subtitel saat ini ditambahkan ke antrean terjemahan."
+    },
+    "tools_action_failed": {
+        "message": "Tindakan tidak dapat diselesaikan."
+    },
+    "tools_clear_cache": {
+        "message": "Hapus cache terjemahan"
+    },
+    "tools_cache_cleared": {
+        "message": "Cache dihapus. Subtitel saat ini tetap tersedia."
+    },
+    "tools_search": {
+        "message": "Cari teks asli atau terjemahan"
+    },
+    "tools_search_placeholder": {
+        "message": "Cari subtitel…"
+    },
+    "tools_empty": {
+        "message": "Tidak ada subtitel yang cocok."
+    },
+    "tools_no_history": {
+        "message": "Belum ada subtitel tersedia."
+    },
+    "tools_previous": {
+        "message": "Sebelumnya"
+    },
+    "tools_next": {
+        "message": "Berikutnya"
+    },
+    "tools_page": {
+        "message": "Halaman {page} dari {pages} · {count} subtitel"
+    },
+    "tools_source": {
+        "message": "Teks asli"
+    },
+    "tools_translation": {
+        "message": "Terjemahan"
+    },
+    "tools_untranslated": {
+        "message": "Belum diterjemahkan"
+    },
+    "tools_official": {
+        "message": "Subtitel resmi"
+    },
+    "tools_seek": {
+        "message": "Lompat ke {time}"
+    },
+    "tools_copy": {
+        "message": "Salin subtitel"
+    },
+    "tools_copied": {
+        "message": "Subtitel disalin."
+    },
+    "tools_copy_failed": {
+        "message": "Tidak dapat menyalin subtitel."
+    },
+    "tools_working": {
+        "message": "Memproses…"
+    },
+    "tools_read_failed": {
+        "message": "Tidak dapat membaca status terjemahan."
+    },
+    "tools_phase_cache": {
+        "message": "Terjemahan tersimpan dimuat"
+    },
+    "tools_no_ai_cue": {
+        "message": "Tidak ada subtitel AI yang aktif saat ini."
+    },
+    "tools_retry_in_progress": {
+        "message": "Subtitel ini sedang diterjemahkan ulang."
+    },
+    "player_tools_label": {
+        "message": "Alat subtitel"
+    },
+    "player_tools_close": {
+        "message": "Tutup alat subtitel"
+    },
+    "player_tools_appearance": {
+        "message": "Tampilan"
+    },
+    "player_tools_history": {
+        "message": "Terjemahan dan riwayat"
     }
 }

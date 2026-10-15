@@ -1,0 +1,107 @@
+/* A single SVG entry follows native visibility and keeps a readable player-control color. */
+#cr-subtitle-tools-button {
+    position: relative;
+    z-index: 1001;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    align-self: center;
+    min-width: 0;
+    padding: 10px;
+    margin: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+#cr-subtitle-tools-button svg { display: block; width: 24px; height: 24px; pointer-events: none; }
+#cr-subtitle-tools-button:hover, #cr-subtitle-tools-button[aria-expanded="true"] { background: rgba(255, 255, 255, 0.14); }
+#cr-subtitle-tools-button:focus-visible { outline: 2px solid #ffad74; outline-offset: 2px; }
+#cr-subtitle-tools-button[hidden], #cr-subtitle-menu[hidden], #cr-subtitle-menu [hidden] { display: none !important; }
+
+/* The menu is a sibling of native controls, so toolbar fading cannot hide an active interaction. */
+#cr-subtitle-menu {
+    --cr-menu-text: #e2e8f0;
+    --cr-menu-muted: #b1bdcf;
+    --cr-menu-accent: #ffad74;
+    position: absolute;
+    z-index: 10000;
+    left: 12px;
+    bottom: 72px;
+    width: min(420px, calc(100% - 24px));
+    max-width: calc(100% - 24px);
+    max-height: calc(100% - 84px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    background: rgba(18, 16, 26, 0.98);
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+    color: var(--cr-menu-text);
+    font: 13px/1.5 system-ui, 'Microsoft YaHei', sans-serif;
+    text-align: start;
+    pointer-events: auto;
+    isolation: isolate;
+}
+#cr-subtitle-menu *, #cr-subtitle-menu *::before { box-sizing: border-box; }
+#cr-subtitle-menu .cr-subtitle-menu-header { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; padding: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
+#cr-subtitle-menu .cr-subtitle-menu-tabs { display: flex; flex: 1; min-width: 0; gap: 4px; }
+#cr-subtitle-menu .cr-subtitle-menu-tabs button, #cr-subtitle-menu-close {
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--cr-menu-muted);
+    font: inherit;
+    line-height: 1.35;
+    cursor: pointer;
+}
+#cr-subtitle-menu .cr-subtitle-menu-tabs button { min-width: 0; overflow-wrap: anywhere; }
+#cr-subtitle-menu .cr-subtitle-menu-tabs button[aria-selected="true"] { color: var(--cr-menu-text); background: #35303e; border-color: rgba(255, 173, 116, 0.55); }
+#cr-subtitle-menu .cr-subtitle-menu-tabs button:hover, #cr-subtitle-menu-close:hover { color: var(--cr-menu-text); background: #35303e; }
+#cr-subtitle-menu-close { flex: 0 0 32px; width: 32px; padding: 0; color: var(--cr-menu-text); font-size: 24px; }
+#cr-subtitle-menu button:focus-visible { outline: 2px solid var(--cr-menu-accent); outline-offset: 2px; }
+#cr-subtitle-menu .cr-subtitle-menu-page { min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 12px 14px; }
+
+/* Hosted adapters keep their own controls but share this one outer surface. */
+#cr-inplayer-controls-wrapper[data-cr-hosted="true"],
+#cr-translation-tools[data-cr-hosted="true"] {
+    position: static;
+    inset: auto;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    z-index: auto;
+}
+#cr-inplayer-controls-wrapper[data-cr-hosted="true"] #cr-inplayer-btn,
+#cr-inplayer-controls-wrapper[data-cr-hosted="true"] .cr-panel-heading,
+#cr-translation-tools[data-cr-hosted="true"] #cr-tools-toggle,
+#cr-translation-tools[data-cr-hosted="true"] .cr-tools-heading { display: none !important; }
+#cr-inplayer-controls-wrapper[data-cr-hosted="true"] #cr-inplayer-panel,
+#cr-translation-tools[data-cr-hosted="true"] #cr-translation-tools-panel {
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+@media (max-width: 480px) {
+    #cr-subtitle-menu .cr-subtitle-menu-tabs button { padding: 6px 8px; font-size: 12px; }
+    #cr-subtitle-menu .cr-subtitle-menu-page { padding: 10px 12px; }
+}

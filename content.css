@@ -1,77 +1,199 @@
-/* content.css */
-
-/* 核心字幕容器 - 使用 CSS 变量支持动态调整 */
+/* Subtitle coordinates stay inside the player, including after resizing. */
 #my-cr-dual-sub-container {
     position: absolute !important;
-    bottom: var(--cr-sub-bottom, 10%) !important;
+    bottom: clamp(0px, var(--cr-sub-bottom, 10%), calc(100% - var(--cr-sub-measured-height, 0px))) !important;
     top: var(--cr-sub-top, auto) !important;
     left: var(--cr-sub-left, 0) !important;
     width: var(--cr-sub-width, 100%) !important;
+    max-width: 100% !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     pointer-events: none !important;
     z-index: 999 !important;
 }
-
+#my-cr-dual-sub-container[data-cr-free-position="true"] {
+    width: max-content !important;
+    max-width: calc(100% - 32px) !important;
+    left: clamp(0px, var(--cr-sub-left, 0px), calc(100% - var(--cr-sub-measured-width, 0px))) !important;
+    top: clamp(0px, var(--cr-sub-top, 0px), calc(100% - var(--cr-sub-measured-height, 0px))) !important;
+    bottom: auto !important;
+}
 #my-cr-dual-sub-text {
+    box-sizing: border-box !important;
     background: var(--cr-sub-bg, rgba(0, 0, 0, 0.65)) !important;
     font-size: var(--cr-sub-size, 26px) !important;
     font-family: 'Lato', 'Noto Sans SC', 'Microsoft YaHei', sans-serif !important;
-    font-weight: bold !important;
+    font-weight: 700 !important;
     padding: 6px 16px !important;
-    border-radius: 6px !important;
-    text-shadow: 2px 2px 3px #000, -1px -1px 2px #000, 1px -1px 2px #000, -1px 1px 2px #000 !important;
+    border-radius: 7px !important;
+    text-shadow: 0 2px 3px #000, -1px -1px 2px #000, 1px -1px 2px #000 !important;
     text-align: center !important;
     line-height: 1.4 !important;
+    white-space: pre-line !important;
     display: none;
-    max-width: 90vw !important;
-    color: var(--cr-sub-color, inherit) !important;
+    max-width: calc(100% - 32px) !important;
+    overflow-wrap: anywhere !important;
+    color: var(--cr-sub-color, #fff) !important;
     pointer-events: auto !important;
     cursor: grab !important;
     user-select: none !important;
+    touch-action: none !important;
 }
+#my-cr-dual-sub-container[data-cr-free-position="true"] #my-cr-dual-sub-text { max-width: 100% !important; }
+#my-cr-dual-sub-text[data-cr-dragging="true"] { cursor: grabbing !important; }
+#my-cr-dual-sub-text[data-cr-locked="true"] { cursor: default !important; touch-action: auto !important; }
 
-#my-cr-dual-sub-text:active {
-    cursor: grabbing !important;
-}
-
-/* 播放器内的设置按钮和面板 */
+/* Compact glass controls; no global element selectors or site palette overrides. */
 #cr-inplayer-controls-wrapper {
+    --cr-ui-bg: rgba(18, 20, 27, 0.96);
+    --cr-ui-text: #eef2f7;
+    --cr-ui-muted: #aeb8c7;
+    --cr-ui-accent: #ff9d59;
     position: absolute;
-    top: 20px;
-    left: 20px;
+    top: 16px;
+    left: 16px;
+    max-width: calc(100% - 32px);
+    max-height: calc(100% - 32px);
     z-index: 9999;
-    font-family: sans-serif;
+    font: 13px/1.45 system-ui, 'Microsoft YaHei', sans-serif;
+    color: var(--cr-ui-text);
+    text-align: left;
+    pointer-events: auto;
 }
-
-#cr-inplayer-btn {
-    background: rgba(0, 0, 0, 0.5);
-    color: white;
-    border: 1px solid #444;
-    padding: 8px 12px;
-    border-radius: 6px;
+#cr-inplayer-controls-wrapper *, #cr-inplayer-controls-wrapper *::before { box-sizing: border-box; }
+#cr-inplayer-controls-wrapper button, #cr-inplayer-controls-wrapper input { font: inherit; }
+#cr-inplayer-controls-wrapper button {
+    min-height: 32px;
+    margin: 0;
+    padding: 6px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.17);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--cr-ui-text);
     cursor: pointer;
-    font-weight: bold;
-    backdrop-filter: blur(4px);
-    transition: 0.2s;
+    line-height: 1.4;
+    transition: background 140ms ease, border-color 140ms ease;
 }
-
-#cr-inplayer-btn:hover { background: rgba(244, 117, 33, 0.8); }
-
+#cr-inplayer-controls-wrapper button:hover { background: rgba(255, 255, 255, 0.13); border-color: rgba(255, 255, 255, 0.35); }
+#cr-inplayer-controls-wrapper button:focus-visible, #cr-inplayer-controls-wrapper input:focus-visible {
+    outline: 2px solid var(--cr-ui-accent);
+    outline-offset: 3px;
+}
+#cr-inplayer-controls-wrapper button[aria-pressed="true"] { color: var(--cr-ui-accent); border-color: rgba(255, 157, 89, 0.55); }
+#cr-inplayer-btn { background: rgba(18, 20, 27, 0.82) !important; backdrop-filter: blur(12px); font-weight: 600 !important; }
 #cr-inplayer-panel {
-    display: none;
-    background: rgba(20, 21, 25, 0.9);
-    border: 1px solid #444;
-    padding: 15px;
-    border-radius: 8px;
-    margin-top: 10px;
-    width: 200px;
-    color: white;
-    backdrop-filter: blur(8px);
+    width: 296px;
+    max-width: min(296px, var(--cr-panel-max-width, calc(100vw - 48px)));
+    max-height: var(--cr-panel-max-height, calc(100vh - 110px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    background: var(--cr-ui-bg);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(18px);
+    padding: 14px;
+    margin-top: 8px;
+}
+#cr-inplayer-panel[hidden] { display: none !important; }
+#cr-inplayer-panel .cr-panel-heading { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+#cr-inplayer-panel .cr-panel-heading strong { font-size: 15px; font-weight: 650; }
+#cr-inplayer-panel .cr-panel-close { flex: 0 0 30px; min-height: 28px; padding: 0; border-color: transparent; font-size: 23px; line-height: 1; }
+#cr-inplayer-panel .cr-panel-row { margin: 14px 0; }
+#cr-inplayer-panel .cr-panel-row label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; color: var(--cr-ui-text); font-size: 13px; }
+#cr-inplayer-panel output { color: var(--cr-ui-accent); font-size: 12px; font-variant-numeric: tabular-nums; }
+#cr-inplayer-panel input[type="range"] { display: block; width: 100%; margin: 5px 0; accent-color: var(--cr-ui-accent); cursor: pointer; }
+#cr-inplayer-panel input:disabled { cursor: not-allowed; opacity: 0.4; }
+#cr-inplayer-panel .cr-color-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 5px 10px; }
+#cr-inplayer-panel .cr-color-row label { grid-column: 1 / -1; margin: 0; }
+#cr-inplayer-panel input[type="color"] { width: 100%; height: 32px; padding: 2px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; background: transparent; cursor: pointer; }
+#cr-inplayer-panel .cr-lock-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; cursor: pointer; }
+#cr-inplayer-panel input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--cr-ui-accent); }
+#cr-inplayer-panel .cr-panel-hint { margin: 5px 0 10px; color: var(--cr-ui-muted); font-size: 11px; line-height: 1.5; }
+#cr-inplayer-panel .cr-panel-actions { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+#cr-inplayer-panel .cr-panel-actions button { flex: 1; font-size: 12px; }
+#cr-inplayer-panel .cr-style-status { display: block; min-height: 17px; margin-top: 7px; color: var(--cr-ui-muted); font-size: 11px; }
+@media (prefers-reduced-motion: reduce) {
+    #cr-inplayer-controls-wrapper button { transition: none; }
 }
 
-.cr-panel-row { margin-bottom: 15px; }
-.cr-panel-row label { display: block; font-size: 13px; margin-bottom: 5px; color: #ccc; }
-.cr-panel-row input[type=range] { width: 100%; cursor: pointer; }
-.cr-panel-row span { font-size: 12px; color: #f47521; float: right; }
+/* On-demand translation tools: fixed dark surfaces, no animated filters over video. */
+#cr-translation-tools {
+    --cr-tools-bg: rgba(18, 16, 26, 0.98);
+    --cr-tools-text: #e2e8f0;
+    --cr-tools-muted: #b1bdcf;
+    --cr-tools-border: rgba(255, 255, 255, 0.2);
+    --cr-tools-accent: #ffad74;
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    max-width: calc(100% - 32px);
+    z-index: 9998;
+    color: var(--cr-tools-text);
+    font: 13px/1.5 system-ui, 'Microsoft YaHei', sans-serif;
+    text-align: start;
+    pointer-events: auto;
+}
+#cr-translation-tools *, #cr-translation-tools *::before { box-sizing: border-box; }
+#cr-translation-tools button, #cr-translation-tools input { font: inherit; }
+#cr-translation-tools button {
+    min-height: 32px;
+    padding: 6px 10px;
+    margin: 0;
+    border: 1px solid var(--cr-tools-border);
+    border-radius: 7px;
+    background: #26232e;
+    color: var(--cr-tools-text);
+    cursor: pointer;
+    line-height: 1.45;
+}
+#cr-translation-tools button:hover { background: #35303e; border-color: #a8a0b4; }
+#cr-translation-tools button:disabled { opacity: 0.5; cursor: not-allowed; }
+#cr-translation-tools button:focus-visible, #cr-translation-tools input:focus-visible {
+    outline: 2px solid var(--cr-tools-accent);
+    outline-offset: 2px;
+}
+#cr-translation-tools #cr-tools-toggle { display: block; margin-left: auto; background: #201c27; font-weight: 600; }
+#cr-translation-tools #cr-translation-tools-panel {
+    width: 390px;
+    max-width: var(--cr-tools-max-width, calc(100vw - 32px));
+    max-height: var(--cr-tools-max-height, calc(100vh - 100px));
+    margin-top: 8px;
+    padding: 14px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    background: var(--cr-tools-bg);
+    border: 1px solid var(--cr-tools-border);
+    border-radius: 12px;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+}
+#cr-translation-tools [hidden] { display: none !important; }
+#cr-translation-tools .cr-tools-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+#cr-translation-tools .cr-tools-heading strong { font-size: 15px; }
+#cr-translation-tools .cr-tools-close { flex: 0 0 30px; padding: 0; font-size: 23px; }
+#cr-translation-tools p { margin: 5px 0; overflow-wrap: anywhere; }
+#cr-translation-tools .cr-tools-phase { display: block; color: var(--cr-tools-accent); }
+#cr-translation-tools .cr-tools-counts { font-variant-numeric: tabular-nums; }
+#cr-translation-tools .cr-tools-muted, #cr-translation-tools .cr-tools-label { color: var(--cr-tools-muted); }
+#cr-translation-tools .cr-tools-wait { color: #ffe0a3; }
+#cr-translation-tools .cr-tools-error, #cr-translation-tools [data-error="true"] { color: #ffb5bc; }
+#cr-translation-tools .cr-tools-error { white-space: pre-wrap; }
+#cr-translation-tools .cr-tools-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+#cr-translation-tools .cr-tools-actions button { flex: 1 1 140px; font-size: 12px; }
+#cr-translation-tools #cr-tools-feedback { min-height: 18px; margin: 6px 0 10px; font-size: 12px; }
+#cr-translation-tools label { display: block; margin-bottom: 5px; color: var(--cr-tools-muted); }
+#cr-translation-tools #cr-tools-search { width: 100%; padding: 8px; background: #111018; color: var(--cr-tools-text); border: 1px solid #756b85; border-radius: 7px; }
+#cr-translation-tools .cr-tools-history { list-style: none; margin: 12px 0; padding: 0; }
+#cr-translation-tools .cr-tools-row { display: flex; align-items: flex-start; gap: 6px; padding: 9px 0; border-top: 1px solid var(--cr-tools-border); }
+#cr-translation-tools .cr-tools-entry { flex: 1; min-width: 0; border-color: transparent; background: transparent; padding: 5px 6px; text-align: start; }
+#cr-translation-tools .cr-tools-entry span { display: block; overflow-wrap: anywhere; white-space: pre-wrap; }
+#cr-translation-tools .cr-tools-time { color: var(--cr-tools-accent); font-variant-numeric: tabular-nums; font-size: 12px; }
+#cr-translation-tools .cr-tools-label { font-size: 10px; margin-top: 5px; }
+#cr-translation-tools .cr-tools-translation { color: #b7f4ed; }
+#cr-translation-tools .cr-tools-copy { flex: 0 0 auto; max-width: 90px; padding: 5px 7px; font-size: 11px; }
+#cr-translation-tools .cr-tools-pages { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--cr-tools-border); }
+#cr-translation-tools .cr-tools-pages button { font-size: 12px; }
+#cr-translation-tools #cr-tools-page { color: var(--cr-tools-muted); text-align: center; font-size: 11px; }

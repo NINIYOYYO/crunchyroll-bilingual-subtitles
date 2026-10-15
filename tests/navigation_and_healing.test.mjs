@@ -1,15 +1,14 @@
 /**
- * 测试套件：验证切集点击判定、缓存防污染、流式失败兜底及 DOM 自愈机制。
+ * 导航回归。异步管线与 DOM 自愈回归见 content.test.mjs。
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import path from 'node:path';
 import vm from 'node:vm';
 
 console.log('>>> 开始执行双语字幕扩展核心逻辑自测套件...\n');
 
 // 1. 静态读取并加载 content.js 中的关键函数
-const contentJsPath = path.resolve('d:/my-extension/Crunchyroll_bilingual_subtitles/content.js');
+const contentJsPath = new URL('../content.js', import.meta.url);
 const contentJsCode = fs.readFileSync(contentJsPath, 'utf-8');
 
 // 构建模拟环境 (Mock Environment)
@@ -34,6 +33,7 @@ const mockDocument = {
 
 const mockChrome = {
     runtime: {
+        id: 'test-extension',
         getURL: (s) => s,
         onMessage: { addListener: () => {} },
         sendMessage: () => {},
@@ -45,6 +45,7 @@ const mockChrome = {
         })
     },
     storage: {
+        onChanged: { addListener: () => {} },
         local: {
             get: (_, cb) => cb({}),
             set: () => {}
@@ -60,6 +61,7 @@ const sandbox = {
     document: mockDocument,
     location: mockWindow.location,
     chrome: mockChrome,
+    CRSubtitleUI: { setup() {}, apply() {}, remove() {} },
     setInterval: () => 1,
     clearInterval: () => {},
     setTimeout: (fn) => fn(),
@@ -71,6 +73,7 @@ const sandbox = {
 };
 
 vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(new URL('../settings.js', import.meta.url), 'utf-8'), sandbox);
 
 // 提取并在沙箱中初始化
 vm.runInContext(contentJsCode, sandbox);
@@ -179,60 +182,4 @@ console.log('[Test 4] 校验点击下一集按钮和真实切集超链接...');
     console.log('  -> 通过！真实切集操作被精准识别。');
 }
 
-// -------------------------------------------------------------
-// 测试用例 5：fetchAIBatchTranslation 缓存写入防污染测试
-// -------------------------------------------------------------
-console.log('[Test 5] 校验批量翻译缓存键防 [object Object] 污染...');
-{
-    const testLines = [
-        { id: 42, text: 'Hello world' },
-        { id: 43, text: 'Crunchyroll Subtitle' }
-    ];
-    const mockTranslations = ['你好，世界', 'Crunchyroll 字幕'];
-
-    // 执行模拟存储
-    const testCache = {};
-    testLines.forEach((item, index) => {
-        const translated = mockTranslations[index];
-        const key = (item && typeof item === 'object' && item.id !== undefined) ? item.id : item;
-        testCache[key] = translated;
-        if (item && typeof item === 'object' && item.text) {
-            testCache[item.text] = translated;
-        }
-    });
-
-    assert.equal(testCache['[object Object]'], undefined, '缓存键严禁出现 [object Object] 字符串！');
-    assert.equal(testCache[42], '你好，世界', '应正确按 cueId 42 索引');
-    assert.equal(testCache['Hello world'], '你好，世界', '应正确按原文文本索引');
-    assert.equal(testCache[43], 'Crunchyroll 字幕', '应正确按 cueId 43 索引');
-    console.log('  -> 通过！缓存结构强健，彻底杜绝对象序列化污染。');
-}
-
-// -------------------------------------------------------------
-// 测试用例 6：流式失败时原文兜底回退测试
-// -------------------------------------------------------------
-console.log('[Test 6] 校验流式失败时原文兜底机制...');
-{
-    const chunk = [
-        { id: 100, text: 'Critical dialogue' }
-    ];
-    const testCache = {};
-    const streamingCache = { 100: '正在翻译中...' };
-
-    // 模拟失败处理
-    chunk.forEach(item => {
-        const key = item && item.id !== undefined ? item.id : item;
-        delete streamingCache[key];
-        const fallbackText = (item && typeof item === 'object' && item.text) ? item.text : String(item);
-        testCache[key] = fallbackText;
-        if (item && typeof item === 'object' && item.text) {
-            testCache[item.text] = fallbackText;
-        }
-    });
-
-    assert.equal(streamingCache[100], undefined, '正在生成缓存应被清理');
-    assert.equal(testCache[100], 'Critical dialogue', '失败时必须安全回退至原文，防止字幕直接消失');
-    console.log('  -> 通过！流式失败时原文回退机制完全有效。');
-}
-
-console.log('\n>>> 全部 6 项穿透性测试用例全部通过！质量门禁校验成功！');
+console.log('\n>>> 全部 4 项导航测试通过；业务管线回归见 content.test.mjs。');

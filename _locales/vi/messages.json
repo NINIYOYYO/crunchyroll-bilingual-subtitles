@@ -39,7 +39,7 @@
         "message": "Cao (Suy luận sâu, chậm hơn)"
     },
     "save_button": {
-        "message": "Lưu cài đặt và làm mới trang"
+        "message": "Lưu cài đặt dịch"
     },
     "target_language": {
         "message": "Ngôn ngữ mục tiêu"
@@ -96,7 +96,7 @@
         "message": "No official subtitles found, AI fallback disabled."
     },
     "toast_loaded": {
-        "message": "Successfully loaded [ENGINE]!"
+        "message": "Phụ đề đã sẵn sàng."
     },
     "toast_connection_lost": {
         "message": "[Connection lost]"
@@ -214,5 +214,275 @@
     },
     "rpm_value_label": {
         "message": "Yêu cầu tối đa/phút:"
+    },
+    "streaming_label": {
+        "message": "Hiển thị bản dịch khi đang tạo"
+    },
+    "extension_description": {
+        "message": "Phụ đề song ngữ AI cho Crunchyroll, có thể chỉnh kiểu chữ, vị trí và thời gian."
+    },
+    "style_adjust_btn": {
+        "message": "Cài đặt phụ đề"
+    },
+    "font_size_label": {
+        "message": "Cỡ chữ"
+    },
+    "vertical_pos_label": {
+        "message": "Vị trí dọc"
+    },
+    "translation_section_title": {
+        "message": "Cài đặt dịch"
+    },
+    "style_section_title": {
+        "message": "Kiểu phụ đề"
+    },
+    "style_live_hint": {
+        "message": "Thay đổi được lưu tự động và áp dụng cho trình phát đang mở."
+    },
+    "sub_locked_label": {
+        "message": "Khóa vị trí phụ đề"
+    },
+    "sub_delay_label": {
+        "message": "Độ lệch thời gian (giây)"
+    },
+    "sub_delay_hint": {
+        "message": "Số dương: hiện muộn. Số âm: hiện sớm. Từ −10 đến +10 giây."
+    },
+    "color_auto": {
+        "message": "Màu tự động"
+    },
+    "style_saved": {
+        "message": "Đã lưu cài đặt phụ đề."
+    },
+    "preview_caption": {
+        "message": "Xem trước kiểu · vị trí gần đúng"
+    },
+    "preview_text": {
+        "message": "Xin chào thế giới"
+    },
+    "api_url_hint": {
+        "message": "Nhập URL gốc hoặc URL /chat/completions đầy đủ."
+    },
+    "translation_save_hint": {
+        "message": "Áp dụng không cần tải lại. Thay đổi lịch xử lý vẫn giữ các bản dịch."
+    },
+    "validation_number": {
+        "message": "Nhập số từ {min} đến {max}; số lượng yêu cầu phải là số nguyên."
+    },
+    "validation_api_url": {
+        "message": "Nhập URL API HTTP hoặc HTTPS không chứa thông tin đăng nhập."
+    },
+    "validation_model": {
+        "message": "Nhập tên mô hình cho bộ máy AI tùy chỉnh."
+    },
+    "save_failed": {
+        "message": "Không thể lưu cài đặt."
+    },
+    "settings_load_failed": {
+        "message": "Không thể tải cài đặt. Hãy mở lại cửa sổ này."
+    },
+    "settings_saved": {
+        "message": "Đã lưu cài đặt dịch."
+    },
+    "saved_reload_failed": {
+        "message": "Đã lưu cài đặt nhưng không thể tải lại trang."
+    },
+    "style_close": {
+        "message": "Đóng cài đặt phụ đề"
+    },
+    "reset_position_btn": {
+        "message": "Đặt lại vị trí"
+    },
+    "reset_all_style_btn": {
+        "message": "Đặt lại mọi kiểu"
+    },
+    "subtitle_drag_hint": {
+        "message": "Kéo phụ đề để di chuyển. Khóa vị trí để tránh thay đổi."
+    },
+    "subtitle_position_free": {
+        "message": "Vị trí tùy chỉnh"
+    },
+    "style_save_failed": {
+        "message": "Không thể lưu. Hãy thử lại."
+    },
+    "preload_seconds_label": {
+        "message": "Dịch trước (giây)"
+    },
+    "preload_whole_episode_label": {
+        "message": "Dịch trước toàn bộ tập"
+    },
+    "preload_hint": {
+        "message": "Khi tạm dừng, chỉ dịch phụ đề hiện tại. Dịch trước cả tập khi phát có thể tốn thêm hạn mức API."
+    },
+    "settings_saved_live": {
+        "message": "Đã lưu cài đặt. Trình phát Crunchyroll đang mở sẽ cập nhật mà không tải lại."
+    },
+    "extension_reload_required": {
+        "message": "Tiện ích đã cập nhật. Hãy tải lại trang để tiếp tục."
+    },
+    "log_max_retries_failed": {
+        "message": "Đã đạt số lần thử lại tối đa"
+    },
+    "log_model_no_json": {
+        "message": "Mô hình không trả về đối tượng JSON hợp lệ"
+    },
+    "log_critical_error": {
+        "message": "Lỗi HTTP nghiêm trọng"
+    },
+    "log_google_translation_failed": {
+        "message": "Google Dịch thất bại; đang thử lại"
+    },
+    "log_retry_attempt": {
+        "message": "Lần thử"
+    },
+    "log_batch_translation_failed": {
+        "message": "Dịch hàng loạt thất bại"
+    },
+    "log_subtitle_data": {
+        "message": "Dữ liệu phụ đề"
+    },
+    "log_json_parse_failed": {
+        "message": "Không thể phân tích phản hồi của mô hình"
+    },
+    "log_network_interceptor_loaded": {
+        "message": "Đã tải bộ chặn mạng"
+    },
+    "model_placeholder": {
+        "message": "nvidia/nemotron-3-super-120b-a12b:free"
+    },
+    "api_key_placeholder": {
+        "message": "sk-or-v1-..."
+    },
+    "api_url_placeholder": {
+        "message": "https://openrouter.ai/api/v1/chat/completions"
+    },
+    "tools_toggle": {
+        "message": "Công cụ dịch"
+    },
+    "tools_title": {
+        "message": "Trạng thái dịch và lịch sử"
+    },
+    "tools_close": {
+        "message": "Đóng công cụ dịch"
+    },
+    "tools_phase_idle": {
+        "message": "Sẵn sàng"
+    },
+    "tools_phase_translating": {
+        "message": "Đang dịch"
+    },
+    "tools_phase_queued": {
+        "message": "Đang chờ"
+    },
+    "tools_phase_rate_limited": {
+        "message": "Chờ hết giới hạn yêu cầu"
+    },
+    "tools_phase_retrying": {
+        "message": "Đang thử lại"
+    },
+    "tools_phase_paused": {
+        "message": "Đã tạm dừng"
+    },
+    "tools_phase_complete": {
+        "message": "Hoàn tất"
+    },
+    "tools_phase_error": {
+        "message": "Lỗi dịch"
+    },
+    "tools_counts": {
+        "message": "Đã dịch {completed} / {total} · đang xử lý {active} · đang chờ {queued}"
+    },
+    "tools_cache_hits": {
+        "message": "Đã tải từ bộ nhớ đệm: {count}"
+    },
+    "tools_retry_after": {
+        "message": "Thử lại sau {seconds} giây"
+    },
+    "tools_retry_current": {
+        "message": "Dịch lại phụ đề hiện tại"
+    },
+    "tools_retry_started": {
+        "message": "Đã thêm phụ đề hiện tại vào hàng đợi dịch."
+    },
+    "tools_action_failed": {
+        "message": "Không thể hoàn tất thao tác."
+    },
+    "tools_clear_cache": {
+        "message": "Xóa bộ nhớ đệm bản dịch"
+    },
+    "tools_cache_cleared": {
+        "message": "Đã xóa bộ nhớ đệm. Phụ đề hiện tại được giữ lại."
+    },
+    "tools_search": {
+        "message": "Tìm trong bản gốc hoặc bản dịch"
+    },
+    "tools_search_placeholder": {
+        "message": "Tìm phụ đề…"
+    },
+    "tools_empty": {
+        "message": "Không có phụ đề phù hợp."
+    },
+    "tools_no_history": {
+        "message": "Chưa có phụ đề."
+    },
+    "tools_previous": {
+        "message": "Trước"
+    },
+    "tools_next": {
+        "message": "Sau"
+    },
+    "tools_page": {
+        "message": "Trang {page} / {pages} · {count} phụ đề"
+    },
+    "tools_source": {
+        "message": "Bản gốc"
+    },
+    "tools_translation": {
+        "message": "Bản dịch"
+    },
+    "tools_untranslated": {
+        "message": "Chưa dịch"
+    },
+    "tools_official": {
+        "message": "Phụ đề chính thức"
+    },
+    "tools_seek": {
+        "message": "Chuyển đến {time}"
+    },
+    "tools_copy": {
+        "message": "Sao chép phụ đề"
+    },
+    "tools_copied": {
+        "message": "Đã sao chép phụ đề."
+    },
+    "tools_copy_failed": {
+        "message": "Không thể sao chép phụ đề."
+    },
+    "tools_working": {
+        "message": "Đang xử lý…"
+    },
+    "tools_read_failed": {
+        "message": "Không thể đọc trạng thái dịch."
+    },
+    "tools_phase_cache": {
+        "message": "Đã tải các bản dịch đã lưu"
+    },
+    "tools_no_ai_cue": {
+        "message": "Hiện không có phụ đề AI nào để dịch lại."
+    },
+    "tools_retry_in_progress": {
+        "message": "Các phụ đề này đang được dịch lại."
+    },
+    "player_tools_label": {
+        "message": "Công cụ phụ đề"
+    },
+    "player_tools_close": {
+        "message": "Đóng công cụ phụ đề"
+    },
+    "player_tools_appearance": {
+        "message": "Giao diện"
+    },
+    "player_tools_history": {
+        "message": "Bản dịch và lịch sử"
     }
 }

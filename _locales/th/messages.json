@@ -39,7 +39,7 @@
         "message": "สูง (การอนุมานเชิงลึก ช้าลง)"
     },
     "save_button": {
-        "message": "บันทึกการตั้งค่าและรีเฟรชหน้า"
+        "message": "บันทึกการตั้งค่าการแปล"
     },
     "target_language": {
         "message": "ภาษาเป้าหมาย"
@@ -96,7 +96,7 @@
         "message": "No official subtitles found, AI fallback disabled."
     },
     "toast_loaded": {
-        "message": "Successfully loaded [ENGINE]!"
+        "message": "คำบรรยายพร้อมแล้ว"
     },
     "toast_connection_lost": {
         "message": "[Connection lost]"
@@ -214,5 +214,275 @@
     },
     "rpm_value_label": {
         "message": "คำขอสูงสุด/นาที:"
+    },
+    "streaming_label": {
+        "message": "แสดงคำแปลขณะกำลังสร้าง"
+    },
+    "extension_description": {
+        "message": "คำบรรยายสองภาษาด้วย AI สำหรับ Crunchyroll ปรับรูปแบบ ตำแหน่ง และเวลาได้"
+    },
+    "style_adjust_btn": {
+        "message": "ตั้งค่าคำบรรยาย"
+    },
+    "font_size_label": {
+        "message": "ขนาดตัวอักษร"
+    },
+    "vertical_pos_label": {
+        "message": "ตำแหน่งแนวตั้ง"
+    },
+    "translation_section_title": {
+        "message": "ตั้งค่าการแปล"
+    },
+    "style_section_title": {
+        "message": "รูปแบบคำบรรยาย"
+    },
+    "style_live_hint": {
+        "message": "บันทึกการเปลี่ยนแปลงอัตโนมัติและใช้กับเครื่องเล่นที่เปิดอยู่"
+    },
+    "sub_locked_label": {
+        "message": "ล็อกตำแหน่งคำบรรยาย"
+    },
+    "sub_delay_label": {
+        "message": "ชดเชยเวลา (วินาที)"
+    },
+    "sub_delay_hint": {
+        "message": "ค่าบวก: แสดงช้าลง ค่าลบ: แสดงเร็วขึ้น ช่วง −10 ถึง +10 วินาที"
+    },
+    "color_auto": {
+        "message": "สีอัตโนมัติ"
+    },
+    "style_saved": {
+        "message": "บันทึกการตั้งค่าคำบรรยายแล้ว"
+    },
+    "preview_caption": {
+        "message": "ตัวอย่างรูปแบบ · ตำแหน่งโดยประมาณ"
+    },
+    "preview_text": {
+        "message": "สวัสดีชาวโลก"
+    },
+    "api_url_hint": {
+        "message": "ป้อน URL หลักหรือ URL /chat/completions แบบเต็ม"
+    },
+    "translation_save_hint": {
+        "message": "ใช้การเปลี่ยนแปลงได้โดยไม่โหลดใหม่ การตั้งค่าคิวจะเก็บคำแปลเดิมไว้"
+    },
+    "validation_number": {
+        "message": "ป้อนตัวเลขตั้งแต่ {min} ถึง {max} จำนวนคำขอต้องเป็นจำนวนเต็ม"
+    },
+    "validation_api_url": {
+        "message": "ป้อน URL API แบบ HTTP หรือ HTTPS ที่ไม่มีข้อมูลเข้าสู่ระบบ"
+    },
+    "validation_model": {
+        "message": "ป้อนชื่อโมเดลสำหรับเอนจิน AI ที่กำหนดเอง"
+    },
+    "save_failed": {
+        "message": "บันทึกการตั้งค่าไม่สำเร็จ"
+    },
+    "settings_load_failed": {
+        "message": "โหลดการตั้งค่าไม่สำเร็จ โปรดเปิดหน้าต่างนี้อีกครั้ง"
+    },
+    "settings_saved": {
+        "message": "บันทึกการตั้งค่าการแปลแล้ว"
+    },
+    "saved_reload_failed": {
+        "message": "บันทึกการตั้งค่าแล้ว แต่โหลดหน้าใหม่ไม่สำเร็จ"
+    },
+    "style_close": {
+        "message": "ปิดการตั้งค่าคำบรรยาย"
+    },
+    "reset_position_btn": {
+        "message": "รีเซ็ตตำแหน่ง"
+    },
+    "reset_all_style_btn": {
+        "message": "รีเซ็ตรูปแบบทั้งหมด"
+    },
+    "subtitle_drag_hint": {
+        "message": "ลากคำบรรยายเพื่อย้าย ล็อกตำแหน่งเพื่อป้องกันการเปลี่ยนแปลง"
+    },
+    "subtitle_position_free": {
+        "message": "ตำแหน่งที่กำหนดเอง"
+    },
+    "style_save_failed": {
+        "message": "บันทึกไม่สำเร็จ โปรดลองอีกครั้ง"
+    },
+    "preload_seconds_label": {
+        "message": "แปลล่วงหน้า (วินาที)"
+    },
+    "preload_whole_episode_label": {
+        "message": "แปลทั้งตอนล่วงหน้า"
+    },
+    "preload_hint": {
+        "message": "ขณะหยุดชั่วคราวจะแปลเฉพาะคำบรรยายปัจจุบัน การแปลทั้งตอนระหว่างเล่นอาจใช้เครดิต API มากขึ้น"
+    },
+    "settings_saved_live": {
+        "message": "บันทึกการตั้งค่าแล้ว เครื่องเล่น Crunchyroll ที่เปิดอยู่จะอัปเดตโดยไม่โหลดใหม่"
+    },
+    "extension_reload_required": {
+        "message": "อัปเดตส่วนขยายแล้ว โปรดโหลดหน้าใหม่เพื่อดำเนินการต่อ"
+    },
+    "log_max_retries_failed": {
+        "message": "ถึงจำนวนครั้งสูงสุดในการลองใหม่แล้ว"
+    },
+    "log_model_no_json": {
+        "message": "โมเดลไม่ได้ส่งคืนออบเจ็กต์ JSON ที่ถูกต้อง"
+    },
+    "log_critical_error": {
+        "message": "ข้อผิดพลาด HTTP ร้ายแรง"
+    },
+    "log_google_translation_failed": {
+        "message": "Google แปลภาษาล้มเหลว กำลังลองใหม่"
+    },
+    "log_retry_attempt": {
+        "message": "ครั้งที่ลอง"
+    },
+    "log_batch_translation_failed": {
+        "message": "แปลแบบกลุ่มไม่สำเร็จ"
+    },
+    "log_subtitle_data": {
+        "message": "ข้อมูลคำบรรยาย"
+    },
+    "log_json_parse_failed": {
+        "message": "แยกวิเคราะห์คำตอบของโมเดลไม่ได้"
+    },
+    "log_network_interceptor_loaded": {
+        "message": "โหลดตัวดักจับเครือข่ายแล้ว"
+    },
+    "model_placeholder": {
+        "message": "nvidia/nemotron-3-super-120b-a12b:free"
+    },
+    "api_key_placeholder": {
+        "message": "sk-or-v1-..."
+    },
+    "api_url_placeholder": {
+        "message": "https://openrouter.ai/api/v1/chat/completions"
+    },
+    "tools_toggle": {
+        "message": "เครื่องมือแปล"
+    },
+    "tools_title": {
+        "message": "สถานะการแปลและประวัติ"
+    },
+    "tools_close": {
+        "message": "ปิดเครื่องมือแปล"
+    },
+    "tools_phase_idle": {
+        "message": "พร้อม"
+    },
+    "tools_phase_translating": {
+        "message": "กำลังแปล"
+    },
+    "tools_phase_queued": {
+        "message": "อยู่ในคิว"
+    },
+    "tools_phase_rate_limited": {
+        "message": "รอพ้นขีดจำกัดคำขอ"
+    },
+    "tools_phase_retrying": {
+        "message": "กำลังลองใหม่"
+    },
+    "tools_phase_paused": {
+        "message": "หยุดชั่วคราว"
+    },
+    "tools_phase_complete": {
+        "message": "เสร็จสิ้น"
+    },
+    "tools_phase_error": {
+        "message": "การแปลผิดพลาด"
+    },
+    "tools_counts": {
+        "message": "แปลแล้ว {completed} / {total} · กำลังทำงาน {active} · อยู่ในคิว {queued}"
+    },
+    "tools_cache_hits": {
+        "message": "โหลดจากแคช: {count}"
+    },
+    "tools_retry_after": {
+        "message": "ลองใหม่ใน {seconds} วินาที"
+    },
+    "tools_retry_current": {
+        "message": "แปลคำบรรยายปัจจุบันใหม่"
+    },
+    "tools_retry_started": {
+        "message": "เพิ่มคำบรรยายปัจจุบันลงในคิวแปลแล้ว"
+    },
+    "tools_action_failed": {
+        "message": "ไม่สามารถดำเนินการให้เสร็จได้"
+    },
+    "tools_clear_cache": {
+        "message": "ล้างแคชการแปล"
+    },
+    "tools_cache_cleared": {
+        "message": "ล้างแคชแล้ว คำบรรยายปัจจุบันยังคงอยู่"
+    },
+    "tools_search": {
+        "message": "ค้นหาต้นฉบับหรือคำแปล"
+    },
+    "tools_search_placeholder": {
+        "message": "ค้นหาคำบรรยาย…"
+    },
+    "tools_empty": {
+        "message": "ไม่พบคำบรรยายที่ตรงกัน"
+    },
+    "tools_no_history": {
+        "message": "ยังไม่มีคำบรรยาย"
+    },
+    "tools_previous": {
+        "message": "ก่อนหน้า"
+    },
+    "tools_next": {
+        "message": "ถัดไป"
+    },
+    "tools_page": {
+        "message": "หน้า {page} จาก {pages} · {count} คำบรรยาย"
+    },
+    "tools_source": {
+        "message": "ต้นฉบับ"
+    },
+    "tools_translation": {
+        "message": "คำแปล"
+    },
+    "tools_untranslated": {
+        "message": "ยังไม่ได้แปล"
+    },
+    "tools_official": {
+        "message": "คำบรรยายอย่างเป็นทางการ"
+    },
+    "tools_seek": {
+        "message": "ข้ามไปที่ {time}"
+    },
+    "tools_copy": {
+        "message": "คัดลอกคำบรรยาย"
+    },
+    "tools_copied": {
+        "message": "คัดลอกคำบรรยายแล้ว"
+    },
+    "tools_copy_failed": {
+        "message": "ไม่สามารถคัดลอกคำบรรยายได้"
+    },
+    "tools_working": {
+        "message": "กำลังดำเนินการ…"
+    },
+    "tools_read_failed": {
+        "message": "ไม่สามารถอ่านสถานะการแปลได้"
+    },
+    "tools_phase_cache": {
+        "message": "โหลดคำแปลที่บันทึกไว้แล้ว"
+    },
+    "tools_no_ai_cue": {
+        "message": "ขณะนี้ไม่มีคำบรรยาย AI ที่แปลใหม่ได้"
+    },
+    "tools_retry_in_progress": {
+        "message": "คำบรรยายเหล่านี้กำลังถูกแปลใหม่อยู่แล้ว"
+    },
+    "player_tools_label": {
+        "message": "เครื่องมือคำบรรยาย"
+    },
+    "player_tools_close": {
+        "message": "ปิดเครื่องมือคำบรรยาย"
+    },
+    "player_tools_appearance": {
+        "message": "รูปแบบ"
+    },
+    "player_tools_history": {
+        "message": "การแปลและประวัติ"
     }
 }

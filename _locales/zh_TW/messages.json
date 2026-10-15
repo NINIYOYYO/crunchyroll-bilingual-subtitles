@@ -39,7 +39,7 @@
         "message": "高 (深度推理，速度較慢)"
     },
     "save_button": {
-        "message": "保存設置並刷新頁面"
+        "message": "儲存翻譯設定"
     },
     "target_language": {
         "message": "目標語言"
@@ -93,31 +93,31 @@
         "message": "翻譯模式"
     },
     "toast_parse_failed": {
-        "message": "Parse failed! No official subtitles, no backup for translation."
+        "message": "沒有可用於翻譯的字幕來源。"
     },
     "toast_no_official_subs": {
-        "message": "No official subtitles found, AI fallback disabled."
+        "message": "找不到官方字幕，且已停用 AI 備援。"
     },
     "toast_loaded": {
-        "message": "Successfully loaded [ENGINE]!"
+        "message": "字幕已就緒。"
     },
     "toast_connection_lost": {
-        "message": "[Connection lost]"
+        "message": "[連線中斷]"
     },
     "toast_api_error": {
-        "message": "Batch API error: "
+        "message": "翻譯 API 錯誤："
     },
     "toast_download_failed": {
-        "message": "Subtitle file download failed."
+        "message": "字幕檔案下載失敗。"
     },
     "toast_no_dialogue": {
-        "message": "No dialogue parsed!"
+        "message": "未能解析出字幕台詞。"
     },
     "style_adjust_btn": {
-        "message": "樣式調節"
+        "message": "字幕設定"
     },
     "font_size_label": {
-        "message": "字體大小"
+        "message": "字型大小"
     },
     "vertical_pos_label": {
         "message": "垂直位置"
@@ -226,5 +226,263 @@
     },
     "rpm_value_label": {
         "message": "每分鐘最大請求數:"
+    },
+    "translation_section_title": {
+        "message": "翻譯設定"
+    },
+    "style_section_title": {
+        "message": "字幕樣式"
+    },
+    "style_live_hint": {
+        "message": "變更會自動儲存並套用至已開啟的播放器。"
+    },
+    "sub_locked_label": {
+        "message": "鎖定字幕位置"
+    },
+    "sub_delay_label": {
+        "message": "時間偏移（秒）"
+    },
+    "sub_delay_hint": {
+        "message": "正數延後，負數提前。範圍：−10 至 +10 秒。"
+    },
+    "color_auto": {
+        "message": "自動色彩"
+    },
+    "style_saved": {
+        "message": "字幕設定已儲存。"
+    },
+    "preview_caption": {
+        "message": "樣式預覽 · 位置僅供參考"
+    },
+    "preview_text": {
+        "message": "你好，世界"
+    },
+    "api_url_hint": {
+        "message": "輸入基礎網址或完整的 /chat/completions 網址。"
+    },
+    "translation_save_hint": {
+        "message": "儲存後直接生效，無須重新整理。調整排程參數會保留已翻譯字幕。"
+    },
+    "validation_number": {
+        "message": "請輸入 {min} 至 {max} 的數字；請求數量必須為整數。"
+    },
+    "validation_api_url": {
+        "message": "請輸入不含帳號密碼的 HTTP 或 HTTPS API 網址。"
+    },
+    "validation_model": {
+        "message": "請輸入自訂 AI 引擎的模型名稱。"
+    },
+    "save_failed": {
+        "message": "無法儲存設定。"
+    },
+    "settings_load_failed": {
+        "message": "無法載入設定，請重新開啟彈出視窗重試。"
+    },
+    "settings_saved": {
+        "message": "翻譯設定已儲存。"
+    },
+    "saved_reload_failed": {
+        "message": "設定已儲存，但無法重新整理頁面。"
+    },
+    "style_close": {
+        "message": "關閉字幕設定"
+    },
+    "reset_position_btn": {
+        "message": "重設位置"
+    },
+    "reset_all_style_btn": {
+        "message": "重設所有樣式"
+    },
+    "subtitle_drag_hint": {
+        "message": "拖曳字幕可移動位置；鎖定可避免誤操作。"
+    },
+    "subtitle_position_free": {
+        "message": "自訂位置"
+    },
+    "streaming_label": {
+        "message": "即時顯示串流譯文"
+    },
+    "style_save_failed": {
+        "message": "儲存失敗，請重試。"
+    },
+    "extension_description": {
+        "message": "Crunchyroll AI 雙語字幕，支援在播放器內調整樣式、位置與時間。"
+    },
+    "preload_seconds_label": {
+        "message": "向前預載（秒）"
+    },
+    "preload_whole_episode_label": {
+        "message": "預譯整集"
+    },
+    "preload_hint": {
+        "message": "暫停時僅翻譯目前字幕；播放時預譯整集可能消耗更多 API 額度。"
+    },
+    "settings_saved_live": {
+        "message": "設定已儲存，已開啟的 Crunchyroll 播放器會直接更新，無須重新整理。"
+    },
+    "extension_reload_required": {
+        "message": "擴充功能已更新，請重新整理頁面後繼續。"
+    },
+    "log_max_retries_failed": {
+        "message": "已達最大重試次數"
+    },
+    "log_model_no_json": {
+        "message": "模型未傳回有效的 JSON 物件"
+    },
+    "log_critical_error": {
+        "message": "嚴重 HTTP 錯誤"
+    },
+    "log_google_translation_failed": {
+        "message": "Google 翻譯失敗，正在重試"
+    },
+    "log_retry_attempt": {
+        "message": "嘗試次數"
+    },
+    "log_batch_translation_failed": {
+        "message": "批次翻譯失敗"
+    },
+    "log_subtitle_data": {
+        "message": "字幕資料"
+    },
+    "log_json_parse_failed": {
+        "message": "無法解析模型回應"
+    },
+    "model_placeholder": {
+        "message": "nvidia/nemotron-3-super-120b-a12b:free"
+    },
+    "api_key_placeholder": {
+        "message": "sk-or-v1-..."
+    },
+    "api_url_placeholder": {
+        "message": "https://openrouter.ai/api/v1/chat/completions"
+    },
+    "tools_toggle": {
+        "message": "翻譯工具"
+    },
+    "tools_title": {
+        "message": "翻譯狀態與字幕歷史"
+    },
+    "tools_close": {
+        "message": "關閉翻譯工具"
+    },
+    "tools_phase_idle": {
+        "message": "就緒"
+    },
+    "tools_phase_translating": {
+        "message": "正在翻譯"
+    },
+    "tools_phase_queued": {
+        "message": "排隊中"
+    },
+    "tools_phase_rate_limited": {
+        "message": "等待速率限制解除"
+    },
+    "tools_phase_retrying": {
+        "message": "正在重試"
+    },
+    "tools_phase_paused": {
+        "message": "已暫停"
+    },
+    "tools_phase_complete": {
+        "message": "已完成"
+    },
+    "tools_phase_error": {
+        "message": "翻譯錯誤"
+    },
+    "tools_counts": {
+        "message": "已翻譯 {completed} / {total} · 處理中 {active} · 排隊中 {queued}"
+    },
+    "tools_cache_hits": {
+        "message": "從快取讀取：{count} 條"
+    },
+    "tools_retry_after": {
+        "message": "{seconds} 秒後重試"
+    },
+    "tools_retry_current": {
+        "message": "重譯目前字幕"
+    },
+    "tools_retry_started": {
+        "message": "目前字幕已加入重譯佇列。"
+    },
+    "tools_action_failed": {
+        "message": "無法完成操作。"
+    },
+    "tools_clear_cache": {
+        "message": "清除翻譯快取"
+    },
+    "tools_cache_cleared": {
+        "message": "翻譯快取已清除，目前頁面字幕已保留。"
+    },
+    "tools_search": {
+        "message": "搜尋原文或譯文"
+    },
+    "tools_search_placeholder": {
+        "message": "搜尋字幕…"
+    },
+    "tools_empty": {
+        "message": "沒有相符的字幕。"
+    },
+    "tools_no_history": {
+        "message": "暫無可用字幕。"
+    },
+    "tools_previous": {
+        "message": "上一頁"
+    },
+    "tools_next": {
+        "message": "下一頁"
+    },
+    "tools_page": {
+        "message": "第 {page} / {pages} 頁 · 共 {count} 條字幕"
+    },
+    "tools_source": {
+        "message": "原文"
+    },
+    "tools_translation": {
+        "message": "譯文"
+    },
+    "tools_untranslated": {
+        "message": "尚未翻譯"
+    },
+    "tools_official": {
+        "message": "官方字幕"
+    },
+    "tools_seek": {
+        "message": "跳轉至 {time}"
+    },
+    "tools_copy": {
+        "message": "複製字幕"
+    },
+    "tools_copied": {
+        "message": "字幕已複製。"
+    },
+    "tools_copy_failed": {
+        "message": "無法複製字幕。"
+    },
+    "tools_working": {
+        "message": "處理中…"
+    },
+    "tools_read_failed": {
+        "message": "無法讀取翻譯狀態。"
+    },
+    "tools_phase_cache": {
+        "message": "已讀取儲存的譯文"
+    },
+    "tools_no_ai_cue": {
+        "message": "目前沒有可重譯的 AI 字幕。"
+    },
+    "tools_retry_in_progress": {
+        "message": "這些字幕正在重新翻譯中。"
+    },
+    "player_tools_label": {
+        "message": "字幕工具"
+    },
+    "player_tools_close": {
+        "message": "關閉字幕工具"
+    },
+    "player_tools_appearance": {
+        "message": "樣式"
+    },
+    "player_tools_history": {
+        "message": "翻譯與歷史"
     }
 }

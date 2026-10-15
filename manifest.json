@@ -1,4 +1,4 @@
-﻿{
+{
     "manifest_version":  3,
     "name":  "__MSG_extension_name__",
     "version":  "2.0",
@@ -21,9 +21,14 @@
                                                 "*://*.crunchyroll.com/*"
                                             ],
                                 "css":  [
-                                            "content.css"
+                                            "content.css",
+                                            "player-controls.css"
                                         ],
                                 "js":  [
+                                           "settings.js",
+                                           "player-controls.js",
+                                           "subtitle-ui.js",
+                                           "subtitle-tools.js",
                                            "content.js"
                                        ],
                                 "run_at":  "document_start"

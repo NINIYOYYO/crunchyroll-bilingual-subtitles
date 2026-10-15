@@ -39,7 +39,7 @@
         "message": "عالي (استدلال عميق، أبطأ)"
     },
     "save_button": {
-        "message": "حفظ الإعدادات وتحديث الصفحة"
+        "message": "حفظ إعدادات الترجمة"
     },
     "target_language": {
         "message": "اللغة المستهدفة"
@@ -96,7 +96,7 @@
         "message": "No official subtitles found, AI fallback disabled."
     },
     "toast_loaded": {
-        "message": "Successfully loaded [ENGINE]!"
+        "message": "الترجمة جاهزة."
     },
     "toast_connection_lost": {
         "message": "[Connection lost]"
@@ -214,5 +214,275 @@
     },
     "rpm_value_label": {
         "message": "الحد الأقصى للطلبات/الدقيقة:"
+    },
+    "streaming_label": {
+        "message": "عرض الترجمة أثناء إنشائها"
+    },
+    "extension_description": {
+        "message": "ترجمة ثنائية اللغة بالذكاء الاصطناعي لـ Crunchyroll مع ضبط المظهر والموضع والتوقيت."
+    },
+    "style_adjust_btn": {
+        "message": "إعدادات الترجمة"
+    },
+    "font_size_label": {
+        "message": "حجم الخط"
+    },
+    "vertical_pos_label": {
+        "message": "الموضع الرأسي"
+    },
+    "translation_section_title": {
+        "message": "إعدادات الترجمة الآلية"
+    },
+    "style_section_title": {
+        "message": "مظهر الترجمة"
+    },
+    "style_live_hint": {
+        "message": "تُحفظ التغييرات تلقائياً وتُطبّق على المشغلات المفتوحة."
+    },
+    "sub_locked_label": {
+        "message": "قفل موضع الترجمة"
+    },
+    "sub_delay_label": {
+        "message": "إزاحة الوقت (ثوانٍ)"
+    },
+    "sub_delay_hint": {
+        "message": "الموجب: لاحقاً. السالب: أبكر. النطاق: من −10 إلى +10 ثوانٍ."
+    },
+    "color_auto": {
+        "message": "لون تلقائي"
+    },
+    "style_saved": {
+        "message": "تم حفظ إعدادات الترجمة."
+    },
+    "preview_caption": {
+        "message": "معاينة المظهر · الموضع تقريبي"
+    },
+    "preview_text": {
+        "message": "مرحباً بالعالم"
+    },
+    "api_url_hint": {
+        "message": "أدخل عنوان URL الأساسي أو عنوان /chat/completions الكامل."
+    },
+    "translation_save_hint": {
+        "message": "تُطبّق التغييرات دون إعادة تحميل. إعدادات الجدولة تحتفظ بالترجمات المكتملة."
+    },
+    "validation_number": {
+        "message": "أدخل رقماً من {min} إلى {max}؛ يجب أن تكون أعداد الطلبات أعداداً صحيحة."
+    },
+    "validation_api_url": {
+        "message": "أدخل عنوان API بنظام HTTP أو HTTPS دون بيانات اعتماد مضمنة."
+    },
+    "validation_model": {
+        "message": "أدخل اسم النموذج لمحرك الذكاء الاصطناعي المخصص."
+    },
+    "save_failed": {
+        "message": "تعذر حفظ الإعدادات."
+    },
+    "settings_load_failed": {
+        "message": "تعذر تحميل الإعدادات. أعد فتح هذه النافذة."
+    },
+    "settings_saved": {
+        "message": "تم حفظ إعدادات الترجمة الآلية."
+    },
+    "saved_reload_failed": {
+        "message": "تم حفظ الإعدادات، لكن تعذرت إعادة تحميل الصفحة."
+    },
+    "style_close": {
+        "message": "إغلاق إعدادات الترجمة"
+    },
+    "reset_position_btn": {
+        "message": "إعادة ضبط الموضع"
+    },
+    "reset_all_style_btn": {
+        "message": "إعادة ضبط جميع الأنماط"
+    },
+    "subtitle_drag_hint": {
+        "message": "اسحب الترجمة لتحريكها. اقفل الموضع لمنع التغييرات."
+    },
+    "subtitle_position_free": {
+        "message": "موضع مخصص"
+    },
+    "style_save_failed": {
+        "message": "تعذر الحفظ. حاول مجدداً."
+    },
+    "preload_seconds_label": {
+        "message": "الترجمة المسبقة (ثوانٍ)"
+    },
+    "preload_whole_episode_label": {
+        "message": "ترجمة الحلقة كاملة مسبقاً"
+    },
+    "preload_hint": {
+        "message": "عند الإيقاف المؤقت تُترجم الترجمة الحالية فقط. ترجمة الحلقة كاملة أثناء التشغيل قد تستهلك رصيد API إضافياً."
+    },
+    "settings_saved_live": {
+        "message": "تم حفظ الإعدادات. تُحدّث مشغلات Crunchyroll المفتوحة دون إعادة تحميل."
+    },
+    "extension_reload_required": {
+        "message": "تم تحديث الإضافة. أعد تحميل الصفحة للمتابعة."
+    },
+    "log_max_retries_failed": {
+        "message": "تم بلوغ الحد الأقصى للمحاولات"
+    },
+    "log_model_no_json": {
+        "message": "لم يُرجع النموذج كائن JSON صالحاً"
+    },
+    "log_critical_error": {
+        "message": "خطأ HTTP حرج"
+    },
+    "log_google_translation_failed": {
+        "message": "فشلت ترجمة Google؛ جارٍ إعادة المحاولة"
+    },
+    "log_retry_attempt": {
+        "message": "المحاولة"
+    },
+    "log_batch_translation_failed": {
+        "message": "فشلت الترجمة المجمعة"
+    },
+    "log_subtitle_data": {
+        "message": "بيانات الترجمة"
+    },
+    "log_json_parse_failed": {
+        "message": "تعذر تحليل استجابة النموذج"
+    },
+    "log_network_interceptor_loaded": {
+        "message": "تم تحميل معترض الشبكة"
+    },
+    "model_placeholder": {
+        "message": "nvidia/nemotron-3-super-120b-a12b:free"
+    },
+    "api_key_placeholder": {
+        "message": "sk-or-v1-..."
+    },
+    "api_url_placeholder": {
+        "message": "https://openrouter.ai/api/v1/chat/completions"
+    },
+    "tools_toggle": {
+        "message": "أدوات الترجمة"
+    },
+    "tools_title": {
+        "message": "حالة الترجمة والسجل"
+    },
+    "tools_close": {
+        "message": "إغلاق أدوات الترجمة"
+    },
+    "tools_phase_idle": {
+        "message": "جاهز"
+    },
+    "tools_phase_translating": {
+        "message": "جارٍ الترجمة"
+    },
+    "tools_phase_queued": {
+        "message": "في قائمة الانتظار"
+    },
+    "tools_phase_rate_limited": {
+        "message": "انتظار انتهاء حد الطلبات"
+    },
+    "tools_phase_retrying": {
+        "message": "إعادة المحاولة"
+    },
+    "tools_phase_paused": {
+        "message": "متوقف مؤقتًا"
+    },
+    "tools_phase_complete": {
+        "message": "مكتمل"
+    },
+    "tools_phase_error": {
+        "message": "خطأ في الترجمة"
+    },
+    "tools_counts": {
+        "message": "تُرجم {completed} / {total} · نشط {active} · في الانتظار {queued}"
+    },
+    "tools_cache_hits": {
+        "message": "تم التحميل من الذاكرة المؤقتة: {count}"
+    },
+    "tools_retry_after": {
+        "message": "إعادة المحاولة خلال {seconds} ث"
+    },
+    "tools_retry_current": {
+        "message": "إعادة ترجمة النصوص الحالية"
+    },
+    "tools_retry_started": {
+        "message": "أُضيفت النصوص الحالية إلى قائمة انتظار الترجمة."
+    },
+    "tools_action_failed": {
+        "message": "تعذّر إكمال الإجراء."
+    },
+    "tools_clear_cache": {
+        "message": "مسح ذاكرة الترجمة المؤقتة"
+    },
+    "tools_cache_cleared": {
+        "message": "مُسحت الذاكرة المؤقتة. تم الاحتفاظ بالنصوص الحالية."
+    },
+    "tools_search": {
+        "message": "البحث في الأصل أو الترجمة"
+    },
+    "tools_search_placeholder": {
+        "message": "البحث في النصوص…"
+    },
+    "tools_empty": {
+        "message": "لا توجد نصوص تطابق البحث."
+    },
+    "tools_no_history": {
+        "message": "لا تتوفر نصوص بعد."
+    },
+    "tools_previous": {
+        "message": "السابق"
+    },
+    "tools_next": {
+        "message": "التالي"
+    },
+    "tools_page": {
+        "message": "الصفحة {page} من {pages} · {count} نصوص"
+    },
+    "tools_source": {
+        "message": "الأصل"
+    },
+    "tools_translation": {
+        "message": "الترجمة"
+    },
+    "tools_untranslated": {
+        "message": "لم يُترجم بعد"
+    },
+    "tools_official": {
+        "message": "نص رسمي"
+    },
+    "tools_seek": {
+        "message": "الانتقال إلى {time}"
+    },
+    "tools_copy": {
+        "message": "نسخ النص"
+    },
+    "tools_copied": {
+        "message": "تم نسخ النص."
+    },
+    "tools_copy_failed": {
+        "message": "تعذّر نسخ النص."
+    },
+    "tools_working": {
+        "message": "جارٍ العمل…"
+    },
+    "tools_read_failed": {
+        "message": "تعذّرت قراءة حالة الترجمة."
+    },
+    "tools_phase_cache": {
+        "message": "تم تحميل الترجمات المحفوظة"
+    },
+    "tools_no_ai_cue": {
+        "message": "لا يوجد نص نشط مترجم بالذكاء الاصطناعي حاليًا."
+    },
+    "tools_retry_in_progress": {
+        "message": "تجري إعادة ترجمة هذه النصوص بالفعل."
+    },
+    "player_tools_label": {
+        "message": "أدوات النصوص"
+    },
+    "player_tools_close": {
+        "message": "إغلاق أدوات النصوص"
+    },
+    "player_tools_appearance": {
+        "message": "المظهر"
+    },
+    "player_tools_history": {
+        "message": "الترجمة والسجل"
     }
 }

@@ -39,7 +39,7 @@
         "message": "Hoch (Tiefes Reasoning, langsamer)"
     },
     "save_button": {
-        "message": "Einstellungen speichern & Seite aktualisieren"
+        "message": "Übersetzungseinstellungen speichern"
     },
     "target_language": {
         "message": "Zielsprache"
@@ -96,7 +96,7 @@
         "message": "No official subtitles found, AI fallback disabled."
     },
     "toast_loaded": {
-        "message": "Successfully loaded [ENGINE]!"
+        "message": "Untertitel bereit."
     },
     "toast_connection_lost": {
         "message": "[Connection lost]"
@@ -214,5 +214,275 @@
     },
     "rpm_value_label": {
         "message": "Max. Anfragen/Min:"
+    },
+    "streaming_label": {
+        "message": "Übersetzungen während der Erstellung anzeigen"
+    },
+    "extension_description": {
+        "message": "KI-Zweisprachenuntertitel für Crunchyroll mit einstellbarem Stil, Position und Timing."
+    },
+    "style_adjust_btn": {
+        "message": "Untertiteleinstellungen"
+    },
+    "font_size_label": {
+        "message": "Schriftgröße"
+    },
+    "vertical_pos_label": {
+        "message": "Vertikale Position"
+    },
+    "translation_section_title": {
+        "message": "Übersetzungseinstellungen"
+    },
+    "style_section_title": {
+        "message": "Untertiteldarstellung"
+    },
+    "style_live_hint": {
+        "message": "Änderungen werden automatisch gespeichert und auf offene Player angewendet."
+    },
+    "sub_locked_label": {
+        "message": "Untertitelposition sperren"
+    },
+    "sub_delay_label": {
+        "message": "Zeitversatz (Sekunden)"
+    },
+    "sub_delay_hint": {
+        "message": "Positiv: später. Negativ: früher. Bereich: −10 bis +10 s."
+    },
+    "color_auto": {
+        "message": "Automatische Farbe"
+    },
+    "style_saved": {
+        "message": "Untertiteleinstellungen gespeichert."
+    },
+    "preview_caption": {
+        "message": "Stilvorschau · ungefähre Position"
+    },
+    "preview_text": {
+        "message": "Hallo Welt"
+    },
+    "api_url_hint": {
+        "message": "Basis-URL oder vollständige /chat/completions-URL eingeben."
+    },
+    "translation_save_hint": {
+        "message": "Änderungen gelten ohne Neuladen. Planungseinstellungen behalten vorhandene Übersetzungen bei."
+    },
+    "validation_number": {
+        "message": "Eine Zahl von {min} bis {max} eingeben; Anfragenzahlen müssen ganzzahlig sein."
+    },
+    "validation_api_url": {
+        "message": "Eine HTTP- oder HTTPS-API-URL ohne eingebettete Zugangsdaten eingeben."
+    },
+    "validation_model": {
+        "message": "Einen Modellnamen für die benutzerdefinierte KI eingeben."
+    },
+    "save_failed": {
+        "message": "Einstellungen konnten nicht gespeichert werden."
+    },
+    "settings_load_failed": {
+        "message": "Einstellungen konnten nicht geladen werden. Dieses Fenster erneut öffnen."
+    },
+    "settings_saved": {
+        "message": "Übersetzungseinstellungen gespeichert."
+    },
+    "saved_reload_failed": {
+        "message": "Einstellungen gespeichert, aber Neuladen fehlgeschlagen."
+    },
+    "style_close": {
+        "message": "Untertiteleinstellungen schließen"
+    },
+    "reset_position_btn": {
+        "message": "Position zurücksetzen"
+    },
+    "reset_all_style_btn": {
+        "message": "Alle Stile zurücksetzen"
+    },
+    "subtitle_drag_hint": {
+        "message": "Untertitel zum Verschieben ziehen. Position sperren, um Änderungen zu verhindern."
+    },
+    "subtitle_position_free": {
+        "message": "Eigene Position"
+    },
+    "style_save_failed": {
+        "message": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+    },
+    "preload_seconds_label": {
+        "message": "Vorausladen (Sekunden)"
+    },
+    "preload_whole_episode_label": {
+        "message": "Gesamte Folge vorübersetzen"
+    },
+    "preload_hint": {
+        "message": "Bei Pause werden nur aktuelle Untertitel übersetzt. Die Vorübersetzung der ganzen Folge während der Wiedergabe kann mehr API-Guthaben verbrauchen."
+    },
+    "settings_saved_live": {
+        "message": "Einstellungen gespeichert. Offene Crunchyroll-Player werden ohne Neuladen aktualisiert."
+    },
+    "extension_reload_required": {
+        "message": "Erweiterung aktualisiert. Zum Fortfahren die Seite neu laden."
+    },
+    "log_max_retries_failed": {
+        "message": "Maximale Wiederholungsanzahl erreicht"
+    },
+    "log_model_no_json": {
+        "message": "Das Modell hat kein gültiges JSON-Objekt zurückgegeben"
+    },
+    "log_critical_error": {
+        "message": "Kritischer HTTP-Fehler"
+    },
+    "log_google_translation_failed": {
+        "message": "Google-Übersetzung fehlgeschlagen; neuer Versuch"
+    },
+    "log_retry_attempt": {
+        "message": "Versuch"
+    },
+    "log_batch_translation_failed": {
+        "message": "Stapelübersetzung fehlgeschlagen"
+    },
+    "log_subtitle_data": {
+        "message": "Untertiteldaten"
+    },
+    "log_json_parse_failed": {
+        "message": "Modellantwort konnte nicht ausgewertet werden"
+    },
+    "log_network_interceptor_loaded": {
+        "message": "Netzwerküberwachung geladen"
+    },
+    "model_placeholder": {
+        "message": "nvidia/nemotron-3-super-120b-a12b:free"
+    },
+    "api_key_placeholder": {
+        "message": "sk-or-v1-..."
+    },
+    "api_url_placeholder": {
+        "message": "https://openrouter.ai/api/v1/chat/completions"
+    },
+    "tools_toggle": {
+        "message": "Übersetzungswerkzeuge"
+    },
+    "tools_title": {
+        "message": "Übersetzungsstatus und Verlauf"
+    },
+    "tools_close": {
+        "message": "Übersetzungswerkzeuge schließen"
+    },
+    "tools_phase_idle": {
+        "message": "Bereit"
+    },
+    "tools_phase_translating": {
+        "message": "Wird übersetzt"
+    },
+    "tools_phase_queued": {
+        "message": "In Warteschlange"
+    },
+    "tools_phase_rate_limited": {
+        "message": "Warten auf Freigabe des Anfragelimits"
+    },
+    "tools_phase_retrying": {
+        "message": "Erneuter Versuch"
+    },
+    "tools_phase_paused": {
+        "message": "Pausiert"
+    },
+    "tools_phase_complete": {
+        "message": "Abgeschlossen"
+    },
+    "tools_phase_error": {
+        "message": "Übersetzungsfehler"
+    },
+    "tools_counts": {
+        "message": "{completed} / {total} übersetzt · {active} aktiv · {queued} wartend"
+    },
+    "tools_cache_hits": {
+        "message": "Aus Cache geladen: {count}"
+    },
+    "tools_retry_after": {
+        "message": "Erneuter Versuch in {seconds} s"
+    },
+    "tools_retry_current": {
+        "message": "Aktuelle Untertitel neu übersetzen"
+    },
+    "tools_retry_started": {
+        "message": "Aktuelle Untertitel zur Übersetzung eingereiht."
+    },
+    "tools_action_failed": {
+        "message": "Die Aktion konnte nicht abgeschlossen werden."
+    },
+    "tools_clear_cache": {
+        "message": "Übersetzungscache leeren"
+    },
+    "tools_cache_cleared": {
+        "message": "Cache geleert. Aktuelle Untertitel bleiben erhalten."
+    },
+    "tools_search": {
+        "message": "Original oder Übersetzung durchsuchen"
+    },
+    "tools_search_placeholder": {
+        "message": "Untertitel suchen…"
+    },
+    "tools_empty": {
+        "message": "Keine passenden Untertitel gefunden."
+    },
+    "tools_no_history": {
+        "message": "Noch keine Untertitel verfügbar."
+    },
+    "tools_previous": {
+        "message": "Zurück"
+    },
+    "tools_next": {
+        "message": "Weiter"
+    },
+    "tools_page": {
+        "message": "Seite {page} von {pages} · {count} Untertitel"
+    },
+    "tools_source": {
+        "message": "Original"
+    },
+    "tools_translation": {
+        "message": "Übersetzung"
+    },
+    "tools_untranslated": {
+        "message": "Noch nicht übersetzt"
+    },
+    "tools_official": {
+        "message": "Offizieller Untertitel"
+    },
+    "tools_seek": {
+        "message": "Zu {time} springen"
+    },
+    "tools_copy": {
+        "message": "Untertitel kopieren"
+    },
+    "tools_copied": {
+        "message": "Untertitel kopiert."
+    },
+    "tools_copy_failed": {
+        "message": "Untertitel konnten nicht kopiert werden."
+    },
+    "tools_working": {
+        "message": "Wird verarbeitet…"
+    },
+    "tools_read_failed": {
+        "message": "Übersetzungsstatus konnte nicht gelesen werden."
+    },
+    "tools_phase_cache": {
+        "message": "Gespeicherte Übersetzungen geladen"
+    },
+    "tools_no_ai_cue": {
+        "message": "Derzeit ist kein KI-Untertitel aktiv."
+    },
+    "tools_retry_in_progress": {
+        "message": "Diese Untertitel werden bereits neu übersetzt."
+    },
+    "player_tools_label": {
+        "message": "Untertitelwerkzeuge"
+    },
+    "player_tools_close": {
+        "message": "Untertitelwerkzeuge schließen"
+    },
+    "player_tools_appearance": {
+        "message": "Darstellung"
+    },
+    "player_tools_history": {
+        "message": "Übersetzung und Verlauf"
     }
 }

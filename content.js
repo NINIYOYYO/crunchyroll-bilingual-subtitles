@@ -4,78 +4,50 @@
 // ==========================================
 
 const FETCH_TIMEOUT_MS = 15000;
-const DEFAULT_SETTINGS = {
-    secondLang: "zh-CN", 
-    transMode: "fallback", 
-    transEngine: "custom_llm",
-    apiUrl: "https://openrouter.ai/api/v1/chat/completions", 
-    aiModel: "nemotron-3-super-120b-a12b:free", 
-    apiKey: "",
-    subSize: 26, 
-    subBottom: 10, 
-    batchSize: 10, 
-    concurrency: 3,
-    reasoningEnabled: true,
-    streaming: true,
-    autoRepairEnabled: true,
-    subColor: "",
-    subBgOpacity: 65,
-    subTop: "auto",
-    subLeft: "0",
-    subWidth: "100%",
-    rpmLimitEnabled: false,
-    rpmValue: 20
-};
+const DEFAULT_SETTINGS = CRSettings.DEFAULTS;
+const translationCache = Object.create(null);
+let sessionCounter = 0;
+let activeEpisodeSession = createEpisodeSession();
+let currentSettings = CRSettings.normalize();
+let lastManifest = null;
+let extensionRetired = false;
+let pathIntervalId = null;
+let lastProcessedUrl = '';
+const playerContainerCache = new WeakMap();
 
-// 全局请求时间戳记录，用于 60 秒滑动窗口限速
-const requestTimestamps = [];
-
-/**
- * 获取 RPM 速率配额：当启用限流时，严格保证过去 60 秒内的请求数不超过 rpmValue。
- */
-async function acquireRateLimitPermit(rpmLimitEnabled, rpmValue) {
-    if (!rpmLimitEnabled || !rpmValue || rpmValue <= 0) return;
-
-    while (true) {
-        const now = Date.now();
-        // 清理 60 秒以前的旧时间戳
-        while (requestTimestamps.length > 0 && now - requestTimestamps[0] >= 60000) {
-            requestTimestamps.shift();
-        }
-
-        if (requestTimestamps.length < rpmValue) {
-            requestTimestamps.push(Date.now());
-            return;
-        }
-
-        // 达到 RPM 上限，计算需要等待多长时间（直到最早的时间戳超出 60 秒）
-        const oldest = requestTimestamps[0];
-        const waitMs = Math.max(100, 60000 - (now - oldest) + 50);
-        await new Promise(r => setTimeout(r, waitMs));
+/** Retire an orphaned content script without calling invalid extension APIs. */
+function ensureExtensionAvailable() {
+    if (!extensionRetired && CRSettings.extensionAvailable()) return true;
+    if (!extensionRetired) {
+        extensionRetired = true;
+        clearInterval(pathIntervalId);
+        resetSubtitlePipeline();
+        lastManifest = null;
+        lastProcessedUrl = '';
     }
+    return false;
 }
 
-const translationCache = {};
-let activeEpisodeSession = {
-    id: 1,
-    trackUrl: '',
-    isCancelled: false
-};
+/** Own every asynchronous resource that must be retired when changing episodes. */
+function createEpisodeSession() {
+    return { id: ++sessionCounter, trackUrl: '', manifestState: '', isCancelled: false, controllers: new Set(), cleanup: new Set() };
+}
+
+/** Check the captured session, rather than adopting the session after an await. */
+function isCurrentSession(session) {
+    return !extensionRetired && CRSettings.extensionAvailable() && session === activeEpisodeSession && !session.isCancelled;
+}
 
 /**
  * 原子化重置与清理：彻底清理上一集残留的翻译缓存、在途请求与事件监听，防止切集串字幕
  */
 function resetSubtitlePipeline() {
     activeEpisodeSession.isCancelled = true;
-    activeEpisodeSession = {
-        id: Date.now() + Math.random(),
-        trackUrl: '',
-        isCancelled: false
-    };
+    activeEpisodeSession.controllers.forEach(controller => controller.abort());
+    activeEpisodeSession.cleanup.forEach(cleanup => cleanup());
+    activeEpisodeSession = createEpisodeSession();
 
     Object.keys(translationCache).forEach(k => delete translationCache[k]);
-    consecutiveErrors = 0;
-    lastErrorTime = 0;
 
     const textEl = document.getElementById('my-cr-dual-sub-text');
     if (textEl) {
@@ -90,6 +62,8 @@ function resetSubtitlePipeline() {
             delete v._dualSubListener;
         }
     });
+    CRSubtitleUI.remove();
+    return activeEpisodeSession;
 }
 
 /**
@@ -102,6 +76,7 @@ function resetSubtitlePipeline() {
 function isGenuineEpisodeNavigation(event) {
     if (!event || event.button !== 0) return false;
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return false;
+    if (!event.target || typeof event.target.closest !== 'function') return false;
 
     // 显式排除纯 UI 展开面板与抽屉按钮（如查看更多剧集按钮）
     if (event.target.closest('[data-t="see-more-episodes-btn"]')) {
@@ -116,6 +91,8 @@ function isGenuineEpisodeNavigation(event) {
     // 剧集超链接检查：确保其指向不同的具体剧集页面
     const watchAnchor = event.target.closest('a[href*="/watch/"]');
     if (watchAnchor && watchAnchor.href) {
+        if (watchAnchor.target && watchAnchor.target !== '_self') return false;
+        if (watchAnchor.hasAttribute && watchAnchor.hasAttribute('download')) return false;
         try {
             const targetUrl = new URL(watchAnchor.href, location.href);
             // 若点击的是当前正在播放的同一剧集（忽略 query 和 hash），则不判定为切集
@@ -133,8 +110,10 @@ function isGenuineEpisodeNavigation(event) {
 
 // 信号 A：前端点击即时响应（0ms 清屏与作废旧请求，仅对真实切集生效）
 document.addEventListener('click', (e) => {
+    if (!ensureExtensionAvailable()) return;
     if (isGenuineEpisodeNavigation(e)) {
         lastProcessedUrl = '';
+        lastManifest = null;
         resetSubtitlePipeline();
     }
 }, true);
@@ -142,18 +121,21 @@ document.addEventListener('click', (e) => {
 // 信号 B：SPA 路由变化感知
 let currentPathname = location.pathname;
 const checkPathChange = () => {
+    if (!ensureExtensionAvailable()) return;
     if (location.pathname !== currentPathname) {
         currentPathname = location.pathname;
         lastProcessedUrl = '';
+        lastManifest = null;
         resetSubtitlePipeline();
     }
 };
 window.addEventListener('popstate', checkPathChange);
 window.addEventListener('hashchange', checkPathChange);
-setInterval(checkPathChange, 500);
+pathIntervalId = setInterval(checkPathChange, 500);
 
 (function injectOnce() {
     if (window.__CR_DUAL_SUBS_INJECTED__) return;
+    if (!ensureExtensionAvailable()) return;
     const script = document.createElement('script');
     script.src = chrome.runtime.getURL('inject.js');
     script.onload = function() { this.remove(); };
@@ -161,21 +143,101 @@ setInterval(checkPathChange, 500);
     window.__CR_DUAL_SUBS_INJECTED__ = true;
 })();
 
-let lastProcessedUrl = '';
 window.addEventListener("CR_SUBTITLE_DATA", (event) => {
+    if (!ensureExtensionAvailable()) return;
     if (!event.detail) return;
     let detail;
     try { detail = typeof event.detail === 'string' ? JSON.parse(event.detail) : event.detail; } catch (e) { return; }
     if (detail && !detail.url && !detail.data) detail = { url: "", options: {}, data: { subtitles: detail } };
-
-    if (detail.url && detail.url === lastProcessedUrl) return;
-    lastProcessedUrl = detail.url;
-
-    chrome.storage.local.get(DEFAULT_SETTINGS, (settings) => {
-        if (settings.secondLang !== "none") initDualSubs(detail, settings);
-        else removeExistingSubtitles();
-    });
+    if (!detail || !detail.data) return;
+    if (detail.pagePathname && detail.pagePathname !== location.pathname) return;
+    checkPathChange();
+    const fingerprint = JSON.stringify([detail.url, detail.data.subtitles, detail.data.captions, detail.data.versions]);
+    if (fingerprint === lastProcessedUrl && ['loading', 'ready'].includes(activeEpisodeSession.manifestState)) return;
+    lastProcessedUrl = fingerprint;
+    lastManifest = detail;
+    const session = resetSubtitlePipeline();
+    session.manifestState = 'loading';
+    try {
+        chrome.storage.local.get(DEFAULT_SETTINGS, (settings) => {
+            if (!ensureExtensionAvailable() || !isCurrentSession(session)) return;
+            if (chrome.runtime.lastError) { session.manifestState = 'failed'; return; }
+            currentSettings = CRSettings.normalize(settings);
+            if (currentSettings.secondLang !== "none") initDualSubs(detail, currentSettings, session);
+            else removeExistingSubtitles();
+        });
+    } catch (error) {
+        session.manifestState = 'failed';
+        if (ensureExtensionAvailable()) console.warn('[CR Bilingual Subtitles] Could not read settings:', error.message);
+    }
 });
+
+// Style controls and the popup share storage, so changes also apply while paused.
+if (CRSettings.extensionAvailable()) chrome.storage.onChanged.addListener((changes, area) => {
+    if (!ensureExtensionAvailable()) return;
+    if (area !== 'local') return;
+    const patch = Object.fromEntries(Object.entries(changes)
+        .filter(([key]) => Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS, key))
+        .map(([key, change]) => [key, change.newValue === undefined ? DEFAULT_SETTINGS[key] : change.newValue]));
+    if (!Object.keys(patch).length) return;
+    Object.assign(currentSettings, CRSettings.normalize({ ...currentSettings, ...patch }));
+    const translationKeys = ['secondLang', 'transMode', 'transEngine', 'apiUrl', 'aiModel', 'apiKey', 'reasoningEnabled'];
+    if (translationKeys.some(key => key in patch) && lastManifest) {
+        const session = resetSubtitlePipeline();
+        if (currentSettings.secondLang === 'none') removeExistingSubtitles();
+        else initDualSubs(lastManifest, currentSettings, session);
+    } else if (activeEpisodeSession.refresh) {
+        activeEpisodeSession.refresh(currentSettings);
+    }
+});
+
+/**
+ * Resolve only a verified player root for this video, never a page-wide wrapper.
+ * @param {HTMLVideoElement|null} video Current video in this document.
+ * @returns {HTMLElement|null} Known player root or a bounded native-controls ancestor.
+ */
+function findPlayerContainer(video) {
+    if (!video || video.isConnected === false || (video.ownerDocument && video.ownerDocument !== document)) return null;
+    const validRoot = root => root && root !== document.body && root !== document.documentElement
+        && root.isConnected !== false && (!root.ownerDocument || root.ownerDocument === document)
+        && (typeof root.contains !== 'function' || root.contains(video));
+    const remembered = playerContainerCache.get(video);
+    if (remembered && remembered.stack && validRoot(remembered.root)
+        && remembered.stack.isConnected !== false && remembered.root.contains(remembered.stack)) {
+        return remembered.root;
+    }
+    playerContainerCache.delete(video);
+
+    let videoRect;
+    const stackSelector = '[data-testid="bottom-right-controls-stack"]';
+    let root = video.parentElement;
+    for (let depth = 0; root && depth < 12; depth++, root = root.parentElement) {
+        if (root === document.body || root === document.documentElement) break;
+        if (!validRoot(root)) continue;
+        const stack = root.querySelector?.(stackSelector);
+        if (!stack || stack.isConnected === false || (stack.ownerDocument && stack.ownerDocument !== document)) continue;
+        // Only measure layout once native controls exist; they may arrive after the video.
+        videoRect ??= video.getBoundingClientRect?.();
+        if (!videoRect || videoRect.width <= 0 || videoRect.height <= 0) break;
+        const rect = root.getBoundingClientRect?.();
+        if (!rect || rect.width <= 0 || rect.height <= 0) continue;
+        // Permit small borders/letterboxing and a controls row, but not a site shell.
+        if (Math.abs(rect.left - videoRect.left) > 32 || Math.abs(rect.right - videoRect.right) > 32
+            || rect.top > videoRect.top + 2 || rect.top < videoRect.top - 80
+            || rect.bottom < videoRect.bottom - 2 || rect.bottom > videoRect.bottom + 96) continue;
+        playerContainerCache.set(video, { root, stack });
+        return root;
+    }
+
+    // Legacy video wrappers can be siblings of the native toolbar. Use them only
+    // until a common root is discoverable, without caching away future upgrades.
+    const knownRoots = [video.closest?.('.bitmovinplayer-container, #player-container'),
+        document.querySelector('.bitmovinplayer-container'), document.getElementById('player-container')];
+    for (const knownRoot of knownRoots) {
+        if (validRoot(knownRoot)) return knownRoot;
+    }
+    return null;
+}
 
 function showToast(message, isError = true) {
     let toast = document.getElementById('cr-dual-sub-toast');
@@ -184,7 +246,8 @@ function showToast(message, isError = true) {
     toast.id = 'cr-dual-sub-toast';
     toast.style.cssText = `position:absolute; top:20px; left:20px; background:${isError ? 'rgba(220, 53, 69, 0.9)' : 'rgba(40, 167, 69, 0.9)'}; color:white; padding:10px 15px; border-radius:6px; z-index:99999; font-weight:bold; font-family:sans-serif; pointer-events:none; box-shadow:0 4px 6px rgba(0,0,0,0.3);`;
     toast.innerText = message;
-    const container = document.querySelector('.bitmovinplayer-container') || document.body;
+    const container = findPlayerContainer(document.querySelector('video'));
+    if (!container) return;
     container.appendChild(toast);
     setTimeout(() => { if (toast) toast.remove(); }, 6000);
 }
@@ -210,165 +273,201 @@ function findTrackInManifest(data, lang, preferCaptions = false) {
     return preferCaptions ? (checkCaptions() || checkSubtitles()) : (checkSubtitles() || checkCaptions());
 }
 
-async function initDualSubs(detail, settings) {
+async function initDualSubs(detail, settings, session = activeEpisodeSession) {
+    if (!isCurrentSession(session)) return;
     const { secondLang: targetLang, transMode } = settings;
-    const { url, options, data } = detail;
-    let targetTrack = null;
-    let useAI = false;
-    let hasWaitedForCrossTrack = false; // ✨ 记录是否已经为防抢占做过延迟
-
+    const { url, options = {}, data } = detail;
+    session.manifestState = 'loading';
+    let hasWaitedForCrossTrack = false;
+    let crossTrackFailed = false;
+    const manifests = new Map();
+    const downloads = new Map();
     const findCrossTrack = async (lang, preferCaptions = false, targetAudioLocale = null) => {
+        if (!isCurrentSession(session)) return null;
         const versions = data.versions ||[];
-        let targetVersion = null;
-        
-        if (targetAudioLocale === 'original') {
-            targetVersion = versions.find(v => v.original === true);
-        } else if (targetAudioLocale) {
-            targetVersion = versions.find(v => v.audio_locale === targetAudioLocale);
-        }
-        
-        if (!targetVersion) {
-            targetVersion = versions.find(v => v.original === true) || versions.find(v => v.audio_locale === 'ja-JP');
-        }
+        const targetVersion = (targetAudioLocale === 'original' ? versions.find(v => v.original === true)
+            : versions.find(v => v.audio_locale === targetAudioLocale))
+            || versions.find(v => v.original === true) || versions.find(v => v.audio_locale === 'ja-JP');
         if (!targetVersion || !targetVersion.guid || !url) return null;
-        
-        const currentGuidMatch = url.match(/\/(?:v3|v2\/manifest)\/([^\/]+)\//);
+        const currentGuidMatch = url.match(/\/(?:v3|v2\/manifest)\/([^/?]+)(?=\/|\?|$)/);
+        if (!currentGuidMatch) return null;
         if (currentGuidMatch && currentGuidMatch[1] === targetVersion.guid) {
-            return findTrackInManifest(data, lang, preferCaptions);
+            return lang ? findTrackInManifest(data, lang, preferCaptions) : findSourceTrack(data, targetLang);
         }
-
-        // ✨ 核心修复：防抢占竞态！如果是首次执行跨轨，强制休眠 2.5 秒，让主视频先稳定加载画面和 Token，避免被顶号
         if (!hasWaitedForCrossTrack) {
             hasWaitedForCrossTrack = true;
             await new Promise(r => setTimeout(r, 2500));
         }
-
-        const newUrl = url.replace(/\/(v3|v2\/manifest)\/[^\/]+\//, `/$1/${targetVersion.guid}/`);
+        if (!isCurrentSession(session)) return null;
+        const newUrl = url.replace(/\/(v3|v2\/manifest)\/[^/?]+(?=\/|\?|$)/, `/$1/${encodeURIComponent(targetVersion.guid)}`);
         const fetchUrl = newUrl.includes('?') ? newUrl + '&cr_cross_track=1' : newUrl + '?cr_cross_track=1';
-        
         try {
-            const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-            const safeHeaders = new Headers(options.headers || {});
-            
-            const res = await fetch(fetchUrl, { headers: safeHeaders, signal: controller.signal });
-            clearTimeout(timeout);
-            if (!res.ok) return null; 
-            
-            const originalData = await res.json();
-
-            // ✨ 核心修复：拿到字幕链接后，立刻销毁后台临时创建的日配 Session Token，将唯一的播放名额还给主视频（英配）
-            if (originalData.assetId && originalData.token) {
-                const deleteUrl = `https://www.crunchyroll.com/playback/v1/token/${originalData.assetId}/${originalData.token}`;
-                fetch(deleteUrl, { method: 'DELETE', headers: safeHeaders }).catch(() => {});
-            }
-
-            return findTrackInManifest(originalData, lang, preferCaptions);
-        } catch (e) { return null; }
+            if (!manifests.has(fetchUrl)) manifests.set(fetchUrl, (async () => {
+                const safeHeaders = new Headers(options.headers || {});
+                const result = await fetchSessionResource(session, fetchUrl, { headers: safeHeaders }, 'json');
+                // Release each temporary playback slot once, including after navigation.
+                if (result?.assetId && result.token && result.token !== data.token) {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+                    const deleteUrl = `https://www.crunchyroll.com/playback/v1/token/${encodeURIComponent(result.assetId)}/${encodeURIComponent(result.token)}`;
+                    fetch(deleteUrl, { method: 'DELETE', headers: safeHeaders, signal: controller.signal })
+                        .catch(() => {}).finally(() => clearTimeout(timer));
+                }
+                return result;
+            })());
+            const originalData = await manifests.get(fetchUrl);
+            if (!originalData) return null;
+            if (!isCurrentSession(session)) return null;
+            return lang ? findTrackInManifest(originalData, lang, preferCaptions) : findSourceTrack(originalData, targetLang);
+        } catch (e) { crossTrackFailed = true; return null; }
     };
-
-    if (transMode !== 'force_ai') {
-        targetTrack = findTrackInManifest(data, targetLang, false);
-        if (!targetTrack) targetTrack = await findCrossTrack(targetLang, false, 'original'); 
-        if (!targetTrack) targetTrack = await findCrossTrack(targetLang, false, 'ja-JP');
-    }
-
-    if (!targetTrack && (transMode === 'fallback' || transMode === 'force_ai')) {
-        useAI = true;
-        targetTrack = findTrackInManifest(data, 'en-US', true); 
-
-        if (!targetTrack) targetTrack = await findCrossTrack('en-US', true, 'en-US'); 
-        if (!targetTrack) targetTrack = await findCrossTrack('en-US', true, 'original'); 
-        if (!targetTrack) targetTrack = await findCrossTrack('en-US', true, 'ja-JP'); 
-    }
-
-    if (!targetTrack) {
-        showToast(transMode === 'native' ? chrome.i18n.getMessage("toast_no_official_subs") : chrome.i18n.getMessage("toast_parse_failed"));
-        return;
-    }
-
-    if (targetTrack.url !== activeEpisodeSession.trackUrl) {
-        resetSubtitlePipeline();
-        activeEpisodeSession.trackUrl = targetTrack.url;
-    }
-
+    const readTrack = async track => {
+        if (!track) return [];
+        if (!downloads.has(track.url)) downloads.set(track.url, (async () => {
+            const text = await fetchSessionResource(session, track.url, {}, 'text');
+            if (text == null) return [];
+            return String(track.format).toLowerCase() === 'vtt' ? parseVTT(text) : parseASS(text);
+        })());
+        return downloads.get(track.url);
+    };
     try {
-        const response = await fetch(targetTrack.url);
-        const subText = await response.text();
-        let parsedSubs = targetTrack.format === 'vtt' ? parseVTT(subText) : parseASS(subText);
-        if (parsedSubs.length === 0) return showToast(chrome.i18n.getMessage("toast_no_dialogue"), true);
-        renderSubtitlesOnVideo(parsedSubs, useAI, settings);
+        let targetTrack = transMode === 'force_ai' ? null : findTrackInManifest(data, targetLang);
+        if (!targetTrack && transMode !== 'force_ai') targetTrack = await findCrossTrack(targetLang, false, 'original');
+        let official = [];
+        if (targetTrack) {
+            session.trackUrl = targetTrack.url;
+            try { official = await readTrack(targetTrack); }
+            catch (error) { if (transMode === 'native') throw error; }
+        }
+        if (!isCurrentSession(session)) return;
+        if (official.length) {
+            renderSubtitlesOnVideo(official.map((sub, cueId) => ({ ...sub, cueId, needsTranslation: false })), false, settings, session);
+        }
+        let source = [], sourceLoadFailed = false;
+        if (transMode !== 'native') {
+            let sourceTrack = findSourceTrack(data, targetLang, transMode === 'force_ai');
+            if (!sourceTrack) sourceTrack = await findCrossTrack('en-US', true, 'en-US');
+            if (!sourceTrack) sourceTrack = await findCrossTrack(null, true, 'original');
+            try { source = await readTrack(sourceTrack); }
+            catch (error) { sourceLoadFailed = true; if (!official.length) throw error; }
+        }
+        if (!isCurrentSession(session)) return;
+        const officialIndex = createSubtitleIndex(official);
+        const missing = source.filter(sub => !officialIndex.overlaps(sub.start, sub.end))
+            .map(sub => ({ ...sub, needsTranslation: true }));
+        const parsedSubs = [...official.map(sub => ({ ...sub, needsTranslation: false })), ...missing]
+            .map((sub, cueId) => ({ ...sub, cueId }));
+        if (!parsedSubs.length) {
+            session.manifestState = 'failed';
+            showToast(chrome.i18n.getMessage(transMode === 'native' ? 'toast_no_official_subs' : 'toast_parse_failed'));
+            return;
+        }
+        session.cacheContext = await createTranslationCacheContext(detail, parsedSubs);
+        if (!isCurrentSession(session)) return;
+        session.manifestState = sourceLoadFailed || crossTrackFailed ? 'failed' : 'ready';
+        if (!official.length || missing.length) renderSubtitlesOnVideo(parsedSubs, missing.length > 0, settings, session);
         showToast(chrome.i18n.getMessage("toast_loaded"), false);
-    } catch (e) { showToast(chrome.i18n.getMessage("toast_download_failed")); }
+    } catch (e) {
+        if (isCurrentSession(session)) {
+            session.manifestState = 'failed';
+            showToast(chrome.i18n.getMessage("toast_download_failed"));
+        }
+    }
 }
-
-let consecutiveErrors = 0;
-let lastErrorTime = 0;
 
 /**
- * 发送批量 AI 翻译请求，带有连接失败与状态异常捕获。
- *
- * @param {Array<string>} linesArray - 原文台词数组。
- * @param {Object} settings - 扩展用户配置。
- * @returns {Promise<Array<string>>} 包含译文的 Promise 数组。
+ * Hash stable episode/cue identity without expiring URLs.
+ * @param {Object} detail Captured playback manifest and route.
+ * @param {Array<Object>} cues Complete merged track with numeric cue IDs.
+ * @returns {Promise<string>} Opaque identity, or empty when hashing is unavailable.
  */
-async function fetchAIBatchTranslation(linesArray, settings) {
-    return new Promise((resolve) => {
-        chrome.runtime.sendMessage({ 
-            action: "translate_batch", 
-            lines: linesArray, 
-            settings: settings 
-        }, (response) => {
-            if (chrome.runtime.lastError) {
-                consecutiveErrors++;
-                lastErrorTime = Date.now();
-                resolve(linesArray.map(line => line)); // 失败时回退为原文，保证连续性
-                return;
-            }
-            if (response && response.success) {
-                consecutiveErrors = 0;
-                response.data.forEach((translated, index) => {
-                    const item = linesArray[index];
-                    const key = (item && typeof item === 'object' && item.id !== undefined) ? item.id : item;
-                    translationCache[key] = translated;
-                    if (item && typeof item === 'object' && item.text) {
-                        translationCache[item.text] = translated;
-                    }
-                });
-                resolve(response.data);
-            } else {
-                consecutiveErrors++;
-                lastErrorTime = Date.now();
-                showToast(chrome.i18n.getMessage("toast_api_error"), true);
-                resolve(linesArray.map(line => line)); // 失败时回退为原文
-            }
-        });
-    });
+async function createTranslationCacheContext(detail, cues) {
+    if (!globalThis.crypto?.subtle || typeof TextEncoder === 'undefined') return '';
+    const path = detail.pagePathname || location.pathname;
+    const episode = path.match(/\/watch\/([^/]+)/)?.[1] || detail.mediaId
+        || detail.url?.match(/\/(?:v3|v2\/manifest)\/([^/?]+)/)?.[1] || path;
+    const identity = JSON.stringify({ version: 1, episode,
+        cues: cues.map(sub => [sub.cueId, sub.start, sub.end, sub.text, sub.needsTranslation !== false]) });
+    try {
+        const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(identity));
+        return `track-v1:${Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')}`;
+    } catch (_) { return ''; }
 }
 
-// ✨ 流式通道：打开长连接到 background，实时接收逐行(partial)与最终(done)翻译
-// onPartial(translationsMap) / onDone(data, success, error)
-function openTranslationStream(linesArray, settings, callbacks) {
-    const { onPartial, onDone } = callbacks;
-    const port = chrome.runtime.connect({ name: 'translate_stream' });
+/** Prefer English captions, then any available source instead of requiring English. */
+function findSourceTrack(data, targetLang, allowTarget = true) {
+    const english = findTrackInManifest(data, 'en-US', true);
+    if (english && (allowTarget || !targetLang.startsWith('en'))) return english;
+    const languages = [...new Set([...Object.keys(data.captions || {}), ...Object.keys(data.subtitles || {})])];
+    languages.sort((a, b) => Number(a === targetLang) - Number(b === targetLang));
+    for (const lang of languages) {
+        if (!allowTarget && lang === targetLang) continue;
+        const track = findTrackInManifest(data, lang, true);
+        if (track) return track;
+    }
+    return null;
+}
+
+/** Keep subtitle downloads abortable and time out while reading the body too. */
+async function fetchSessionResource(session, url, options, format) {
+    if (!isCurrentSession(session)) return null;
+    const controller = new AbortController();
+    session.controllers.add(controller);
+    const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+    try {
+        const response = await fetch(url, { ...options, signal: controller.signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response[format]();
+    } finally {
+        clearTimeout(timeout);
+        session.controllers.delete(controller);
+    }
+}
+
+/** A port message every 20 seconds keeps an active MV3 request alive. */
+function openTranslationChannel(lines, settings, callbacks, requestOptions = {}) {
+    if (!ensureExtensionAvailable()) throw new Error('Extension context invalidated');
+    const action = settings.streaming && settings.transEngine === 'custom_llm' ? 'translate_stream' : 'translate_batch';
+    const port = chrome.runtime.connect({ name: action });
     let settled = false;
-    const finish = (data, success, error) => {
+    let heartbeat;
+    const finish = (data, success, error, metadata = {}) => {
         if (settled) return;
         settled = true;
-        try { port.disconnect(); } catch (e) {}
-        if (onDone) onDone(data, success, error);
+        clearInterval(heartbeat);
+        try { port.disconnect(); } catch (_) {}
+        callbacks.onDone(data, success, error, metadata);
     };
-    port.onMessage.addListener((msg) => {
-        if (!msg) return;
-        if (msg.type === 'partial') {
-            if (onPartial) onPartial(msg.translations || {});
-        } else if (msg.type === 'done') {
-            finish(msg.translations, msg.success, msg.error);
-        }
+    port.onMessage.addListener(message => {
+        if (settled || !message) return;
+        if (message.type === 'partial') callbacks.onPartial(message.translations || {});
+        if (message.type === 'status') callbacks.onStatus?.(message);
+        if (message.type === 'done') finish(message.translations, message.success, message.error, message);
     });
-    port.onDisconnect.addListener(() => finish(null, false, "stream disconnected"));
-    port.postMessage({ action: 'translate_stream', lines: linesArray, settings });
-    return port;
+    port.onDisconnect.addListener(() => {
+        const error = typeof chrome !== 'undefined' ? chrome.runtime?.lastError?.message : null;
+        finish(null, false, error || 'Translation connection closed', { retryable: true });
+    });
+    const cancel = () => {
+        if (settled) return;
+        settled = true;
+        clearInterval(heartbeat);
+        try { port.disconnect(); } catch (_) {}
+    };
+    try {
+        port.postMessage({ action, lines, settings, ...requestOptions });
+        if (!settled) {
+            heartbeat = setInterval(() => {
+                if (!ensureExtensionAvailable()) { cancel(); return; }
+                try { port.postMessage({ action: 'ping' }); }
+                catch (error) { finish(null, false, error.message, { retryable: true }); }
+            }, 20000);
+        }
+    } catch (error) {
+        cancel();
+        throw error;
+    }
+    return { cancel };
 }
 
 function parseVTT(vttText) {
@@ -386,7 +485,8 @@ function parseVTT(vttText) {
             const start = timeToSeconds(times[0]); const end = timeToSeconds(times[1].trim().split(' ')[0]); 
             let text = ""; i++;
             while (i < lines.length && lines[i].trim() !== '') {
-                let cleanLine = lines[i].replace(/<[^>]+>/g, '').trim();
+                const entities = { amp: '&', lt: '<', gt: '>', nbsp: '\u00a0', lrm: '\u200e', rlm: '\u200f' };
+                let cleanLine = lines[i].replace(/<[^>]+>/g, '').replace(/&(amp|lt|gt|nbsp|lrm|rlm);/g, (_, key) => entities[key]).trim();
                 if (cleanLine) text += (text ? '\n' : '') + cleanLine;
                 i++;
             }
@@ -405,507 +505,481 @@ function parseASS(assText) {
     for (const line of lines) {
         if (!line.startsWith('Dialogue:')) continue;
         const parts = line.split(','); if (parts.length < 10) continue;
-        const cleanText = parts.slice(9).join(',').replace(/\{[^}]+\}/g, '').replace(/\\N/g, '\n').trim();
+        let drawing = false;
+        const fragments = parts.slice(9).join(',').split(/(\{[^}]*\})/g);
+        const cleanText = fragments.map(fragment => {
+            if (fragment.startsWith('{')) {
+                for (const match of fragment.matchAll(/\\p(\d+)\b/g)) drawing = Number(match[1]) > 0;
+                return '';
+            }
+            return drawing ? '' : fragment;
+        }).join('').replace(/\\[Nn]/g, '\n').replace(/\\h/g, '\u00a0').trim();
         if (cleanText) result.push({ cueId: cueCounter++, start: timeToSeconds(parts[1]), end: timeToSeconds(parts[2]), text: cleanText });
     }
     return result;
 }
 
-function renderSubtitlesOnVideo(parsedSubs, useAI, settings) {
-    const intervalId = setInterval(() => {
+/** A start-time index plus prefix maximum ends also handles overlapping cues. */
+function createSubtitleIndex(cues) {
+    const sorted = [...cues].sort((a, b) => a.start - b.start || a.end - b.end);
+    const maximumEnds = [];
+    sorted.forEach((cue, index) => { maximumEnds[index] = Math.max(cue.end, maximumEnds[index - 1] ?? -Infinity); });
+    const firstEndingAfter = time => {
+        let lo = 0, hi = sorted.length;
+        while (lo < hi) {
+            const middle = (lo + hi) >>> 1;
+            if (maximumEnds[middle] <= time) lo = middle + 1;
+            else hi = middle;
+        }
+        return lo;
+    };
+    const active = time => {
+        const result = [];
+        for (let i = firstEndingAfter(time); i < sorted.length && sorted[i].start <= time; i++) {
+            if (sorted[i].end > time) result.push(sorted[i]);
+        }
+        return result;
+    };
+    const overlaps = (start, end) => {
+        const i = firstEndingAfter(start);
+        return i < sorted.length && sorted[i].start < end;
+    };
+    return { cues: sorted, firstEndingAfter, active, overlaps };
+}
+
+/** Wait for the player without allowing an old episode to mount later. */
+function renderSubtitlesOnVideo(parsedSubs, useAI, settings, session = activeEpisodeSession) {
+    session.cancelPendingMount?.();
+    let intervalId;
+    const cancel = () => {
+        clearInterval(intervalId);
+        session.cleanup.delete(cancel);
+        if (session.cancelPendingMount === cancel) session.cancelPendingMount = null;
+    };
+    const mount = () => {
+        if (!isCurrentSession(session)) { cancel(); return; }
         const video = document.querySelector('video');
-        const playerContainer = document.querySelector('.bitmovinplayer-container') || document.getElementById('player-container');
-        if (video && playerContainer) {
-            clearInterval(intervalId);
-            setupContainerAndListen(video, playerContainer, parsedSubs, useAI, settings);
-            setupInPlayerControls(playerContainer, settings); 
-        }
-    }, 1000);
+        const player = findPlayerContainer(video);
+        if (!video || !player) return;
+        cancel();
+        session.cleanup.delete(cancel);
+        setupContainerAndListen(video, player, parsedSubs, useAI, settings, session);
+    };
+    intervalId = setInterval(mount, 500);
+    session.cancelPendingMount = cancel;
+    session.cleanup.add(cancel);
+    mount();
 }
 
-function setupInPlayerControls(playerContainer, settings) {
-    if (document.getElementById('cr-inplayer-controls-wrapper')) return;
-    const wrapper = document.createElement('div');
-    wrapper.id = 'cr-inplayer-controls-wrapper';
-    wrapper.innerHTML = `
-        <div id="cr-inplayer-btn">${chrome.i18n.getMessage("style_adjust_btn") || "⚙️ Style Settings"}</div>
-        <div id="cr-inplayer-panel">
-            <div class="cr-panel-row">
-                <label>${chrome.i18n.getMessage("font_size_label") || "Font Size"} <span id="cr-val-size">${settings.subSize}px</span></label>
-                <input type="range" id="cr-range-size" min="14" max="50" value="${settings.subSize}">
-            </div>
-            <div class="cr-panel-row">
-                <label>${chrome.i18n.getMessage("vertical_pos_label") || "Vertical Position"} <span id="cr-val-bottom">${settings.subBottom}%</span></label>
-                <input type="range" id="cr-range-bottom" min="0" max="100" value="${settings.subBottom}">
-            </div>
-            <div class="cr-panel-row" style="display:flex; justify-content:space-between; align-items:center;">
-                <label style="margin:0; font-size:13px; color:#ccc;">${chrome.i18n.getMessage("font_color_label") || "Font Color"}</label>
-                <input type="color" id="cr-color-picker" value="${settings.subColor || '#ffffff'}">
-            </div>
-            <div class="cr-panel-row">
-                <label>${chrome.i18n.getMessage("bg_opacity_label") || "Background Opacity"} <span id="cr-val-opacity">${settings.subBgOpacity}%</span></label>
-                <input type="range" id="cr-range-opacity" min="0" max="100" value="${settings.subBgOpacity}">
-            </div>
-            <div class="cr-panel-row">
-                <button id="cr-reset-pos" style="width:100%; padding:6px; background:#f47521; color:#fff; border:none; border-radius:4px; cursor:pointer; font-weight:bold;">${chrome.i18n.getMessage("reset_style_btn") || "Reset Style & Pos"}</button>
-            </div>
-        </div>
-    `;
-    playerContainer.appendChild(wrapper);
-
-    const btn = document.getElementById('cr-inplayer-btn');
-    const panel = document.getElementById('cr-inplayer-panel');
-    const rangeSize = document.getElementById('cr-range-size');
-    const rangeBottom = document.getElementById('cr-range-bottom');
-    const valSize = document.getElementById('cr-val-size');
-    const valBottom = document.getElementById('cr-val-bottom');
-    const colorPicker = document.getElementById('cr-color-picker');
-    const rangeOpacity = document.getElementById('cr-range-opacity');
-    const valOpacity = document.getElementById('cr-val-opacity');
-    const resetBtn = document.getElementById('cr-reset-pos');
-    
-    const subContainer = document.getElementById('my-cr-dual-sub-container');
-    const subText = document.getElementById('my-cr-dual-sub-text');
-
-    if (subContainer) {
-        subContainer.style.setProperty('--cr-sub-bottom', settings.subBottom !== 'auto' ? `${settings.subBottom}%` : 'auto');
-        subContainer.style.setProperty('--cr-sub-top', settings.subTop);
-        subContainer.style.setProperty('--cr-sub-left', settings.subLeft);
-        subContainer.style.setProperty('--cr-sub-width', settings.subWidth);
-    }
-    if (subText) {
-        subText.style.setProperty('--cr-sub-size', `${settings.subSize}px`);
-        if (settings.subColor) subText.style.setProperty('--cr-sub-color', settings.subColor);
-        subText.style.setProperty('--cr-sub-bg', `rgba(0, 0, 0, ${settings.subBgOpacity / 100})`);
-    }
-
-    btn.addEventListener('click', () => { panel.style.display = panel.style.display === 'block' ? 'none' : 'block'; });
-
-    rangeSize.addEventListener('input', (e) => {
-        const v = e.target.value;
-        valSize.innerText = `${v}px`;
-        if (subText) subText.style.setProperty('--cr-sub-size', `${v}px`);
-        chrome.storage.local.set({ subSize: v });
-    });
-
-    rangeBottom.addEventListener('input', (e) => {
-        const v = e.target.value;
-        valBottom.innerText = `${v}%`;
-        if (subContainer) {
-            subContainer.style.setProperty('--cr-sub-bottom', `${v}%`);
-            subContainer.style.setProperty('--cr-sub-top', 'auto');
-            subContainer.style.setProperty('--cr-sub-left', '0');
-            subContainer.style.setProperty('--cr-sub-width', '100%');
+/** Extract display text from supported provider response shapes. */
+function subtitleText(value, fallback = '') {
+    if (typeof value === 'string') return value.replace(/\\n/g, '\n');
+    if (Array.isArray(value)) return value.map(item => subtitleText(item)).join('\n');
+    if (value && typeof value === 'object') {
+        for (const key of ['translation', 'text', 'target', 'content']) {
+            if (typeof value[key] === 'string') return subtitleText(value[key]);
         }
-        chrome.storage.local.set({ subBottom: v, subTop: 'auto', subLeft: '0', subWidth: '100%' });
-    });
-
-    colorPicker.addEventListener('input', (e) => {
-        const v = e.target.value;
-        if (subText) subText.style.setProperty('--cr-sub-color', v);
-        chrome.storage.local.set({ subColor: v });
-    });
-
-    rangeOpacity.addEventListener('input', (e) => {
-        const v = e.target.value;
-        valOpacity.innerText = `${v}%`;
-        if (subText) subText.style.setProperty('--cr-sub-bg', `rgba(0, 0, 0, ${v / 100})`);
-        chrome.storage.local.set({ subBgOpacity: v });
-    });
-
-    resetBtn.addEventListener('click', () => {
-        chrome.storage.local.set({
-            subBottom: 10, subTop: 'auto', subLeft: '0', subWidth: '100%',
-            subColor: "", subBgOpacity: 65, subSize: 26
-        }, () => {
-            rangeBottom.value = 10; valBottom.innerText = '10%';
-            rangeSize.value = 26; valSize.innerText = '26px';
-            rangeOpacity.value = 65; valOpacity.innerText = '65%';
-            colorPicker.value = '#ffffff';
-            if (subContainer) {
-                subContainer.style.setProperty('--cr-sub-bottom', '10%');
-                subContainer.style.setProperty('--cr-sub-top', 'auto');
-                subContainer.style.setProperty('--cr-sub-left', '0');
-                subContainer.style.setProperty('--cr-sub-width', '100%');
-            }
-            if (subText) {
-                subText.style.setProperty('--cr-sub-size', '26px');
-                subText.style.removeProperty('--cr-sub-color'); // Let it fallback to useAI logic
-                subText.style.setProperty('--cr-sub-bg', `rgba(0, 0, 0, 0.65)`);
-            }
-        });
-    });
+    }
+    return fallback;
 }
 
-function setupContainerAndListen(video, playerContainer, parsedSubs, useAI, settings) {
-    const currentSessionId = activeEpisodeSession.id;
-
+/** Bind one session to the live video with indexed timing and a bounded work queue. */
+function setupContainerAndListen(video, playerContainer, parsedSubs, useAI, inputSettings, session = activeEpisodeSession) {
+    if (!isCurrentSession(session)) return;
+    session.disposeRenderer?.();
+    const settings = CRSettings.normalize(inputSettings);
+    const timeline = createSubtitleIndex(parsedSubs);
+    let boundVideo = video;
     let subContainer = document.getElementById('my-cr-dual-sub-container');
     if (!subContainer) {
         subContainer = document.createElement('div');
         subContainer.id = 'my-cr-dual-sub-container';
-        playerContainer.appendChild(subContainer);
     }
-
+    playerContainer.appendChild(subContainer);
     let textElement = document.getElementById('my-cr-dual-sub-text');
     if (!textElement) {
         textElement = document.createElement('div');
         textElement.id = 'my-cr-dual-sub-text';
         subContainer.appendChild(textElement);
     }
+    CRSubtitleUI.setup(playerContainer, settings, useAI);
 
-    if (settings.subColor) {
-        textElement.style.setProperty('--cr-sub-color', settings.subColor);
-    } else {
-        textElement.style.setProperty('--cr-sub-color', useAI ? (settings.transEngine === 'custom_llm' ? '#00FFFF' : '#55FF55') : '#FFFF00');
-    }
-    
-    textElement.style.setProperty('--cr-sub-bg', `rgba(0, 0, 0, ${settings.subBgOpacity / 100})`);
-    subContainer.style.setProperty('--cr-sub-top', settings.subTop);
-    subContainer.style.setProperty('--cr-sub-left', settings.subLeft);
-    subContainer.style.setProperty('--cr-sub-width', settings.subWidth);
-    if (settings.subBottom !== 'auto') {
-        subContainer.style.setProperty('--cr-sub-bottom', `${settings.subBottom}%`);
-    } else {
-        subContainer.style.setProperty('--cr-sub-bottom', 'auto');
-    }
-
-    makeDraggable(textElement, subContainer, playerContainer);
-
-    if (video._dualSubListener) video.removeEventListener('timeupdate', video._dualSubListener);
-
-    // ✨ 实时流式开关：仅 custom_llm 引擎支持逐字流式
-    const streamingEnabled = useAI && settings.streaming && settings.transEngine === 'custom_llm';
-    const streamingCache = {}; // source line -> 进行中的部分译文（实时显示用）
-
-    let currentDisplayedSourceText = "";
-    let currentActiveSubs = []; // 当前正在显示的 Cue 对象数组
-
+    const streamingCache = Object.create(null);
     const inFlight = new Set();
-    const BATCH_SIZE = settings.batchSize || 10;
-    const MAX_CONCURRENCY = settings.concurrency || 3;
-    let isPreloading = false;
+    const jobs = new Set();
+    const failures = new Map();
+    const MAX_ATTEMPTS = 3;
+    let fatalError = false;
+    let retryTimer = null;
+    let currentActiveSubs = [];
+    let queue = [], queueHead = 0, scanCursor = 0;
+    const queued = new Set();
+    let previousTime = -Infinity, previousHorizon = -Infinity;
+    const cueKey = sub => sub.cueId !== undefined ? sub.cueId : sub.text;
+    const needsTranslation = sub => useAI && sub.needsTranslation !== false;
+    const isCached = key => Object.prototype.hasOwnProperty.call(translationCache, key);
+    const playbackTime = () => boundVideo.currentTime - settings.subDelay;
+    const horizon = time => boundVideo.paused ? time : settings.preloadWholeEpisode ? Infinity : time + (settings.preloadSeconds || 60);
+    const relevant = (sub, time, end) => sub.end > time && sub.start <= end;
+    const bypassCacheKeys = new Set();
+    const totalCues = timeline.cues.reduce((count, sub) => count + Number(needsTranslation(sub)), 0);
+    let completedCues = timeline.cues.reduce((count, sub) => count + Number(needsTranslation(sub) && isCached(cueKey(sub))), 0);
+    let cacheHits = 0, lastError = '', nextRetryAt = 0;
+    let historyRevision = 0, cachedHistoryRevision = -1, historyCache = [];
+    let lastToolsSnapshot = '';
 
-    // ✨ 渲染当前正在显示的字幕行：根据 cueId 绝对锚定检索，彻底杜绝错位
-    const renderActive = () => {
-        if (currentSessionId !== activeEpisodeSession.id || activeEpisodeSession.isCancelled) return;
-        if (!currentDisplayedSourceText) {
-            textElement.style.setProperty('display', 'none', 'important');
-            textElement.innerHTML = '';
-            return;
+    const message = (key, fallback) => chrome.i18n.getMessage(key) || fallback;
+    /** @param {*} error Provider/connection error. @returns {string} Bounded display text with credentials removed. */
+    function safeError(error) {
+        let text = String(error || message('toast_api_error', 'Translation failed.'));
+        if (settings.apiKey) text = text.split(settings.apiKey).join('[redacted]');
+        return text.replace(/https?:\/\/[^\s<>"']+/gi, '[service]')
+            .replace(/\bBearer\s+[^\s,;]+/gi, 'Bearer [redacted]')
+            .replace(/\b(api[_-]?key|access[_-]?token|authorization)\s*[:=]\s*[^\s,;]+/gi, '$1=[redacted]').slice(0, 300);
+    }
+
+    /** @returns {Array<Object>} Lazily rebuilt source/translation history for the current session. */
+    function getHistory() {
+        if (!isCurrentSession(session)) return [];
+        if (cachedHistoryRevision !== historyRevision) {
+            historyCache = timeline.cues.map(sub => ({ id: cueKey(sub), start: sub.start, end: sub.end,
+                source: sub.text, translation: needsTranslation(sub) && isCached(cueKey(sub))
+                    ? subtitleText(translationCache[cueKey(sub)]) : '', isAI: needsTranslation(sub) }));
+            cachedHistoryRevision = historyRevision;
         }
-        const activeCues = currentActiveSubs;
-        const fmt = (t) => {
-            if (t == null) return '';
-            if (typeof t === 'object') {
-                if (typeof t.translation === 'string') t = t.translation;
-                else if (typeof t.text === 'string') t = t.text;
-                else if (typeof t.target === 'string') t = t.target;
-                else if (typeof t.content === 'string') t = t.content;
-                else if (Array.isArray(t)) t = t.join('\n');
-                else {
-                    try { t = JSON.stringify(t); } catch (_) { t = String(t); }
-                }
-            }
-            return String(t).replace(/\n/g, '<br>').replace(/\\n/g, '<br>');
-        };
-        const parts = activeCues.map(sub => {
-            const id = sub.cueId !== undefined ? sub.cueId : sub.text;
-            if (translationCache[id] != null) return fmt(translationCache[id]);
-            if (translationCache[sub.text] != null) return fmt(translationCache[sub.text]);
-            const sp = streamingCache[id] || streamingCache[sub.text];
-            if (sp != null) return fmt(sp) + '▌'; // 仍在生成中，加光标提示
-            return `<span style="color:#888;font-size:16px;">…</span>`;
+        return historyCache;
+    }
+
+    /** @returns {Object} Current work counts and phase without scanning the subtitle track. */
+    function getStatus() {
+        if (!isCurrentSession(session)) return { phase: 'idle', queued: 0, active: 0, completed: 0, total: 0, cacheHits: 0, canRetry: false };
+        const activeJobs = [...jobs];
+        const phases = ['translating', 'retrying', 'rate_limited', 'queued', 'cache'];
+        let phase = fatalError ? 'error' : phases.find(value => activeJobs.some(job => job.status.phase === value));
+        const exhausted = currentActiveSubs.some(sub => (failures.get(cueKey(sub))?.attempts || 0) >= MAX_ATTEMPTS);
+        if (!phase) phase = retryTimer ? 'retrying' : exhausted ? 'error'
+            : totalCues > 0 && completedCues === totalCues ? 'complete'
+            : boundVideo.paused ? 'paused' : queued.size ? 'queued' : 'idle';
+        const waits = [nextRetryAt, ...activeJobs.map(job => job.status.retryAt || 0)].filter(at => at > Date.now());
+        const retryAt = waits.length ? Math.min(...waits) : 0;
+        const canRetry = currentActiveSubs.some(needsTranslation) && !activeJobs.some(job => job.bypassCache
+            && job.cues.some(sub => currentActiveSubs.some(active => cueKey(active) === cueKey(sub))));
+        const waitingJobs = activeJobs.filter(job => ['queued', 'rate_limited', 'retrying'].includes(job.status.phase));
+        return { phase, queued: queued.size + waitingJobs.reduce((count, job) => count + job.cues.length, 0),
+            active: activeJobs.reduce((count, job) => count + (waitingJobs.includes(job) ? 0 : job.cues.length), 0),
+            completed: completedCues, total: totalCues,
+            cacheHits, canRetry, ...(retryAt > Date.now() ? { retryAfterMs: retryAt - Date.now() } : {}),
+            ...(lastError ? { error: lastError } : {}) };
+    }
+
+    /** @returns {void} Notify open tools only when status, active cues or history actually changed. */
+    function refreshTools() {
+        if (typeof CRSubtitleTools === 'undefined' || !isCurrentSession(session)) return;
+        const status = getStatus();
+        const snapshot = JSON.stringify([status.phase, status.queued, status.active, status.completed, status.cacheHits,
+            status.error, status.canRetry, Math.ceil((status.retryAfterMs || 0) / 1000), historyRevision, currentActiveSubs.map(cueKey)]);
+        if (snapshot === lastToolsSnapshot) return;
+        lastToolsSnapshot = snapshot;
+        CRSubtitleTools.refresh();
+    }
+
+    /** @returns {Promise<Object>} Start bypassing cached results for active AI cues without resetting other translations. */
+    async function retryCurrent() {
+        if (!ensureExtensionAvailable() || !isCurrentSession(session)) return { success: false, error: 'Playback session ended.' };
+        const active = timeline.active(playbackTime()).filter(needsTranslation);
+        if (!active.length) return { success: false, error: message('tools_no_ai_cue', 'No AI subtitle is active at this time.') };
+        const keys = new Set(active.map(cueKey));
+        if ([...jobs].some(job => job.bypassCache && job.cues.some(sub => keys.has(cueKey(sub))))) {
+            return { success: false, error: message('tools_retry_in_progress', 'These subtitles are already being translated again.') };
+        }
+        [...jobs].forEach(job => { if (job.cues.some(sub => keys.has(cueKey(sub)))) job.cancel(); });
+        keys.forEach(key => {
+            if (isCached(key)) { delete translationCache[key]; completedCues--; }
+            delete streamingCache[key]; failures.delete(key); bypassCacheKeys.add(key);
         });
-        textElement.innerHTML = parts.join('<br>');
-        textElement.style.setProperty('display', 'inline-block', 'important');
-    };
+        fatalError = false; lastError = ''; historyRevision++;
+        currentActiveSubs = timeline.active(playbackTime());
+        cancelIrrelevant(); updateQueue(true); renderActive(); scheduleRetries(); pump(); refreshTools();
+        return { success: true };
+    }
 
-    // ✨ 统一的批次请求：传递带绝对 cueId 的对象数组，流式/批量统一绑定
-    function requestBatch(chunk) {
-        if (currentSessionId !== activeEpisodeSession.id || activeEpisodeSession.isCancelled) return Promise.resolve();
+    /** @param {number} seconds Raw subtitle timestamp. @returns {void} Seek with the configured subtitle delay applied. */
+    function seekHistory(seconds) {
+        if (!isCurrentSession(session) || !Number.isFinite(Number(seconds))) return;
+        const maximum = Number.isFinite(boundVideo.duration) ? boundVideo.duration : Infinity;
+        boundVideo.currentTime = Math.min(maximum, Math.max(0, Number(seconds) + settings.subDelay));
+        onTimeUpdate(true); scheduleRetries();
+    }
 
-        chunk.forEach(item => {
-            const key = item && item.id !== undefined ? item.id : item;
-            inFlight.add(key);
-        });
-
-        if (streamingEnabled) {
-            return new Promise((resolve) => {
-                openTranslationStream(chunk, settings, {
-                    onPartial: (tr) => {
-                        if (currentSessionId !== activeEpisodeSession.id || activeEpisodeSession.isCancelled) return;
-                        const activeIds = currentActiveSubs.map(s => s.cueId !== undefined ? s.cueId : s.text);
-                        let hitsActive = false;
-                        Object.keys(tr).forEach(k => {
-                            const parsedId = Number(k);
-                            const item = chunk.find(c => (c && c.id === parsedId)) || chunk[parsedId];
-                            if (item != null) {
-                                const key = item.id !== undefined ? item.id : item;
-                                streamingCache[key] = tr[k];
-                                if (activeIds.includes(key)) hitsActive = true;
-                            }
-                        });
-                        if (hitsActive) renderActive();
-                    },
-                    onDone: (data, success) => {
-                        if (currentSessionId !== activeEpisodeSession.id || activeEpisodeSession.isCancelled) {
-                            resolve(data);
-                            return;
-                        }
-                        chunk.forEach(item => {
-                            const key = item && item.id !== undefined ? item.id : item;
-                            inFlight.delete(key);
-                        });
-                        if (success && data) {
-                            consecutiveErrors = 0;
-                            data.forEach((t, i) => {
-                                const item = chunk[i];
-                                if (item != null) {
-                                    const key = item.id !== undefined ? item.id : item;
-                                    translationCache[key] = t;
-                                    if (item.text) translationCache[item.text] = t;
-                                    delete streamingCache[key];
-                                }
-                            });
-                        } else {
-                            consecutiveErrors++;
-                            lastErrorTime = Date.now();
-                            showToast(chrome.i18n.getMessage("toast_api_error"), true);
-                            chunk.forEach(item => {
-                                const key = item && item.id !== undefined ? item.id : item;
-                                delete streamingCache[key];
-                                const fallbackText = (item && typeof item === 'object' && item.text) ? item.text : String(item);
-                                translationCache[key] = fallbackText;
-                                if (item && typeof item === 'object' && item.text) {
-                                    translationCache[item.text] = fallbackText;
-                                }
-                            });
-                        }
-                        if (currentDisplayedSourceText) renderActive();
-                        resolve(data);
-                    }
+    /** @returns {Promise<Object>} Clear persisted results while preserving current playback and local translations. */
+    function clearPersistentCache() {
+        if (!ensureExtensionAvailable() || !isCurrentSession(session)) return Promise.resolve({ success: false, error: 'Playback session ended.' });
+        return new Promise(resolve => {
+            try {
+                chrome.runtime.sendMessage({ action: 'clear_translation_cache' }, response => {
+                    const runtimeError = typeof chrome !== 'undefined' ? chrome.runtime?.lastError?.message : null;
+                    if (runtimeError || !response?.success) {
+                        resolve({ success: false, error: safeError(runtimeError || response?.error || 'Could not clear translation cache.') });
+                    } else resolve({ success: true });
                 });
-            });
-        }
-
-        return fetchAIBatchTranslation(chunk, settings).then(data => {
-            if (currentSessionId !== activeEpisodeSession.id || activeEpisodeSession.isCancelled) return data;
-            data.forEach((t, i) => {
-                const item = chunk[i];
-                if (item != null) {
-                    const key = item.id !== undefined ? item.id : item;
-                    translationCache[key] = t;
-                    if (item.text) translationCache[item.text] = t;
-                }
-            });
-            chunk.forEach(item => {
-                const key = item && item.id !== undefined ? item.id : item;
-                inFlight.delete(key);
-            });
-            if (currentDisplayedSourceText) renderActive();
-            return data;
-        }).catch(() => {
-            chunk.forEach(item => {
-                const key = item && item.id !== undefined ? item.id : item;
-                inFlight.delete(key);
-            });
+            } catch (error) { resolve({ success: false, error: safeError(error.message) }); }
         });
     }
 
-    /**
-     * 连续预加载逻辑：按绝对 cueId 进行过滤预载，采用【滑动窗口动态工作池】+【RPM 速率限制】。
-     */
-    const runContinuousPreload = async () => {
-        if (!useAI || isPreloading) return;
-        if (currentSessionId !== activeEpisodeSession.id || activeEpisodeSession.isCancelled) return;
+    function renderActive() {
+        if (!isCurrentSession(session)) return;
+        const text = currentActiveSubs.map(sub => {
+            if (!needsTranslation(sub)) return sub.text;
+            const key = cueKey(sub);
+            if (isCached(key)) return subtitleText(translationCache[key], sub.text);
+            if (streamingCache[key] != null) return subtitleText(streamingCache[key]) + '▌';
+            // Source fallback remains visible, but is never recorded as a successful translation.
+            return fatalError || failures.has(key) ? sub.text : '…';
+        }).join('\n');
+        if (textElement.textContent !== text) textElement.textContent = text;
+        textElement.style.setProperty('display', text ? 'inline-block' : 'none', 'important');
+        refreshTools();
+    }
 
-        if (consecutiveErrors > 3) {
-            if (Date.now() - lastErrorTime > 10000) {
-                consecutiveErrors = 0;
-            } else {
-                return;
+    function enqueue(sub, priority = false) {
+        const key = cueKey(sub);
+        if (!needsTranslation(sub) || isCached(key) || inFlight.has(key) || queued.has(key)) return;
+        const failure = failures.get(key);
+        if (failure && (failure.attempts >= MAX_ATTEMPTS || failure.retryAt > Date.now())) return;
+        queued.add(key);
+        if (priority) queue.splice(queueHead, 0, sub);
+        else queue.push(sub);
+    }
+
+    function updateQueue(rebuild = false) {
+        const time = playbackTime(), end = horizon(time);
+        if (rebuild || time < previousTime || time - previousTime > 5 || end < previousHorizon) {
+            queue = []; queueHead = 0; queued.clear();
+            scanCursor = timeline.firstEndingAfter(time);
+        }
+        for (; scanCursor < timeline.cues.length && timeline.cues[scanCursor].start <= end; scanCursor++) {
+            const sub = timeline.cues[scanCursor];
+            if (relevant(sub, time, end)) enqueue(sub);
+        }
+        previousTime = time; previousHorizon = end;
+    }
+
+    function scheduleRetries() {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+        nextRetryAt = 0;
+        if (fatalError || !isCurrentSession(session)) return;
+        const time = playbackTime(), end = horizon(time);
+        let next = Infinity;
+        failures.forEach((failure, key) => {
+            if (failure.attempts < MAX_ATTEMPTS && !inFlight.has(key) && !queued.has(key) && relevant(failure.sub, time, end)) {
+                next = Math.min(next, failure.retryAt);
             }
-        }
-
-        isPreloading = true;
-
-        while (consecutiveErrors <= 3) {
-            if (currentSessionId !== activeEpisodeSession.id || activeEpisodeSession.isCancelled) break;
-            const v = document.querySelector('video');
-            if (!v) break;
-            const actualTime = v.currentTime;
-
-            const currentIndex = parsedSubs.findIndex(sub => sub.end >= actualTime);
-            if (currentIndex === -1) break;
-
-            const futureSubs = parsedSubs.slice(currentIndex);
-            const uncachedCues = futureSubs.filter(s => {
-                const key = s.cueId !== undefined ? s.cueId : s.text;
-                return s.text && !translationCache[key] && !inFlight.has(key);
-            });
-
-            if (uncachedCues.length === 0) break;
-
-            const chunks = [];
-            for (let i = 0; i < uncachedCues.length; i += BATCH_SIZE) {
-                const batchItems = uncachedCues.slice(i, i + BATCH_SIZE).map(c => ({ id: c.cueId, text: c.text }));
-                chunks.push(batchItems);
-            }
-
-            // ✨ 经典独立 Worker Pool 并发工作池：取消 Promise.all 死等，任何一个 Worker 跑完立刻领取下一个批次
-            let chunkIndex = 0;
-            const workers = [];
-
-            for (let w = 0; w < MAX_CONCURRENCY; w++) {
-                workers.push((async () => {
-                    while (chunkIndex < chunks.length) {
-                        if (currentSessionId !== activeEpisodeSession.id || activeEpisodeSession.isCancelled) break;
-                        const chunk = chunks[chunkIndex++];
-
-                        // 检查并获取 RPM 速率配额（若开启）
-                        await acquireRateLimitPermit(settings.rpmLimitEnabled, settings.rpmValue);
-                        if (currentSessionId !== activeEpisodeSession.id || activeEpisodeSession.isCancelled) break;
-
-                        await requestBatch(chunk);
-                    }
-                })());
-            }
-
-            await Promise.all(workers);
-
-            if (currentSessionId !== activeEpisodeSession.id || activeEpisodeSession.isCancelled) break;
-            await new Promise(r => setTimeout(r, 500));
-        }
-
-        isPreloading = false;
-    };
-
-    video._dualSubListener = () => {
-        if (currentSessionId !== activeEpisodeSession.id || activeEpisodeSession.isCancelled) return;
-        if (settings.secondLang === "none") return;
-        const currentTime = video.currentTime;
-
-        if (useAI) runContinuousPreload();
-
-        const activeSubs = parsedSubs.filter(sub => currentTime >= sub.start && currentTime <= sub.end);
-
-        if (activeSubs.length > 0) {
-            const lines = activeSubs.map(s => s.text);
-            const combinedSourceText = lines.join('\n');
-
-            if (currentDisplayedSourceText !== combinedSourceText) {
-                currentDisplayedSourceText = combinedSourceText;
-                currentActiveSubs = activeSubs;
-                renderActive();
-
-                const needTranslationCues = activeSubs.filter(s => {
-                    const key = s.cueId !== undefined ? s.cueId : s.text;
-                    return !translationCache[key] && !inFlight.has(key);
-                });
-                if (useAI && needTranslationCues.length > 0) {
-                    const batchItems = needTranslationCues.map(c => ({ id: c.cueId, text: c.text }));
-                    requestBatch(batchItems);
-                }
-            }
-        } else {
-            if (currentDisplayedSourceText !== "") {
-                currentDisplayedSourceText = "";
-                currentActiveSubs = [];
-                textElement.style.setProperty('display', 'none', 'important');
-                textElement.innerHTML = '';
-            }
-        }
-    };
-    video.addEventListener('timeupdate', video._dualSubListener);
-
-    // 播放器 DOM 自愈与心跳检测：当播放器切换画质、码率自适应或广告重构 video 元素时，自动重新挂载
-    const heartbeatInterval = setInterval(() => {
-        if (currentSessionId !== activeEpisodeSession.id || activeEpisodeSession.isCancelled) {
-            clearInterval(heartbeatInterval);
-            return;
-        }
-        const currentVideo = document.querySelector('video');
-        if (currentVideo && !currentVideo._dualSubListener) {
-            currentVideo._dualSubListener = video._dualSubListener;
-            currentVideo.addEventListener('timeupdate', currentVideo._dualSubListener);
-        }
-        const currentPlayerContainer = document.querySelector('.bitmovinplayer-container') || document.getElementById('player-container');
-        if (currentPlayerContainer && (!subContainer.isConnected || !document.getElementById('my-cr-dual-sub-container'))) {
-            currentPlayerContainer.appendChild(subContainer);
-        }
-    }, 1500);
-}
-
-function removeExistingSubtitles() {
-    const c = document.getElementById('my-cr-dual-sub-container');
-    const w = document.getElementById('cr-inplayer-controls-wrapper');
-    const t = document.getElementById('cr-dual-sub-toast');
-    if (c) c.remove();
-    if (w) w.remove();
-    if (t) t.remove();
-}
-
-function makeDraggable(textEl, containerEl, videoContainer) {
-    if (textEl._dragInitialized) return;
-    textEl._dragInitialized = true;
-
-    let isDragging = false;
-    let startX, startY, initialLeft, initialTop;
-
-    textEl.addEventListener('mousedown', (e) => {
-        isDragging = true;
-        
-        const rect = containerEl.getBoundingClientRect();
-        const parentRect = videoContainer.getBoundingClientRect();
-        
-        if (containerEl.style.getPropertyValue('--cr-sub-width') === '' || containerEl.style.getPropertyValue('--cr-sub-width') === '100%') {
-            containerEl.style.setProperty('--cr-sub-width', 'auto');
-            containerEl.style.setProperty('--cr-sub-bottom', 'auto');
-            initialLeft = rect.left - parentRect.left;
-            initialTop = rect.top - parentRect.top;
-            containerEl.style.setProperty('--cr-sub-left', `${initialLeft}px`);
-            containerEl.style.setProperty('--cr-sub-top', `${initialTop}px`);
-        } else {
-            initialLeft = parseFloat(containerEl.style.getPropertyValue('--cr-sub-left')) || (rect.left - parentRect.left);
-            initialTop = parseFloat(containerEl.style.getPropertyValue('--cr-sub-top')) || (rect.top - parentRect.top);
-        }
-
-        startX = e.clientX;
-        startY = e.clientY;
-        e.preventDefault(); 
-    });
-
-    document.addEventListener('mousemove', (e) => {
-        if (!isDragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        
-        const newLeft = initialLeft + dx;
-        const newTop = initialTop + dy;
-        
-        containerEl.style.setProperty('--cr-sub-left', `${newLeft}px`);
-        containerEl.style.setProperty('--cr-sub-top', `${newTop}px`);
-    });
-
-    document.addEventListener('mouseup', (e) => {
-        if (!isDragging) return;
-        isDragging = false;
-        
-        const rect = containerEl.getBoundingClientRect();
-        const parentRect = videoContainer.getBoundingClientRect();
-        
-        const leftPct = ((rect.left - parentRect.left) / parentRect.width) * 100;
-        const topPct = ((rect.top - parentRect.top) / parentRect.height) * 100;
-        
-        containerEl.style.setProperty('--cr-sub-left', `${leftPct}%`);
-        containerEl.style.setProperty('--cr-sub-top', `${topPct}%`);
-        
-        chrome.storage.local.set({
-            subLeft: `${leftPct}%`,
-            subTop: `${topPct}%`,
-            subWidth: 'auto',
-            subBottom: 'auto'
         });
-    });
+        if (!Number.isFinite(next)) return;
+        nextRetryAt = next;
+        retryTimer = setTimeout(() => {
+            retryTimer = null;
+            if (!isCurrentSession(session)) return;
+            const now = playbackTime(), until = horizon(now);
+            failures.forEach(failure => {
+                if (relevant(failure.sub, now, until)) enqueue(failure.sub, failure.sub.start <= now);
+            });
+            pump();
+            scheduleRetries();
+        }, Math.max(0, next - Date.now()));
+        refreshTools();
+    }
+
+    function requestBatch(cues, bypassCache = false) {
+        const chunk = cues.map(sub => ({ id: cueKey(sub), text: sub.text, start: sub.start, end: sub.end }));
+        const job = { cues, bypassCache, status: { phase: 'queued' }, cacheHits: 0, channel: null, cancelled: false, finished: false };
+        const release = () => {
+            jobs.delete(job);
+            chunk.forEach(item => { inFlight.delete(item.id); delete streamingCache[item.id]; });
+            session.cleanup.delete(job.cancel);
+        };
+        job.cancel = () => {
+            if (job.finished || job.cancelled) return;
+            job.cancelled = true;
+            job.channel?.cancel();
+            release();
+        };
+        jobs.add(job);
+        chunk.forEach(item => inFlight.add(item.id));
+        session.cleanup.add(job.cancel);
+        const onDone = (data, success, error, metadata = {}) => {
+            if (job.cancelled || job.finished) return;
+            job.finished = true;
+            release();
+            if (!ensureExtensionAvailable() || !isCurrentSession(session)) return;
+            let failed = false;
+            chunk.forEach((item, index) => {
+                const translated = success && Array.isArray(data) ? subtitleText(data[index], null) : null;
+                if (typeof translated === 'string' && translated.trim()) {
+                    if (!isCached(item.id)) completedCues++;
+                    translationCache[item.id] = translated;
+                    failures.delete(item.id); bypassCacheKeys.delete(item.id); historyRevision++;
+                } else {
+                    failed = true;
+                    const attempts = (failures.get(item.id)?.attempts || 0) + 1;
+                    failures.set(item.id, { sub: cues[index], attempts,
+                        retryAt: Date.now() + Math.max(Number(metadata.retryAfterMs) || 0, 1000 * 2 ** (attempts - 1)) });
+                }
+            });
+            if (failed) {
+                fatalError = metadata.critical === true || metadata.retryable === false;
+                lastError = safeError(error);
+                showToast(chrome.i18n.getMessage('toast_api_error'), true);
+                if (fatalError) [...jobs].forEach(other => other.cancel());
+            } else if (!failures.size) lastError = '';
+            renderActive();
+            scheduleRetries();
+            pump();
+        };
+        try {
+            job.channel = openTranslationChannel(chunk, settings, {
+                onPartial: translations => {
+                    if (job.cancelled || job.finished || !isCurrentSession(session)) return;
+                    chunk.forEach(item => {
+                        if (Object.prototype.hasOwnProperty.call(translations, item.id)) streamingCache[item.id] = translations[item.id];
+                    });
+                    renderActive();
+                },
+                onStatus: status => {
+                    if (job.cancelled || job.finished || !isCurrentSession(session)) return;
+                    if (['queued', 'translating', 'rate_limited', 'retrying', 'cache'].includes(status.phase)) job.status.phase = status.phase;
+                    job.status.retryAt = status.retryAfterMs > 0 ? Date.now() + status.retryAfterMs : 0;
+                    const hits = Number.isFinite(status.cacheHits) ? Math.max(0, status.cacheHits) : 0;
+                    cacheHits += Math.max(0, hits - job.cacheHits);
+                    job.cacheHits = Math.max(job.cacheHits, hits);
+                    refreshTools();
+                }, onDone
+            }, { ...(session.cacheContext ? { cacheContext: session.cacheContext } : {}), bypassCache });
+        } catch (error) { onDone(null, false, error.message, { retryable: true }); }
+    }
+
+    function pump() {
+        if (!useAI || fatalError || !isCurrentSession(session) || settings.secondLang === 'none') return;
+        const time = playbackTime(), end = horizon(time);
+        while (jobs.size < settings.concurrency) {
+            const chunk = [];
+            let bypassCache = false;
+            while (queueHead < queue.length && chunk.length < settings.batchSize) {
+                const sub = queue[queueHead++], key = cueKey(sub);
+                const failure = failures.get(key);
+                if (isCached(key) || inFlight.has(key) || !relevant(sub, time, end)
+                    || failure && (failure.attempts >= MAX_ATTEMPTS || failure.retryAt > Date.now())) { queued.delete(key); continue; }
+                const bypass = bypassCacheKeys.has(key);
+                if (chunk.length && bypass !== bypassCache) { queueHead--; break; }
+                queued.delete(key);
+                bypassCache = bypass;
+                chunk.push(sub);
+            }
+            if (!chunk.length) break;
+            requestBatch(chunk, bypassCache);
+        }
+        if (queueHead > 128 && queueHead > queue.length / 2) {
+            queue = queue.slice(queueHead); queueHead = 0;
+        }
+        refreshTools();
+    }
+
+    function cancelIrrelevant() {
+        const time = playbackTime(), end = horizon(time);
+        [...jobs].forEach(job => {
+            if (!job.cues.some(sub => relevant(sub, time, end))) job.cancel();
+        });
+        const active = timeline.active(time);
+        if (active.some(sub => needsTranslation(sub) && !isCached(cueKey(sub)) && !inFlight.has(cueKey(sub)))) {
+            // Even a future cue inside the window must not occupy every slot after a backward seek.
+            const expendable = [...jobs].filter(job => !job.cues.some(sub => sub.start <= time && sub.end > time))
+                .sort((a, b) => b.cues[0].start - a.cues[0].start);
+            while (jobs.size >= settings.concurrency && expendable.length) expendable.shift().cancel();
+        }
+    }
+
+    function onTimeUpdate(force = false) {
+        if (!ensureExtensionAvailable() || !isCurrentSession(session) || settings.secondLang === 'none') return;
+        const time = playbackTime();
+        const rebuild = force === true || time < previousTime || time - previousTime > 5;
+        if (rebuild) cancelIrrelevant();
+        currentActiveSubs = timeline.active(time);
+        if (useAI) updateQueue(rebuild);
+        renderActive();
+        pump();
+    }
+    const onSeek = () => { onTimeUpdate(true); scheduleRetries(); };
+    const onPlaybackStateChange = () => { onTimeUpdate(true); scheduleRetries(); };
+    function detachVideo() {
+        if (!boundVideo) return;
+        boundVideo.removeEventListener('timeupdate', onTimeUpdate);
+        boundVideo.removeEventListener('seeked', onSeek);
+        boundVideo.removeEventListener('seeking', onSeek);
+        boundVideo.removeEventListener('pause', onPlaybackStateChange);
+        boundVideo.removeEventListener('play', onPlaybackStateChange);
+        if (boundVideo._dualSubListener === onTimeUpdate) delete boundVideo._dualSubListener;
+    }
+    function bindVideo(nextVideo) {
+        detachVideo();
+        boundVideo = nextVideo;
+        if (boundVideo._dualSubListener) boundVideo.removeEventListener('timeupdate', boundVideo._dualSubListener);
+        boundVideo._dualSubListener = onTimeUpdate;
+        boundVideo.addEventListener('timeupdate', onTimeUpdate);
+        boundVideo.addEventListener('seeked', onSeek);
+        boundVideo.addEventListener('seeking', onSeek);
+        boundVideo.addEventListener('pause', onPlaybackStateChange);
+        boundVideo.addEventListener('play', onPlaybackStateChange);
+    }
+    bindVideo(video);
+    session.refresh = updated => {
+        const policyKeys = ['streaming', 'rpmLimitEnabled', 'rpmValue', 'batchSize', 'concurrency', 'preloadSeconds', 'preloadWholeEpisode', 'autoRepairEnabled', 'subDelay'];
+        const oldPolicy = JSON.stringify(policyKeys.map(key => settings[key]));
+        const oldTransport = [settings.streaming, settings.rpmLimitEnabled, settings.rpmValue].join(':');
+        if (updated) Object.assign(settings, CRSettings.normalize(updated));
+        const newTransport = [settings.streaming, settings.rpmLimitEnabled, settings.rpmValue].join(':');
+        if (oldTransport !== newTransport) [...jobs].forEach(job => job.cancel());
+        CRSubtitleUI.apply(settings, useAI);
+        if (oldPolicy === JSON.stringify(policyKeys.map(key => settings[key]))) return;
+        cancelIrrelevant();
+        onTimeUpdate(true);
+        scheduleRetries();
+    };
+    const toolsCallbacks = { getHistory, getStatus, onRetryCurrent: retryCurrent, onSeek: seekHistory, onClearCache: clearPersistentCache };
+    if (typeof CRSubtitleTools !== 'undefined') CRSubtitleTools.setup(playerContainer, toolsCallbacks);
+    const heartbeatInterval = setInterval(() => {
+        if (!isCurrentSession(session)) return;
+        const currentVideo = document.querySelector('video');
+        const currentPlayer = findPlayerContainer(currentVideo);
+        const changed = currentVideo && currentPlayer && currentVideo !== boundVideo;
+        if (changed) bindVideo(currentVideo);
+        if (currentPlayer && (subContainer.parentElement !== currentPlayer || !textElement.isConnected || !document.getElementById('cr-inplayer-controls-wrapper'))) {
+            currentPlayer.appendChild(subContainer);
+            if (!textElement.isConnected) subContainer.appendChild(textElement);
+            CRSubtitleUI.setup(currentPlayer, settings, useAI);
+        }
+        if (currentPlayer && typeof CRSubtitleTools !== 'undefined') CRSubtitleTools.setup(currentPlayer, toolsCallbacks);
+        if (changed) onTimeUpdate(true);
+    }, 1000);
+    const dispose = () => {
+        clearInterval(heartbeatInterval);
+        clearTimeout(retryTimer);
+        [...jobs].forEach(job => job.cancel());
+        detachVideo();
+        if (typeof CRSubtitleTools !== 'undefined') CRSubtitleTools.remove();
+        session.cleanup.delete(dispose);
+        if (session.disposeRenderer === dispose) session.disposeRenderer = null;
+    };
+    session.disposeRenderer = dispose;
+    session.cleanup.add(dispose);
+    onTimeUpdate(true);
+}
+
+/** Remove subtitle DOM together with its listeners, requests and style controls. */
+function removeExistingSubtitles() {
+    resetSubtitlePipeline();
+    for (const id of ['my-cr-dual-sub-container', 'cr-dual-sub-toast']) {
+        const node = document.getElementById(id);
+        if (node) node.remove();
+    }
 }

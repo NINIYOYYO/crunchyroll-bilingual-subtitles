@@ -2,41 +2,79 @@
 <html>
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crunchyroll Bilingual Subtitles</title>
   <style>
-    body { width: 340px; padding: 15px; font-family: sans-serif; background: #141519; color: white; }
-    h3 { color: #f47521; margin: 0 0 15px; border-bottom: 1px solid #333; padding-bottom: 10px; }
-    .item { margin-bottom: 12px; }
-    label { display: block; font-size: 12px; color: #aaa; margin-bottom: 4px; }
-    select, input { width: 100%; padding: 8px; background: #222; border: 1px solid #444; color: white; border-radius: 4px; box-sizing: border-box; }
-    .ai-config { background: #1c1d22; padding: 10px; border-radius: 4px; margin-top: 10px; border: 1px dashed #444; }
-    .row { display: flex; gap: 10px; }
-    .row .item { flex: 1; }
-    button { width: 100%; padding: 10px; background: #f47521; border: none; color: white; font-weight: bold; cursor: pointer; border-radius: 4px; margin-top: 10px; }
-    button:hover { background: #ff8c3a; }
-    button:disabled { background: #666; cursor: not-allowed; }
-    .status { display: none; margin-top: 10px; padding: 8px; border-radius: 4px; font-size: 12px; text-align: center; }
-    .status.success { background: #1a3a1a; color: #55FF55; border: 1px solid #55FF55; }
-    .status.error { background: #3a1a1a; color: #FF6B6B; border: 1px solid #FF6B6B; }
-    .toggle-row { display: flex; align-items: center; justify-content: space-between; }
-    .toggle-label { margin: 0; font-size: 13px; }
-    .toggle-label.hl { color: #f47521; }
-    .toggle-group { border: 1px dashed #555; border-radius: 6px; padding: 10px 12px; margin-top: 10px; }
-    .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; inset: 0; background: #555; transition: .2s; border-radius: 24px; }
-    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; transition: .2s; border-radius: 50%; }
-    .switch input:checked + .slider { background: #f47521; }
-    .switch input:checked + .slider:before { transform: translateX(18px); }
+    :root { color-scheme: dark; --bg-color:#08070d; --card-bg:rgba(24,23,31,.88); --text-primary:#e2e8f0; --text-secondary:#a7b1c2; --border-color:rgba(255,255,255,.12); --accent-orange:#f97316; --radius-lg:14px; --radius-sm:6px; }
+    * { box-sizing:border-box; }
+    body { width:410px; margin:0; padding:16px; background:radial-gradient(circle at 100% 0, #322013, var(--bg-color) 45%); color:var(--text-primary); font:13px/1.5 system-ui,sans-serif; }
+    h1 { color:#ff954d; font-size:17px; line-height:1.35; margin:0 0 14px; }
+    h2, summary { font-size:14px; font-weight:650; margin:0; }
+    section, details { padding:14px; margin:0 0 12px; background:var(--card-bg); border:1px solid var(--border-color); border-radius:var(--radius-lg); backdrop-filter:blur(16px); }
+    summary { cursor:pointer; }
+    details[open] summary { margin-bottom:12px; }
+    .hint { color:var(--text-secondary); font-size:11px; margin:4px 0 12px; }
+    fieldset { padding:0; margin:0; border:0; min-width:0; }
+    .item { margin:0 0 12px; min-width:0; }
+    .row { display:flex; gap:12px; }
+    .row>.item { flex:1; }
+    label { display:block; margin:0 0 5px; color:var(--text-secondary); font-size:12px; }
+    .label-row, .toggle-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .label-row label,.toggle-row label { margin:0; }
+    output { color:#fbb78b; font-variant-numeric:tabular-nums; font-size:12px; }
+    input,select,button { font:inherit; }
+    input:not([type=checkbox]):not([type=range]),select { width:100%; min-width:0; padding:8px; background:#111218; border:1px solid #41414c; color:var(--text-primary); border-radius:var(--radius-sm); }
+    input[type=range] { display:block; width:100%; margin:8px 0 0; accent-color:var(--accent-orange); }
+    input[type=checkbox] { width:17px; height:17px; margin:0; accent-color:var(--accent-orange); flex-shrink:0; }
+    input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible { outline:2px solid #ffad74; outline-offset:3px; }
+    input:disabled { opacity:.5; }
+    .inline-check { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+    .inline-check label { margin:0; }
+    .color-row { display:flex; align-items:center; gap:12px; margin-top:6px; }
+    #sub-color { height:33px; width:74px; padding:3px; }
+    #sub-delay { width:92px; text-align:center; }
+    .toggle-group { padding:12px 0 0; border-top:1px solid var(--border-color); }
+    .preview { position:relative; height:160px; overflow:hidden; border-radius:8px; background:radial-gradient(ellipse at 75% 20%, #334556, transparent 55%),linear-gradient(145deg,#273339,#12171f); margin:12px 0; }
+    .preview::before { content:''; position:absolute; width:220px; height:160px; background:#2c4540; border-radius:50%; top:100px; left:-40px; }
+    #preview-caption { position:absolute; top:8px; left:10px; color:#bdc8d3; font-size:10px; }
+    #preview-position { position:absolute; width:100%; text-align:center; padding:0 8px; }
+    #preview-text { display:inline-block; padding:2px 6px; border-radius:4px; line-height:1.25; white-space:normal; overflow-wrap:anywhere; max-width:100%; text-shadow:1px 1px 2px #000; }
+    .buttons { display:flex; gap:8px; }
+    button { border:0; border-radius:7px; padding:9px 10px; font-weight:600; cursor:pointer; }
+    button:hover { filter:brightness(1.12); }
+    button:disabled { opacity:.5; cursor:wait; }
+    button.secondary { flex:1; border:1px solid #484752; background:transparent; color:var(--text-primary); font-size:12px; }
+    #save-btn { width:100%; background:var(--accent-orange); color:#160b04; }
+    .status { margin:10px 0 0; padding:8px; border-radius:6px; font-size:12px; overflow-wrap:anywhere; }
+    .success { background:#17362b; color:#a2edbf; }
+    .error { background:#402026; color:#ffb5bc; }
+    [hidden] { display:none !important; }
+    .ai-config { padding-top:12px; border-top:1px solid var(--border-color); }
+    @media (prefers-reduced-motion:no-preference) { button,input,select { transition:border-color .15s,background-color .15s; } }
   </style>
 </head>
 <body>
-  <h3 id="title"></h3>
-  <div id="save-status" class="status"></div>
-
-  <div class="row">
-    <div class="item">
-        <label id="label-lang"></label>
-        <select id="lang-select">
+  <h1 id="title"></h1>
+  <section aria-labelledby="style-title">
+    <h2 id="style-title"></h2>
+    <p class="hint" id="style-hint"></p>
+    <fieldset id="style-controls">
+      <div class="preview" aria-hidden="true"><span id="preview-caption"></span><div id="preview-position"><span id="preview-text"></span></div></div>
+      <div class="item"><div class="label-row"><label id="label-sub-size" for="sub-size"></label><output id="size-value" for="sub-size"></output></div><input type="range" id="sub-size" min="14" max="60" step="1"></div>
+      <div class="item"><div class="label-row"><label id="label-sub-bottom" for="sub-bottom"></label><output id="bottom-value" for="sub-bottom"></output></div><input type="range" id="sub-bottom" min="0" max="95" step="1"></div>
+      <div class="item"><div class="label-row"><label id="label-sub-opacity" for="sub-opacity"></label><output id="opacity-value" for="sub-opacity"></output></div><input type="range" id="sub-opacity" min="0" max="100" step="1"></div>
+      <div class="item"><label id="label-sub-color" for="sub-color"></label><div class="color-row"><input type="color" id="sub-color"><div class="inline-check"><input type="checkbox" id="color-auto"><label id="label-color-auto" for="color-auto"></label></div></div></div>
+      <div class="item toggle-row"><label id="label-sub-locked" for="sub-locked"></label><input type="checkbox" id="sub-locked"></div>
+      <div class="toggle-row"><label id="label-sub-delay" for="sub-delay"></label><input type="number" id="sub-delay" min="-10" max="10" step="0.1" aria-describedby="delay-hint"></div>
+      <p class="hint" id="delay-hint"></p>
+      <div class="buttons"><button type="button" class="secondary" id="reset-position-btn"></button><button type="button" class="secondary" id="reset-style-btn"></button></div>
+    </fieldset>
+    <div id="style-status" class="status" role="status" aria-live="polite" hidden></div>
+  </section>
+  <details open>
+    <summary id="translation-title"></summary>
+    <div class="row">
+      <div class="item"><label id="label-lang" for="lang-select"></label><select id="lang-select">
             <option value="zh-CN">zh-CN</option>
             <option value="zh-HK">zh-HK</option>
             <option value="en-US">en-US</option>
@@ -69,94 +107,34 @@
             <option value="th-TH">th-TH</option>
             <option value="id-ID">id-ID</option>
             <option value="ms-MY">ms-MY</option>
-        </select>
+        </select></div>
+      <div class="item"><label id="label-mode" for="mode-select"></label><select id="mode-select"><option value="fallback"></option><option value="force_ai"></option><option value="native"></option></select></div>
     </div>
-    <div class="item">
-        <label id="label-mode"></label>
-        <select id="mode-select">
-            <option value="fallback"></option>
-            <option value="force_ai"></option>
-            <option value="native"></option>
-        </select>
+    <div class="item"><label id="label-engine" for="engine-select"></label><select id="engine-select"><option value="google"></option><option value="custom_llm"></option></select></div>
+    <div id="ai-fields" class="ai-config" hidden>
+      <div class="item"><label id="label-api-url" for="api-url"></label><input type="url" id="api-url" aria-describedby="api-url-hint"><p class="hint" id="api-url-hint"></p></div>
+      <div class="item"><label id="label-model" for="ai-model"></label><input type="text" id="ai-model" spellcheck="false"></div>
+      <div class="item"><label id="label-api-key" for="api-key"></label><input type="password" id="api-key" autocomplete="off" spellcheck="false"></div>
+      <div class="toggle-group">
+        <div class="item toggle-row"><label id="label-effort" for="reasoning-toggle"></label><input type="checkbox" id="reasoning-toggle"></div>
+        <div class="item toggle-row"><label id="label-streaming" for="streaming-toggle"></label><input type="checkbox" id="streaming-toggle"></div>
+        <div class="item toggle-row"><label id="label-autorepair" for="autorepair-toggle"></label><input type="checkbox" id="autorepair-toggle"></div>
+      </div>
     </div>
-  </div>
-
-  <div class="item">
-    <label id="label-engine"></label>
-    <select id="engine-select">
-      <option value="google"></option>
-      <option value="custom_llm"></option>
-    </select>
-  </div>
-
-  <div id="ai-fields" class="ai-config" style="display:none;">
-    <div class="item">
-      <label id="label-api-url"></label>
-      <input type="text" id="api-url" placeholder="">
-    </div>
+    <div class="item toggle-row"><label id="label-rpm-limit" for="rpm-limit-toggle"></label><input type="checkbox" id="rpm-limit-toggle"></div>
+    <div class="item" id="rpm-input-container" hidden><label id="label-rpm-value" for="rpm-value"></label><input type="number" id="rpm-value" min="1" max="1000" step="1"></div>
     <div class="row">
-        <div class="item">
-            <label id="label-model"></label>
-            <input type="text" id="ai-model" placeholder="">
-        </div>
-        <div class="item">
-            <label id="label-api-key"></label>
-            <input type="password" id="api-key" placeholder="">
-        </div>
+      <div class="item"><label id="label-batch" for="batch-size"></label><input type="number" id="batch-size" min="1" max="50" step="1"></div>
+      <div class="item"><label id="label-concurrency" for="concurrency"></label><input type="number" id="concurrency" min="1" max="10" step="1"></div>
     </div>
-
-    <div class="toggle-group">
-        <div class="item toggle-row">
-            <label for="reasoning-toggle" id="label-effort" class="toggle-label hl"></label>
-            <label class="switch">
-                <input type="checkbox" id="reasoning-toggle">
-                <span class="slider"></span>
-            </label>
-        </div>
-
-        <div class="item toggle-row">
-            <label for="streaming-toggle" id="label-streaming" class="toggle-label"></label>
-            <label class="switch">
-                <input type="checkbox" id="streaming-toggle">
-                <span class="slider"></span>
-            </label>
-        </div>
-
-        <div class="item toggle-row">
-            <label for="autorepair-toggle" id="label-autorepair" class="toggle-label"></label>
-            <label class="switch">
-                <input type="checkbox" id="autorepair-toggle">
-                <span class="slider"></span>
-            </label>
-        </div>
-
-        <div class="item toggle-row">
-            <label for="rpm-limit-toggle" id="label-rpm-limit" class="toggle-label"></label>
-            <label class="switch">
-                <input type="checkbox" id="rpm-limit-toggle">
-                <span class="slider"></span>
-            </label>
-        </div>
-
-        <div id="rpm-input-container" class="item toggle-row" style="display:none; margin-top:4px; padding-top:4px; border-top:1px dashed #333;">
-            <label for="rpm-value" id="label-rpm-value" style="font-size:12px; color:#aaa;"></label>
-            <input type="number" id="rpm-value" min="1" max="1000" value="20" style="width:70px; padding:4px 6px; font-size:12px; text-align:center;">
-        </div>
-    </div>
-
-    <div class="row" style="margin-top: 5px;">
-        <div class="item">
-            <label id="label-batch"></label>
-            <input type="number" id="batch-size" min="1" max="50" value="10">
-        </div>
-        <div class="item">
-            <label id="label-concurrency"></label>
-            <input type="number" id="concurrency" min="1" max="10" value="3">
-        </div>
-    </div>
-  </div>
-
-  <button id="save-btn"></button>
+    <div class="item"><label id="label-preload-seconds" for="preload-seconds"></label><input type="number" id="preload-seconds" min="10" max="600" step="1" aria-describedby="preload-hint"></div>
+    <div class="item toggle-row"><label id="label-preload-whole" for="preload-whole"></label><input type="checkbox" id="preload-whole" aria-describedby="preload-hint"></div>
+    <p class="hint" id="preload-hint"></p>
+    <button type="button" id="save-btn"></button>
+    <p class="hint" id="translation-hint"></p>
+    <div id="save-status" class="status" role="status" aria-live="polite" hidden></div>
+  </details>
+  <script src="settings.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

@@ -39,7 +39,7 @@
         "message": "Tinggi (Penalaran mendalam, lebih perlahan)"
     },
     "save_button": {
-        "message": "Simpan tetapan & muat semula halaman"
+        "message": "Simpan tetapan terjemahan"
     },
     "target_language": {
         "message": "Bahasa sasaran"
@@ -96,7 +96,7 @@
         "message": "No official subtitles found, AI fallback disabled."
     },
     "toast_loaded": {
-        "message": "Successfully loaded [ENGINE]!"
+        "message": "Sari kata sedia."
     },
     "toast_connection_lost": {
         "message": "[Connection lost]"
@@ -214,5 +214,275 @@
     },
     "rpm_value_label": {
         "message": "Maks permintaan/min:"
+    },
+    "streaming_label": {
+        "message": "Paparkan terjemahan semasa dijana"
+    },
+    "extension_description": {
+        "message": "Sari kata dwibahasa AI untuk Crunchyroll dengan pelarasan gaya, kedudukan dan masa."
+    },
+    "style_adjust_btn": {
+        "message": "Tetapan sari kata"
+    },
+    "font_size_label": {
+        "message": "Saiz fon"
+    },
+    "vertical_pos_label": {
+        "message": "Kedudukan menegak"
+    },
+    "translation_section_title": {
+        "message": "Tetapan terjemahan"
+    },
+    "style_section_title": {
+        "message": "Gaya sari kata"
+    },
+    "style_live_hint": {
+        "message": "Perubahan disimpan secara automatik dan digunakan pada pemain yang terbuka."
+    },
+    "sub_locked_label": {
+        "message": "Kunci kedudukan sari kata"
+    },
+    "sub_delay_label": {
+        "message": "Anjakan masa (saat)"
+    },
+    "sub_delay_hint": {
+        "message": "Positif: lebih lewat. Negatif: lebih awal. Julat: −10 hingga +10 s."
+    },
+    "color_auto": {
+        "message": "Warna automatik"
+    },
+    "style_saved": {
+        "message": "Tetapan sari kata disimpan."
+    },
+    "preview_caption": {
+        "message": "Pratonton gaya · anggaran kedudukan"
+    },
+    "preview_text": {
+        "message": "Helo, dunia"
+    },
+    "api_url_hint": {
+        "message": "Masukkan URL asas atau URL /chat/completions yang lengkap."
+    },
+    "translation_save_hint": {
+        "message": "Digunakan tanpa muat semula. Tetapan penjadualan mengekalkan terjemahan."
+    },
+    "validation_number": {
+        "message": "Masukkan nombor dari {min} hingga {max}; bilangan permintaan mestilah integer."
+    },
+    "validation_api_url": {
+        "message": "Masukkan URL API HTTP atau HTTPS tanpa kelayakan log masuk di dalamnya."
+    },
+    "validation_model": {
+        "message": "Masukkan nama model untuk enjin AI tersuai."
+    },
+    "save_failed": {
+        "message": "Tetapan tidak dapat disimpan."
+    },
+    "settings_load_failed": {
+        "message": "Tetapan tidak dapat dimuatkan. Buka semula tetingkap ini."
+    },
+    "settings_saved": {
+        "message": "Tetapan terjemahan disimpan."
+    },
+    "saved_reload_failed": {
+        "message": "Tetapan disimpan tetapi halaman tidak dapat dimuat semula."
+    },
+    "style_close": {
+        "message": "Tutup tetapan sari kata"
+    },
+    "reset_position_btn": {
+        "message": "Tetapkan semula kedudukan"
+    },
+    "reset_all_style_btn": {
+        "message": "Tetapkan semula semua gaya"
+    },
+    "subtitle_drag_hint": {
+        "message": "Seret sari kata untuk mengalihkannya. Kunci kedudukan untuk mengelakkan perubahan."
+    },
+    "subtitle_position_free": {
+        "message": "Kedudukan tersuai"
+    },
+    "style_save_failed": {
+        "message": "Gagal menyimpan. Sila cuba lagi."
+    },
+    "preload_seconds_label": {
+        "message": "Terjemah ke hadapan (saat)"
+    },
+    "preload_whole_episode_label": {
+        "message": "Terjemah seluruh episod terlebih dahulu"
+    },
+    "preload_hint": {
+        "message": "Semasa dijeda, hanya sari kata semasa diterjemahkan. Menterjemah seluruh episod semasa main balik boleh menggunakan lebih banyak kredit API."
+    },
+    "settings_saved_live": {
+        "message": "Tetapan disimpan. Pemain Crunchyroll yang terbuka dikemas kini tanpa muat semula."
+    },
+    "extension_reload_required": {
+        "message": "Sambungan dikemas kini. Muat semula halaman untuk meneruskan."
+    },
+    "log_max_retries_failed": {
+        "message": "Had percubaan semula dicapai"
+    },
+    "log_model_no_json": {
+        "message": "Model tidak memulangkan objek JSON yang sah"
+    },
+    "log_critical_error": {
+        "message": "Ralat HTTP kritikal"
+    },
+    "log_google_translation_failed": {
+        "message": "Terjemahan Google gagal; mencuba semula"
+    },
+    "log_retry_attempt": {
+        "message": "Percubaan"
+    },
+    "log_batch_translation_failed": {
+        "message": "Terjemahan kelompok gagal"
+    },
+    "log_subtitle_data": {
+        "message": "Data sari kata"
+    },
+    "log_json_parse_failed": {
+        "message": "Respons model tidak dapat dihuraikan"
+    },
+    "log_network_interceptor_loaded": {
+        "message": "Pemintas rangkaian dimuatkan"
+    },
+    "model_placeholder": {
+        "message": "nvidia/nemotron-3-super-120b-a12b:free"
+    },
+    "api_key_placeholder": {
+        "message": "sk-or-v1-..."
+    },
+    "api_url_placeholder": {
+        "message": "https://openrouter.ai/api/v1/chat/completions"
+    },
+    "tools_toggle": {
+        "message": "Alat terjemahan"
+    },
+    "tools_title": {
+        "message": "Status terjemahan dan sejarah"
+    },
+    "tools_close": {
+        "message": "Tutup alat terjemahan"
+    },
+    "tools_phase_idle": {
+        "message": "Sedia"
+    },
+    "tools_phase_translating": {
+        "message": "Sedang menterjemah"
+    },
+    "tools_phase_queued": {
+        "message": "Dalam giliran"
+    },
+    "tools_phase_rate_limited": {
+        "message": "Menunggu had permintaan tamat"
+    },
+    "tools_phase_retrying": {
+        "message": "Mencuba semula"
+    },
+    "tools_phase_paused": {
+        "message": "Dijeda"
+    },
+    "tools_phase_complete": {
+        "message": "Selesai"
+    },
+    "tools_phase_error": {
+        "message": "Ralat terjemahan"
+    },
+    "tools_counts": {
+        "message": "{completed} / {total} diterjemah · {active} aktif · {queued} dalam giliran"
+    },
+    "tools_cache_hits": {
+        "message": "Dimuatkan daripada cache: {count}"
+    },
+    "tools_retry_after": {
+        "message": "Cuba semula dalam {seconds} saat"
+    },
+    "tools_retry_current": {
+        "message": "Terjemah semula sari kata semasa"
+    },
+    "tools_retry_started": {
+        "message": "Sari kata semasa ditambah ke giliran terjemahan."
+    },
+    "tools_action_failed": {
+        "message": "Tindakan tidak dapat diselesaikan."
+    },
+    "tools_clear_cache": {
+        "message": "Kosongkan cache terjemahan"
+    },
+    "tools_cache_cleared": {
+        "message": "Cache dikosongkan. Sari kata semasa dikekalkan."
+    },
+    "tools_search": {
+        "message": "Cari teks asal atau terjemahan"
+    },
+    "tools_search_placeholder": {
+        "message": "Cari sari kata…"
+    },
+    "tools_empty": {
+        "message": "Tiada sari kata yang sepadan."
+    },
+    "tools_no_history": {
+        "message": "Belum ada sari kata tersedia."
+    },
+    "tools_previous": {
+        "message": "Sebelumnya"
+    },
+    "tools_next": {
+        "message": "Seterusnya"
+    },
+    "tools_page": {
+        "message": "Halaman {page} daripada {pages} · {count} sari kata"
+    },
+    "tools_source": {
+        "message": "Teks asal"
+    },
+    "tools_translation": {
+        "message": "Terjemahan"
+    },
+    "tools_untranslated": {
+        "message": "Belum diterjemah"
+    },
+    "tools_official": {
+        "message": "Sari kata rasmi"
+    },
+    "tools_seek": {
+        "message": "Pergi ke {time}"
+    },
+    "tools_copy": {
+        "message": "Salin sari kata"
+    },
+    "tools_copied": {
+        "message": "Sari kata disalin."
+    },
+    "tools_copy_failed": {
+        "message": "Tidak dapat menyalin sari kata."
+    },
+    "tools_working": {
+        "message": "Sedang memproses…"
+    },
+    "tools_read_failed": {
+        "message": "Tidak dapat membaca status terjemahan."
+    },
+    "tools_phase_cache": {
+        "message": "Terjemahan yang disimpan dimuatkan"
+    },
+    "tools_no_ai_cue": {
+        "message": "Tiada sari kata AI yang aktif sekarang."
+    },
+    "tools_retry_in_progress": {
+        "message": "Sari kata ini sedang diterjemah semula."
+    },
+    "player_tools_label": {
+        "message": "Alat sari kata"
+    },
+    "player_tools_close": {
+        "message": "Tutup alat sari kata"
+    },
+    "player_tools_appearance": {
+        "message": "Rupa"
+    },
+    "player_tools_history": {
+        "message": "Terjemahan dan sejarah"
     }
 }
