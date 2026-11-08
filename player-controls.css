@@ -16,13 +16,31 @@
     border-radius: 50%;
     background: transparent;
     color: #fff;
+    opacity: 0.75;
+    transition: opacity 0.2s linear, background-color 0.2s linear;
     cursor: pointer;
     box-sizing: border-box;
 }
 #cr-subtitle-tools-button svg { display: block; width: 24px; height: 24px; pointer-events: none; }
-#cr-subtitle-tools-button:hover, #cr-subtitle-tools-button[aria-expanded="true"] { background: rgba(255, 255, 255, 0.14); }
-#cr-subtitle-tools-button:focus-visible { outline: 2px solid #ffad74; outline-offset: 2px; }
+#cr-subtitle-tools-button:hover, #cr-subtitle-tools-button[aria-expanded="true"] {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.14);
+}
+#cr-subtitle-tools-button:focus-visible { opacity: 1; outline: 2px solid #ffad74; outline-offset: 2px; }
 #cr-subtitle-tools-button[hidden], #cr-subtitle-menu[hidden], #cr-subtitle-menu [hidden] { display: none !important; }
+
+@media (min-width: 1024px) {
+    #cr-subtitle-tools-button {
+        flex: 0 0 64px;
+        width: 64px;
+        height: 64px;
+        padding: 12px;
+    }
+    #cr-subtitle-tools-button svg {
+        width: 28px;
+        height: 28px;
+    }
+}
 
 /* The menu is a sibling of native controls, so toolbar fading cannot hide an active interaction. */
 #cr-subtitle-menu {

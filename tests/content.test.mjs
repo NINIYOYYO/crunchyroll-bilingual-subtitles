@@ -893,3 +893,23 @@ test('removed controls fall back temporarily and replacement sibling controls ar
     player.addStack();
     assert.equal(h.context.findPlayerContainer(player.video), player.root);
 });
+
+test('player resolution allows normal letterboxing, pillarboxing, and controls bar margins', () => {
+    const h = harness(), tree = nativePlayerTree(h);
+    // 模拟居中播放的 16:9 视频在 1000x550 容器中（左右各 100px 黑边，高差 100px）
+    const player = tree.makePlayer({
+        rootBounds: tree.rectangle(1000, 550, 0, 0),
+        videoBounds: tree.rectangle(800, 450, 100, 50)
+    });
+    h.video = player.video;
+    assert.equal(h.context.findPlayerContainer(player.video), player.root);
+});
+
+test('player controls are proactively mounted when a player is discovered before subtitles arrive', () => {
+    const h = harness(), tree = nativePlayerTree(h), player = tree.makePlayer();
+    h.video = player.video;
+    h.document.querySelector = selector => selector === 'video' ? h.video : null;
+    const pathTimer = [...h.intervals.values()].find(timer => timer.ms === 500);
+    pathTimer.fn();
+    assert.equal(h.document.getElementById('cr-inplayer-controls-wrapper').parentElement, player.root);
+});

@@ -30,7 +30,7 @@ function ensureExtensionAvailable() {
 
 /** Own every asynchronous resource that must be retired when changing episodes. */
 function createEpisodeSession() {
-    return { id: ++sessionCounter, trackUrl: '', manifestState: '', isCancelled: false, controllers: new Set(), cleanup: new Set() };
+    return { id: ++sessionCounter, trackUrl: '', manifestState: '', isCancelled: false, controllers: new Set(), cleanup: new Set(), hasRenderer: false };
 }
 
 /** Check the captured session, rather than adopting the session after an await. */
@@ -128,10 +128,36 @@ const checkPathChange = () => {
         lastManifest = null;
         resetSubtitlePipeline();
     }
+    ensurePlayerControls();
 };
 window.addEventListener('popstate', checkPathChange);
 window.addEventListener('hashchange', checkPathChange);
 pathIntervalId = setInterval(checkPathChange, 500);
+
+/** 无论是否已加载字幕数据，只要播放器已就绪，就主动挂载控制栏入口。 */
+function ensurePlayerControls() {
+    if (!ensureExtensionAvailable() || activeEpisodeSession.hasRenderer) return;
+    const video = document.querySelector('video');
+    const player = findPlayerContainer(video);
+    if (!player) return;
+
+    const defaultCallbacks = {
+        getHistory: () => [],
+        getStatus: () => ({ phase: 'idle', queued: 0, active: 0, completed: 0, total: 0, cacheHits: 0, canRetry: false }),
+        onRetryCurrent: () => Promise.resolve({ success: false, error: (chrome.i18n && chrome.i18n.getMessage('tools_no_ai_cue')) || 'No AI subtitle is active at this time.' }),
+        onSeek: (seconds) => { if (video && Number.isFinite(Number(seconds))) video.currentTime = Number(seconds); },
+        onClearCache: () => new Promise(resolve => {
+            try {
+                chrome.runtime.sendMessage({ action: 'clear_translation_cache' }, res => resolve(res || { success: true }));
+            } catch (e) { resolve({ success: false, error: e.message }); }
+        })
+    };
+
+    CRSubtitleUI.setup(player, currentSettings, false);
+    if (typeof CRSubtitleTools !== 'undefined') {
+        CRSubtitleTools.setup(player, defaultCallbacks);
+    }
+}
 
 (function injectOnce() {
     if (window.__CR_DUAL_SUBS_INJECTED__) return;
@@ -221,10 +247,14 @@ function findPlayerContainer(video) {
         if (!videoRect || videoRect.width <= 0 || videoRect.height <= 0) break;
         const rect = root.getBoundingClientRect?.();
         if (!rect || rect.width <= 0 || rect.height <= 0) continue;
-        // Permit small borders/letterboxing and a controls row, but not a site shell.
-        if (Math.abs(rect.left - videoRect.left) > 32 || Math.abs(rect.right - videoRect.right) > 32
-            || rect.top > videoRect.top + 2 || rect.top < videoRect.top - 80
-            || rect.bottom < videoRect.bottom - 2 || rect.bottom > videoRect.bottom + 96) continue;
+        // Reject site-wide shells where layout bounds dwarf the video by multiple times,
+        // while allowing legitimate player letterboxing, pillarboxing, and controls bars.
+        const widthDiff = rect.width - videoRect.width;
+        const heightDiff = rect.height - videoRect.height;
+        const isOversizedShell = (heightDiff > 300 && rect.height > videoRect.height * 1.8)
+            || (widthDiff > 350 && rect.width > videoRect.width * 2.2)
+            || rect.top < videoRect.top - 200 || rect.bottom > videoRect.bottom + 300;
+        if (isOversizedShell) continue;
         playerContainerCache.set(video, { root, stack });
         return root;
     }
@@ -587,6 +617,7 @@ function subtitleText(value, fallback = '') {
 function setupContainerAndListen(video, playerContainer, parsedSubs, useAI, inputSettings, session = activeEpisodeSession) {
     if (!isCurrentSession(session)) return;
     session.disposeRenderer?.();
+    session.hasRenderer = true;
     const settings = CRSettings.normalize(inputSettings);
     const timeline = createSubtitleIndex(parsedSubs);
     let boundVideo = video;
@@ -962,6 +993,7 @@ function setupContainerAndListen(video, playerContainer, parsedSubs, useAI, inpu
         if (changed) onTimeUpdate(true);
     }, 1000);
     const dispose = () => {
+        session.hasRenderer = false;
         clearInterval(heartbeatInterval);
         clearTimeout(retryTimer);
         [...jobs].forEach(job => job.cancel());

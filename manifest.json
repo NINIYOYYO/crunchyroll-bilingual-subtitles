@@ -20,6 +20,16 @@
                                 "matches":  [
                                                 "*://*.crunchyroll.com/*"
                                             ],
+                                "js":  [
+                                           "inject.js"
+                                       ],
+                                "world":  "MAIN",
+                                "run_at":  "document_start"
+                            },
+                            {
+                                "matches":  [
+                                                "*://*.crunchyroll.com/*"
+                                            ],
                                 "css":  [
                                             "content.css",
                                             "player-controls.css"

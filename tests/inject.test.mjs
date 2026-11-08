@@ -8,12 +8,30 @@ const flush = () => new Promise(setImmediate);
 const response = data => ({ ok: true, clone: () => ({ json: async () => data }) });
 function harness() {
     const emitted = [], pending = [];
+    class MockXHR {
+        constructor() {
+            this.listeners = {};
+            this.responseType = '';
+            this.responseText = '';
+        }
+        addEventListener(type, cb) { this.listeners[type] = cb; }
+        setRequestHeader(k, v) {}
+        open(method, url) { this.method = method; this.url = url; }
+        send(body) {}
+        triggerLoad(responseText, responseType = '') {
+            this.responseText = responseText;
+            this.responseType = responseType;
+            if (responseType === 'json') this.response = JSON.parse(responseText);
+            this.listeners['load']?.call(this);
+        }
+    }
     const window = { location: { pathname: '/watch/A' },
+        XMLHttpRequest: MockXHR,
         fetch: (...args) => new Promise(resolve => pending.push({ resolve, args })),
         dispatchEvent: event => emitted.push(JSON.parse(event.detail)) };
     vm.runInNewContext(source, { window, Headers, console: { log() {}, debug() {} },
         CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } } });
-    return { window, pending, emitted };
+    return { window, pending, emitted, MockXHR };
 }
 
 test('latest audio request wins even when the watch path does not change', async () => {
@@ -59,4 +77,16 @@ test('a fresh request to the same URL can refresh signed subtitle URLs', async (
     }
     assert.equal(h.emitted.length, 2);
     assert.equal(h.emitted[1].data.subtitles.en.url, 'renewed.vtt');
+});
+
+test('XMLHttpRequest playback requests are intercepted and dispatch subtitle data', async () => {
+    const h = harness();
+    const xhr = new h.window.XMLHttpRequest();
+    xhr.open('POST', '/playback/v3/G6NQ5DWZ6/play');
+    xhr.setRequestHeader('Authorization', 'Bearer dummy');
+    xhr.send();
+    xhr.triggerLoad(JSON.stringify({ subtitles: { 'zh-CN': { url: 'https://sub.vtt' } } }));
+    assert.equal(h.emitted.length, 1);
+    assert.equal(h.emitted[0].mediaId, 'G6NQ5DWZ6');
+    assert.equal(h.emitted[0].data.subtitles['zh-CN'].url, 'https://sub.vtt');
 });

@@ -28,9 +28,9 @@
 
         // ✨ 核心修复：跳过插件内部发起的跨轨请求，彻底切断无限死循环！
         const isInternal = /[?&]cr_cross_track=1(?:&|$)/.test(reqUrl);
-        const isPlaybackV3 = /\/playback\/v3\/[^?]+\/play(?:[?#]|$)/.test(reqUrl);
+        const isPlaybackPlay = /\/playback\/v\d+\/[^?]+\/play(?:[?#]|$)/.test(reqUrl);
         const isPlaybackV2 = reqUrl.includes('/playback/v2/manifest/');
-        const intercept = !isInternal && (isPlaybackV3 || isPlaybackV2);
+        const intercept = !isInternal && (isPlaybackPlay || isPlaybackV2);
         // Audio changes reuse the watch URL. Order requests before awaiting either
         // their headers or their JSON bodies, so an old audio response cannot win.
         const requestGeneration = intercept ? ++latestPlaybackRequest : 0;
@@ -54,7 +54,9 @@
                 if (data && (data.subtitles || data.captions)) {
                     let mediaId = '';
                     const v2Match = reqUrl.match(/\/playback\/v2\/manifest\/([^\/\?]+)/);
+                    const vPlayMatch = reqUrl.match(/\/playback\/v\d+\/([^\/\?]+)/);
                     if (v2Match) mediaId = v2Match[1];
+                    else if (vPlayMatch) mediaId = vPlayMatch[1];
 
                     const payload = JSON.stringify({
                         url: reqUrl,
@@ -71,4 +73,68 @@
 
         return response;
     };
+
+    // 补充对 XMLHttpRequest 的监听与拦截支持
+    if (typeof window.XMLHttpRequest !== 'undefined' && window.XMLHttpRequest.prototype) {
+        const originalOpen = window.XMLHttpRequest.prototype.open;
+        const originalSend = window.XMLHttpRequest.prototype.send;
+
+        window.XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+            this._crReqUrl = typeof url === 'string' ? url : String(url || '');
+            this._crHeaders = {};
+            return originalOpen.call(this, method, url, ...rest);
+        };
+
+        const originalSetRequestHeader = window.XMLHttpRequest.prototype.setRequestHeader;
+        if (originalSetRequestHeader) {
+            window.XMLHttpRequest.prototype.setRequestHeader = function(header, value) {
+                if (this._crHeaders && header) this._crHeaders[header] = value;
+                return originalSetRequestHeader.call(this, header, value);
+            };
+        }
+
+        window.XMLHttpRequest.prototype.send = function(...args) {
+            const reqUrl = this._crReqUrl || '';
+            const isInternal = /[?&]cr_cross_track=1(?:&|$)/.test(reqUrl);
+            const isPlaybackPlay = /\/playback\/v\d+\/[^?]+\/play(?:[?#]|$)/.test(reqUrl);
+            const isPlaybackV2 = reqUrl.includes('/playback/v2/manifest/');
+            const intercept = !isInternal && (isPlaybackPlay || isPlaybackV2);
+
+            if (intercept) {
+                const pagePathname = window.location.pathname;
+                const requestGeneration = ++latestPlaybackRequest;
+                const headers = { ...(this._crHeaders || {}) };
+
+                this.addEventListener('load', function() {
+                    if (window.location.pathname !== pagePathname || requestGeneration !== latestPlaybackRequest) return;
+                    try {
+                        let data = null;
+                        if (this.responseType === '' || this.responseType === 'text') {
+                            data = JSON.parse(this.responseText);
+                        } else if (this.responseType === 'json') {
+                            data = this.response;
+                        }
+                        if (data && (data.subtitles || data.captions)) {
+                            let mediaId = '';
+                            const v2Match = reqUrl.match(/\/playback\/v2\/manifest\/([^\/\?]+)/);
+                            const vPlayMatch = reqUrl.match(/\/playback\/v\d+\/([^\/\?]+)/);
+                            if (v2Match) mediaId = v2Match[1];
+                            else if (vPlayMatch) mediaId = vPlayMatch[1];
+
+                            const payload = JSON.stringify({
+                                url: reqUrl,
+                                pagePathname,
+                                requestGeneration,
+                                mediaId: mediaId,
+                                options: { headers },
+                                data: data
+                            });
+                            window.dispatchEvent(new CustomEvent("CR_SUBTITLE_DATA", { detail: payload }));
+                        }
+                    } catch (_) {}
+                });
+            }
+            return originalSend.apply(this, args);
+        };
+    }
 })();
