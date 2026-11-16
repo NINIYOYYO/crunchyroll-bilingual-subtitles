@@ -890,10 +890,27 @@ function setupContainerAndListen(video, playerContainer, parsedSubs, useAI, inpu
         } catch (error) { onDone(null, false, error.message, { retryable: true }); }
     }
 
+    /**
+     * Decide whether a gathered chunk should be dispatched immediately or held to form a larger batch.
+     *
+     * @param {Array<Object>} chunk Candidate cues gathered from the queue.
+     * @param {boolean} bypassCache Whether this chunk is a manual cache-bypass retranslation.
+     * @param {number} time Current adjusted playback timestamp in seconds.
+     * @param {number} end Current preload horizon timestamp in seconds.
+     * @returns {boolean} True when the chunk is full, urgent, paused, or at the end of the track.
+     */
+    function shouldSendChunk(chunk, bypassCache, time, end) {
+        if (chunk.length >= settings.batchSize || bypassCache || boundVideo.paused || end === Infinity) return true;
+        if (scanCursor >= timeline.cues.length) return true;
+        const urgentLead = Math.min(20, Math.max(5, (settings.preloadSeconds || 60) / 3));
+        return chunk[0].start <= time + urgentLead;
+    }
+
     function pump() {
         if (!useAI || fatalError || !isCurrentSession(session) || settings.secondLang === 'none') return;
         const time = playbackTime(), end = horizon(time);
         while (jobs.size < settings.concurrency) {
+            const startHead = queueHead;
             const chunk = [];
             let bypassCache = false;
             while (queueHead < queue.length && chunk.length < settings.batchSize) {
@@ -908,6 +925,14 @@ function setupContainerAndListen(video, playerContainer, parsedSubs, useAI, inpu
                 chunk.push(sub);
             }
             if (!chunk.length) break;
+            if (!shouldSendChunk(chunk, bypassCache, time, end)) {
+                if (queueHead - startHead !== chunk.length) {
+                    queue.splice(startHead, queueHead - startHead, ...chunk);
+                }
+                queueHead = startHead;
+                chunk.forEach(sub => queued.add(cueKey(sub)));
+                break;
+            }
             requestBatch(chunk, bypassCache);
         }
         if (queueHead > 128 && queueHead > queue.length / 2) {

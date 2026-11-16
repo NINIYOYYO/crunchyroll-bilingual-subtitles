@@ -913,3 +913,50 @@ test('player controls are proactively mounted when a player is discovered before
     pathTimer.fn();
     assert.equal(h.document.getElementById('cr-inplayer-controls-wrapper').parentElement, player.root);
 });
+
+test('sliding preload window batches future cues instead of firing one request per cue', async () => {
+    const h = harness();
+    h.video.currentTime = 0;
+    h.video.paused = false;
+    const many = Array.from({ length: 100 }, (_, i) => ({ cueId: i, start: i * 3, end: i * 3 + 2, text: `Line ${i}` }));
+    h.context.setupContainerAndListen(h.video, h.player, many, true, h.settings({ batchSize: 30, concurrency: 5, preloadSeconds: 60 }));
+    assert.equal(h.messages.length, 1);
+    assert.equal(h.messages[0].message.lines.length, 21);
+    await completeAll(h);
+
+    for (let t = 3; t <= 42; t += 3) {
+        h.video.currentTime = t;
+        h.video.dispatch('timeupdate');
+    }
+    assert.equal(h.messages.length, 1, 'non-urgent future cues should accumulate instead of firing 1-by-1');
+
+    h.video.currentTime = 43;
+    h.video.dispatch('timeupdate');
+    assert.equal(h.messages.length, 2);
+    assert.equal(h.messages[1].message.lines[0].id, 21);
+    assert.equal(h.messages[1].message.lines.length, 14);
+});
+
+test('held future cues flush immediately once a full batchSize accumulates', async () => {
+    const h = harness();
+    h.video.currentTime = 0;
+    h.video.paused = false;
+    const dense = Array.from({ length: 120 }, (_, i) => ({ cueId: i, start: i, end: i + 0.8, text: `Dense ${i}` }));
+    h.context.setupContainerAndListen(h.video, h.player, dense, true, h.settings({ batchSize: 30, concurrency: 5, preloadSeconds: 60 }));
+    assert.equal(h.messages.length, 2);
+    assert.equal(h.messages[0].message.lines.length, 30);
+    assert.equal(h.messages[1].message.lines.length, 30);
+    await completeAll(h);
+
+    for (let t = 1; t <= 28; t++) {
+        h.video.currentTime = t;
+        h.video.dispatch('timeupdate');
+    }
+    assert.equal(h.messages.length, 2, 'partial tail stays held while < batchSize and > urgentLead');
+
+    h.video.currentTime = 29;
+    h.video.dispatch('timeupdate');
+    assert.equal(h.messages.length, 3);
+    assert.equal(h.messages[2].message.lines.length, 30);
+    assert.equal(h.messages[2].message.lines[0].id, 60);
+});
