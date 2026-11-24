@@ -266,18 +266,34 @@ test('provider markup remains plain text', async () => {
     assert.equal(h.document.getElementById('my-cr-dual-sub-text').innerHTML, '');
 });
 
-test('interceptor preserves tuple headers and drops responses from a previous route', async () => {
-    const emitted = [], pending = [];
-    const location = { pathname: '/watch/A/episode' };
-    const window = { location, fetch: () => new Promise(resolve => pending.push(resolve)), dispatchEvent: event => emitted.push(event) };
-    const context = vm.createContext({ window, Headers, console, CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } } });
+test('interceptor omits Authorization headers from broadcast and drops responses from a previous route', async () => {
+    const emitted = [], pending = [], listeners = new Map();
+    const location = { pathname: '/watch/A/episode', href: 'https://www.crunchyroll.com/watch/A/episode' };
+    const window = {
+        location,
+        fetch: (...args) => new Promise(resolve => pending.push({ args, resolve })),
+        addEventListener: (type, fn) => { if (!listeners.has(type)) listeners.set(type, new Set()); listeners.get(type).add(fn); },
+        removeEventListener: (type, fn) => listeners.get(type)?.delete(fn),
+        dispatchEvent: event => {
+            emitted.push(event);
+            [...(listeners.get(event.type) || [])].forEach(fn => fn(event));
+            return true;
+        }
+    };
+    const context = vm.createContext({
+        window, Headers, URL, console, AbortController, setTimeout, clearTimeout,
+        CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } }
+    });
     vm.runInContext(source('inject.js'), context);
-    const response = { clone: () => ({ json: async () => ({ subtitles: {} }) }) };
+    const response = { ok: true, clone: () => ({ json: async () => ({ subtitles: {} }) }) };
     const first = window.fetch('/playback/v3/A/play', { headers: [['Authorization', 'Bearer example']] });
-    pending[0](response); await first; await flush();
-    assert.equal(JSON.parse(emitted[0].detail).options.headers.authorization, 'Bearer example');
+    pending[0].resolve(response); await first; await flush();
+    const firstPayload = JSON.parse(emitted[0].detail);
+    assert.deepEqual(firstPayload.options, {}, 'CR_SUBTITLE_DATA must not broadcast Authorization headers');
+    assert.equal(firstPayload.episodeId, 'A');
+    assert.equal(emitted[0].detail.includes('Bearer example'), false);
     const second = window.fetch('/playback/v3/A/play');
-    location.pathname = '/watch/B/episode'; pending[1](response); await second; await flush();
+    location.pathname = '/watch/B/episode'; pending[1].resolve(response); await second; await flush();
     assert.equal(emitted.length, 1);
 });
 
@@ -467,10 +483,11 @@ test('fallback still searches another audio version when the only local track is
 /** Connect the real content and worker implementations through paired Chrome ports. */
 function attachBackground(h, fetch, options = {}) {
     let onConnect, onMessage;
-    const context = vm.createContext({ fetch, AbortController, TextDecoder, TextEncoder, console, crypto: options.crypto,
+    const context = vm.createContext({ fetch, URL, AbortController, TextDecoder, TextEncoder, console, crypto: options.crypto,
         Date: h.context.Date, setTimeout: h.context.setTimeout, clearTimeout: h.context.clearTimeout,
         chrome: { storage: options.storage, runtime: { onMessage: { addListener(listener) { onMessage = listener; } }, onConnect: { addListener(listener) { onConnect = listener; } } },
             i18n: { getMessage: key => key } } });
+    vm.runInContext(source('settings.js'), context);
     vm.runInContext(source('background.js'), context);
     h.chrome.runtime.sendMessage = (message, callback) => onMessage(message, {}, callback);
     h.chrome.runtime.connect = ({ name }) => {
@@ -1287,4 +1304,27 @@ test('fullscreenchange reparents subtitle overlay into inner fullscreen element 
     h.document.fullscreenElement = null;
     h.document.dispatch('fullscreenchange');
     assert.equal(subContainer.parentElement, player.root);
+});
+
+test('isTrustedCrunchyrollUrl and CR_SUBTITLE_DATA accept crunchyrollsvc.com playback service hosts', async () => {
+    const fetched = [];
+    const h = harness({
+        settings: { transMode: 'native', secondLang: 'zh-CN' },
+        fetch: async url => {
+            fetched.push(url);
+            return { ok: true, text: async () => 'WEBVTT\n\n00:00.000 --> 00:05.000\n来自官方播放服务' };
+        }
+    });
+    const playUrl = 'https://cr-play-service.prd.crunchyrollsvc.com/playback/v3/A/play';
+    assert.equal(h.context.isTrustedCrunchyrollUrl(playUrl), true);
+    assert.equal(h.context.isTrustedCrunchyrollUrl('https://crunchyrollsvc.com.evil.example/playback/v3/A/play'), false);
+    emitManifest(h, {
+        url: playUrl,
+        pagePathname: '/watch/A/episode',
+        episodeId: 'A',
+        data: { subtitles: { 'zh-CN': { url: 'https://v.vrv.co/evs3/zh.vtt', format: 'vtt' } } }
+    });
+    await flush();
+    assert.deepEqual(fetched, ['https://v.vrv.co/evs3/zh.vtt']);
+    assert.equal(h.text, '来自官方播放服务');
 });

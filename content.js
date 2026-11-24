@@ -105,7 +105,7 @@ function isPrivateOrIpHost(hostname) {
 }
 
 /**
- * Validate that a playback manifest URL uses HTTPS on a Crunchyroll domain.
+ * Validate that a playback manifest URL uses HTTPS on a Crunchyroll domain or playback service host.
  *
  * @param {string} rawUrl - Manifest URL (absolute or same-origin relative).
  * @returns {boolean} True when trusted.
@@ -119,7 +119,7 @@ function isTrustedCrunchyrollUrl(rawUrl) {
         if (parsed.username || parsed.password) return false;
         const host = parsed.hostname.toLowerCase();
         if (isPrivateOrIpHost(host)) return false;
-        return matchesDomain(host, 'crunchyroll.com');
+        return matchesDomain(host, 'crunchyroll.com') || matchesDomain(host, 'crunchyrollsvc.com');
     } catch (_) {
         return false;
     }
