@@ -64,9 +64,15 @@
     box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
     color: var(--cr-menu-text);
     font: 13px/1.5 system-ui, 'Microsoft YaHei', sans-serif;
+    direction: inherit;
     text-align: start;
     pointer-events: auto;
     isolation: isolate;
+}
+#cr-subtitle-menu[dir="rtl"],
+:dir(rtl) #cr-subtitle-menu {
+    direction: rtl;
+    text-align: start;
 }
 #cr-subtitle-menu *, #cr-subtitle-menu *::before { box-sizing: border-box; }
 #cr-subtitle-menu .cr-subtitle-menu-header { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; padding: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.16); }

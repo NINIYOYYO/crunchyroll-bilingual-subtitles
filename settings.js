@@ -1,5 +1,13 @@
 // Shared defaults for the popup and the content script.
 globalThis.CRSettings = (() => {
+    const SUPPORTED_SECOND_LANGS = Object.freeze([
+        'none',
+        'zh-CN', 'zh-HK', 'en-US', 'ja-JP', 'ko-KR', 'es-419', 'es-ES', 'pt-BR',
+        'fr-FR', 'de-DE', 'it-IT', 'ru-RU', 'tr-TR', 'hi-IN', 'pl-PL', 'nl-NL',
+        'sv-SE', 'fi-FI', 'no-NO', 'da-DK', 'cs-CZ', 'hu-HU', 'ro-RO', 'uk-UA',
+        'el-GR', 'he-IL', 'tl-PH', 'ar-SA', 'vi-VN', 'th-TH', 'id-ID', 'ms-MY'
+    ]);
+
     const DEFAULTS = Object.freeze({
         secondLang: 'zh-CN', transMode: 'fallback', transEngine: 'custom_llm',
         apiUrl: 'https://openrouter.ai/api/v1/chat/completions',
@@ -11,18 +19,57 @@ globalThis.CRSettings = (() => {
         subTop: 'auto', subLeft: '0', subWidth: '100%', subLocked: false, subDelay: 0
     });
 
-    /** Return a finite number within a supported range, including legacy string values. */
+    /**
+     * Return a finite number within a supported range, including legacy string values.
+     *
+     * Args:
+     *   value (*): Raw setting value.
+     *   fallback (number): Default value when parsing fails.
+     *   min (number): Minimum inclusive bound.
+     *   max (number): Maximum inclusive bound.
+     *   integer (boolean): Whether to round parsed numbers to integers.
+     *
+     * Returns:
+     *   number: Bounded finite numeric value.
+     */
     function number(value, fallback, min, max, integer = true) {
         const parsed = value === '' || value == null ? NaN : Number(value);
         return Number.isFinite(parsed) ? Math.min(max, Math.max(min, integer ? Math.round(parsed) : parsed)) : fallback;
     }
 
-    /** Validate stored coordinates before exposing them as CSS values. */
+    /**
+     * Validate and normalize stored coordinates before exposing them as CSS values.
+     * Safely snaps sub-pixel scientific notation (e.g. "9.21e-17%") to "0%".
+     *
+     * Args:
+     *   value (*): Stored CSS coordinate string.
+     *   fallback (string): Fallback coordinate when invalid.
+     *
+     * Returns:
+     *   string: Safe CSS coordinate token.
+     */
     function coordinate(value, fallback) {
-        return typeof value === 'string' && /^(?:auto|0|(?:\d+(?:\.\d+)?)(?:%|px))$/.test(value) ? value : fallback;
+        if (typeof value !== 'string') return fallback;
+        const trimmed = value.trim();
+        if (trimmed === 'auto' || trimmed === '0') return trimmed;
+        const match = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(%|px)$/i.exec(trimmed);
+        if (!match) return fallback;
+        const numeric = Number(match[1]);
+        if (!Number.isFinite(numeric) || numeric < 0) return fallback;
+        const unit = match[2].toLowerCase();
+        if (numeric < 0.01) return `0${unit}`;
+        return `${Number(numeric.toFixed(2))}${unit}`;
     }
 
-    /** Normalize saved settings defensively; forms separately validate user input. */
+    /**
+     * Normalize saved settings defensively; forms separately validate user input.
+     *
+     * Args:
+     *   input (Object): Raw settings object from storage or UI.
+     *
+     * Returns:
+     *   Object: Normalized settings object satisfying schema invariants.
+     */
     function normalize(input = {}) {
         const result = { ...DEFAULTS, ...input };
         result.batchSize = number(result.batchSize, 10, 1, 50);
@@ -37,6 +84,9 @@ globalThis.CRSettings = (() => {
         result.subTop = coordinate(result.subTop, 'auto');
         result.subLeft = coordinate(result.subLeft, '0');
         result.subWidth = result.subWidth === 'auto' ? 'auto' : '100%';
+        if (result.subTop === 'auto' && result.subBottom === 'auto') {
+            result.subBottom = DEFAULTS.subBottom;
+        }
         for (const key of ['reasoningEnabled', 'streaming', 'autoRepairEnabled']) result[key] = result[key] !== false;
         for (const key of ['rpmLimitEnabled', 'subLocked', 'preloadWholeEpisode']) result[key] = result[key] === true;
         for (const key of ['apiUrl', 'aiModel', 'apiKey']) result[key] = typeof result[key] === 'string' ? result[key].trim() : DEFAULTS[key];
@@ -46,7 +96,9 @@ globalThis.CRSettings = (() => {
         }
         if (!['fallback', 'force_ai', 'native'].includes(result.transMode)) result.transMode = DEFAULTS.transMode;
         if (!['google', 'custom_llm'].includes(result.transEngine)) result.transEngine = DEFAULTS.transEngine;
-        if (typeof result.secondLang !== 'string') result.secondLang = DEFAULTS.secondLang;
+        if (typeof result.secondLang !== 'string' || !SUPPORTED_SECOND_LANGS.includes(result.secondLang)) {
+            result.secondLang = DEFAULTS.secondLang;
+        }
         return result;
     }
 
@@ -94,5 +146,5 @@ globalThis.CRSettings = (() => {
         };
     }
 
-    return { DEFAULTS, normalize, extensionAvailable, createStyleSaver };
+    return { DEFAULTS, SUPPORTED_SECOND_LANGS, normalize, extensionAvailable, createStyleSaver };
 })();

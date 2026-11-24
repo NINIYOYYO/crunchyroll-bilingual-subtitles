@@ -6,7 +6,29 @@
     const entries = new Map(), listeners = [];
     let player = null, stack = null, button = null, menu = null, tabs = null, close = null;
     let childObserver = null, visibilityObserver = null, resizeObserver = null, frame = null;
-    let restorePosition = null, previousFocus = null, selected = null, open = false, nativeVisible = false;
+    let restorePosition = null, previousFocus = null, selected = null, open = false, nativeVisible = false, openedViaFallback = false;
+
+    /**
+     * Check whether a DOM node is an editable form control or contenteditable element.
+     *
+     * Args:
+     *   target (*): Event target or active element.
+     *
+     * Returns:
+     *   boolean: True when target accepts text or form input.
+     */
+    function isEditableTarget(target) {
+        if (!target || typeof target !== 'object') return false;
+        const tag = String(target.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        if (target.isContentEditable) return true;
+        if (typeof target.getAttribute === 'function') {
+            const editable = target.getAttribute('contenteditable');
+            if (editable === '' || editable === 'true') return true;
+        }
+        if (typeof target.closest === 'function' && target.closest('[contenteditable=""], [contenteditable="true"]')) return true;
+        return false;
+    }
 
     /** Read a localized label with a fallback. Args: key, fallback. Returns: string. */
     function message(key, fallback) {
@@ -66,22 +88,27 @@
         frame = requestAnimationFrame(() => { frame = null; measure(); });
     }
 
-    /** Clamp the menu above native controls, including scaled/fullscreen players. Args: none. Returns: void. */
+    /** Clamp the menu above native controls, including scaled/fullscreen players and fallback mode. Args: none. Returns: void. */
     function measure() {
-        if (!open || !player || !stack || !menu) return;
+        if (!open || !player || !menu) return;
         // Finish geometry reads before writing any layout styles.
-        const playerRect = player.getBoundingClientRect(), stackRect = stack.getBoundingClientRect();
-        const buttonRect = button.getBoundingClientRect();
+        const playerRect = player.getBoundingClientRect();
+        const stackRect = stack ? stack.getBoundingClientRect() : null;
+        const buttonRect = stack && button ? button.getBoundingClientRect() : null;
         const width = player.clientWidth || playerRect.width, height = player.clientHeight || playerRect.height;
         if (!width || !height) return;
         const scaleX = playerRect.width / width || 1, scaleY = playerRect.height / height || 1;
         const inset = Math.min(12, width / 8, height / 8), gap = 10;
         const menuWidth = Math.max(0, Math.min(420, width - inset * 2));
-        const desiredBottom = height - (stackRect.top - playerRect.top) / scaleY + gap;
+        const desiredBottom = stackRect
+            ? height - (stackRect.top - playerRect.top) / scaleY + gap
+            : inset + 12;
         // Very small players use a bounded inset instead of losing all usable height.
         const bottom = Math.max(inset, Math.min(desiredBottom, Math.max(inset, height - 100)));
         const maxHeight = Math.max(0, height - bottom - inset);
-        const anchorRight = (buttonRect.right - playerRect.left) / scaleX;
+        const anchorRight = buttonRect
+            ? (buttonRect.right - playerRect.left) / scaleX
+            : width - inset;
         const left = Math.max(inset, Math.min(anchorRight - menuWidth, width - menuWidth - inset));
         menu.style.width = `${menuWidth}px`;
         menu.style.left = `${left}px`;
@@ -128,18 +155,42 @@
         previousFocus = null;
     }
 
-    /** Open/close the shared dialog and selected adapter. Args: value, focusBack. Returns: void. */
-    function setOpen(value, focusBack = false) {
-        const next = Boolean(value && stack && player?.contains(stack) && nativeVisible && entries.size);
+    /** Open/close the shared dialog and selected adapter. Args: value, focusBack, allowFallback. Returns: void. */
+    function setOpen(value, focusBack = false, allowFallback = false) {
+        const hasNative = Boolean(stack && player?.contains(stack) && nativeVisible);
+        const canFallback = Boolean(allowFallback && !stack && player);
+        const next = Boolean(value && entries.size && (hasNative || canFallback));
         if (open === next) return;
         if (next) previousFocus = document.activeElement;
         open = next;
+        openedViaFallback = next && !hasNative;
         menu.hidden = !open;
         attribute(button, 'aria-expanded', open);
         syncPages();
         startLayout();
         if (open) entries.get(selected)?.tab.focus({ preventScroll: true });
         else if (focusBack) restoreFocus();
+    }
+
+    /**
+     * Toggle the shared dialog, allowing non-blocking fallback opening when no native
+     * bottom-right control stack exists (e.g., legacy bitmovinplayer-container).
+     *
+     * Args:
+     *   focusBack (boolean): Whether closing restores focus.
+     *
+     * Returns:
+     *   boolean: Resulting open state.
+     */
+    function toggle(focusBack = true) {
+        if (!player || !entries.size) return false;
+        if (open) {
+            setOpen(false, focusBack);
+            return open;
+        }
+        if (stack) syncNativeVisibility();
+        setOpen(true, focusBack, !stack);
+        return open;
     }
 
     /** Activate a tab without remounting the inner UI. Args: key, focusTab. Returns: void. */
@@ -149,8 +200,9 @@
         if (focusTab) entries.get(key).tab.focus({ preventScroll: true });
     }
 
-    /** Implement automatic horizontal tab selection. Args: event. Returns: void. */
+    /** Implement automatic horizontal tab selection without capturing browser modifier shortcuts. Args: event. Returns: void. */
     function onTabKey(event) {
+        if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
         const ordered = orderedEntries(), index = ordered.findIndex(entry => entry.tab === event.target);
         if (index < 0) return;
         let next;
@@ -205,11 +257,12 @@
         if (menu.parentNode !== player) player.appendChild(menu);
         if (!stack) {
             button.hidden = true; button.remove(); nativeVisible = false;
-            if (open) setOpen(false);
+            if (open && !openedViaFallback) setOpen(false);
         } else {
             const anchor = nativeControlWrapper('player-settings-menu-button') || nativeControlWrapper('fullscreen-button');
             if (button.parentNode !== stack || button.nextSibling !== anchor) stack.insertBefore(button, anchor);
             button.hidden = false;
+            openedViaFallback = false;
         }
         // The same native stack may move under a new fading ancestor.
         observeVisibility();
@@ -226,7 +279,7 @@
             if (menu.contains(record.target) || record.target === button) return false;
             return [...record.addedNodes, ...record.removedNodes].some(node => {
                 if (node.nodeType !== 1 || node === button || node === menu
-                    || node.id === 'my-cr-dual-sub-container' || node.id === 'cr-toast') return false;
+                    || node.id === 'my-cr-dual-sub-container' || node.id === 'cr-dual-sub-toast') return false;
                 return (stack && stack.contains(record.target)) || node === stack || (stack && node.contains(stack))
                     || node.matches(STACK_SELECTOR) || Boolean(node.querySelector(STACK_SELECTOR));
             });
@@ -246,22 +299,43 @@
         close = element('button', { id: 'cr-subtitle-menu-close', type: 'button',
             'aria-label': message('player_tools_close', 'Close subtitle tools') }, '×');
         header.appendChild(tabs); header.appendChild(close); menu.appendChild(header);
-        listen(button, 'click', event => { event.stopPropagation(); setOpen(!open, true); });
+        listen(button, 'click', event => {
+            event.stopPropagation();
+            if (!open) syncNativeVisibility();
+            setOpen(!open, true);
+        });
+        listen(button, 'dblclick', event => event.stopPropagation());
         listen(button, 'pointerdown', event => event.stopPropagation());
-        listen(button, 'keydown', event => event.stopPropagation());
+        listen(button, 'keydown', event => {
+            if (['Enter', ' ', 'Spacebar', 'Escape'].includes(event.key)) event.stopPropagation();
+        });
         listen(close, 'click', () => setOpen(false, true));
         listen(menu, 'click', event => event.stopPropagation());
+        listen(menu, 'dblclick', event => event.stopPropagation());
         listen(menu, 'pointerdown', event => event.stopPropagation());
         listen(menu, 'keydown', event => event.stopPropagation());
+        listen(menu, 'keyup', event => event.stopPropagation());
         listen(tabs, 'keydown', onTabKey);
         listen(document, 'keydown', event => {
-            if (open && event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setOpen(false, true); }
+            if (event.isComposing || event.keyCode === 229) return;
+            if (event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey
+                && (event.code === 'KeyS' || String(event.key || '').toLowerCase() === 's')) {
+                if (isEditableTarget(event.target) || isEditableTarget(document.activeElement)) return;
+                event.preventDefault(); event.stopPropagation();
+                toggle(true);
+                return;
+            }
+            if (!open || event.key !== 'Escape') return;
+            if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+            if (isEditableTarget(event.target) || isEditableTarget(document.activeElement)) return;
+            event.preventDefault(); event.stopPropagation(); setOpen(false, true);
         }, true);
         listen(document, 'pointerdown', event => {
             if (open && !menu.contains(event.target) && !button.contains(event.target)) setOpen(false);
         }, true);
         listen(window, 'resize', scheduleLayout);
         listen(document, 'fullscreenchange', scheduleLayout);
+        listen(document, 'webkitfullscreenchange', scheduleLayout);
         if (typeof MutationObserver !== 'undefined') {
             childObserver = new MutationObserver(records => {
                 if (nativeStructureChanged(records)) syncNative();
@@ -275,7 +349,11 @@
     function mount(nextPlayer) {
         if (player === nextPlayer) return;
         stopLayout(); childObserver?.disconnect(); visibilityObserver?.disconnect();
-        if (player) player.removeEventListener('transitionend', syncNativeVisibility, true);
+        if (player) {
+            player.removeEventListener('transitionend', syncNativeVisibility, true);
+            player.removeEventListener('transitioncancel', syncNativeVisibility, true);
+            player.removeEventListener('animationend', syncNativeVisibility, true);
+        }
         restorePosition?.(); restorePosition = null;
         player = nextPlayer; stack = null;
         if (getComputedStyle(player).position === 'static') {
@@ -284,6 +362,8 @@
             restorePosition = () => { if (target.style.position === 'relative') target.style.position = original; };
         }
         player.addEventListener('transitionend', syncNativeVisibility, true);
+        player.addEventListener('transitioncancel', syncNativeVisibility, true);
+        player.addEventListener('animationend', syncNativeVisibility, true);
         player.appendChild(menu);
         childObserver?.observe(player, { childList: true, subtree: true });
         syncNative();
@@ -341,8 +421,12 @@
             if (open && hadFocus) entries.get(selected)?.tab.focus({ preventScroll: true });
             return;
         }
-        open = false; stopLayout(); childObserver?.disconnect(); visibilityObserver?.disconnect();
-        if (player) player.removeEventListener('transitionend', syncNativeVisibility, true);
+        open = false; openedViaFallback = false; stopLayout(); childObserver?.disconnect(); visibilityObserver?.disconnect();
+        if (player) {
+            player.removeEventListener('transitionend', syncNativeVisibility, true);
+            player.removeEventListener('transitioncancel', syncNativeVisibility, true);
+            player.removeEventListener('animationend', syncNativeVisibility, true);
+        }
         listeners.splice(0).forEach(dispose => dispose());
         button?.remove(); menu?.remove(); restorePosition?.();
         player = stack = button = menu = tabs = close = null;
@@ -350,5 +434,5 @@
         nativeVisible = false; selected = null;
     }
 
-    globalThis.CRPlayerControls = Object.freeze({ register, unregister });
+    globalThis.CRPlayerControls = Object.freeze({ register, unregister, toggle });
 })();

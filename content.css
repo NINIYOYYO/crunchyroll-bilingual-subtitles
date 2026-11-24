@@ -31,6 +31,7 @@
     text-align: center !important;
     line-height: 1.4 !important;
     white-space: pre-line !important;
+    unicode-bidi: plaintext !important;
     display: none;
     max-width: calc(100% - 32px) !important;
     overflow-wrap: anywhere !important;
@@ -42,7 +43,8 @@
 }
 #my-cr-dual-sub-container[data-cr-free-position="true"] #my-cr-dual-sub-text { max-width: 100% !important; }
 #my-cr-dual-sub-text[data-cr-dragging="true"] { cursor: grabbing !important; }
-#my-cr-dual-sub-text[data-cr-locked="true"] { cursor: default !important; touch-action: auto !important; }
+#my-cr-dual-sub-text[data-cr-locked="true"],
+.cr-dual-sub-locked #my-cr-dual-sub-text { cursor: default !important; touch-action: auto !important; pointer-events: none !important; }
 
 /* Compact glass controls; no global element selectors or site palette overrides. */
 #cr-inplayer-controls-wrapper {
@@ -58,7 +60,7 @@
     z-index: 9999;
     font: 13px/1.45 system-ui, 'Microsoft YaHei', sans-serif;
     color: var(--cr-ui-text);
-    text-align: left;
+    text-align: start;
     pointer-events: auto;
 }
 #cr-inplayer-controls-wrapper *, #cr-inplayer-controls-wrapper *::before { box-sizing: border-box; }

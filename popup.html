@@ -36,7 +36,7 @@
     .toggle-group { padding:12px 0 0; border-top:1px solid var(--border-color); }
     .preview { position:relative; height:160px; overflow:hidden; border-radius:8px; background:radial-gradient(ellipse at 75% 20%, #334556, transparent 55%),linear-gradient(145deg,#273339,#12171f); margin:12px 0; }
     .preview::before { content:''; position:absolute; width:220px; height:160px; background:#2c4540; border-radius:50%; top:100px; left:-40px; }
-    #preview-caption { position:absolute; top:8px; left:10px; color:#bdc8d3; font-size:10px; }
+    #preview-caption { position:absolute; top:8px; inset-inline-start:10px; color:#bdc8d3; font-size:10px; }
     #preview-position { position:absolute; width:100%; text-align:center; padding:0 8px; }
     #preview-text { display:inline-block; padding:2px 6px; border-radius:4px; line-height:1.25; white-space:normal; overflow-wrap:anywhere; max-width:100%; text-shadow:1px 1px 2px #000; }
     .buttons { display:flex; gap:8px; }
@@ -75,6 +75,7 @@
     <summary id="translation-title"></summary>
     <div class="row">
       <div class="item"><label id="label-lang" for="lang-select"></label><select id="lang-select">
+            <option value="none" data-i18n="lang_none">Off (Disable Dual Subtitles)</option>
             <option value="zh-CN">zh-CN</option>
             <option value="zh-HK">zh-HK</option>
             <option value="en-US">en-US</option>

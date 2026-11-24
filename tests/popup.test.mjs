@@ -16,16 +16,29 @@ function createPopup(options = {}) {
     for (const match of html.matchAll(/\bid="([^"]+)"/g)) {
         assert.ok(!elements.has(match[1]), 'HTML IDs must be unique');
         let value = '';
-        elements.set(match[1], {
-            get value() { return value; }, set value(next) { value = String(next); this.valueAssignments = (this.valueAssignments || 0) + 1; },
-            checked: false, disabled: false, hidden: false, textContent: '', style: {}, options: [], handlers: {},
+        const node = {
+            get value() { return value; },
+            set value(next) {
+                const candidate = String(next);
+                if (this.isSelect) {
+                    value = this.options.some(option => option.value === candidate) ? candidate : '';
+                } else {
+                    value = candidate;
+                }
+                this.valueAssignments = (this.valueAssignments || 0) + 1;
+            },
+            isSelect: false, checked: false, disabled: false, hidden: false, textContent: '', style: {}, dataset: {},
+            options: [], handlers: {},
             addEventListener(event, handler) { this.handlers[event] = handler; },
             setAttribute(name, next) { this[name] = next; },
             focus() { this.focused = true; sandbox.document.activeElement = this; }
-        });
+        };
+        elements.set(match[1], node);
     }
     for (const match of html.matchAll(/<select id="([^"]+)"[^>]*>([\s\S]*?)<\/select>/g)) {
-        elements.get(match[1]).options = [...match[2].matchAll(/<option value="([^"]+)">([^<]*)<\/option>/g)]
+        const select = elements.get(match[1]);
+        select.isSelect = true;
+        select.options = [...match[2].matchAll(/<option\s+value="([^"]+)"[^>]*>([^<]*)<\/option>/g)]
             .map(option => ({ value: option[1], textContent: option[2] }));
     }
     let ready;
@@ -36,7 +49,11 @@ function createPopup(options = {}) {
     const runtime = {};
     const chrome = {
         runtime,
-        i18n: { getMessage: key => key },
+        i18n: {
+            getMessage: key => (options.messages && key in options.messages ? options.messages[key] : key),
+            getUILanguage: () => options.uiLanguage || 'en-US'
+        },
+        ...(options.permissions ? { permissions: options.permissions } : {}),
         storage: {
             local: {
                 get(defaults, callback) {
@@ -83,6 +100,7 @@ function createPopup(options = {}) {
         window: { addEventListener: (name, handler) => { windowHandlers[name] = handler; } },
         document: {
             activeElement: null,
+            documentElement: { dir: '' },
             addEventListener(event, handler) { if (event === 'DOMContentLoaded') ready = handler; },
             getElementById(id) { assert.ok(elements.has(id), 'Missing HTML element: ' + id); return elements.get(id); }
         }
@@ -92,7 +110,8 @@ function createPopup(options = {}) {
     vm.runInContext(popupSource, sandbox, { filename: 'popup.js' });
     ready();
     return {
-        elements, writes, stored, reloads, defaults: sandbox.CRSettings.DEFAULTS, normalize: sandbox.CRSettings.normalize,
+        elements, writes, stored, reloads, sandbox, defaults: sandbox.CRSettings.DEFAULTS, normalize: sandbox.CRSettings.normalize,
+        supportedLangs: sandbox.CRSettings.SUPPORTED_SECOND_LANGS,
         el: id => elements.get(id),
         fire(id, event = 'click') {
             if (event === 'blur') sandbox.document.activeElement = null;
@@ -120,6 +139,10 @@ test('invalid batch, concurrency and RPM values never reach storage or reload', 
     for (const [id, values] of Object.entries({ 'batch-size': ['-1', '0', '51', '1.5', '', 'abc'], concurrency: ['-2', '0', '11', '2.5'], 'rpm-value': ['-1', '0', '1001', '1.5'], 'preload-seconds': ['9', '601', '10.5', ''] })) {
         for (const value of values) {
             const p = createPopup();
+            if (id === 'rpm-value') {
+                p.el('rpm-limit-toggle').checked = true;
+                p.fire('rpm-limit-toggle', 'change');
+            }
             p.el(id).value = value;
             p.fire('save-btn');
             assert.equal(p.writes.length, 0, `${id}=${value}`);
@@ -328,4 +351,160 @@ test('older asynchronous storage echoes do not overwrite a newer local style edi
     assert.equal(p.el('sub-size').value, '40');
     assert.equal(p.stored.subSize, 40);
     assert.equal(p.writes.length, 2);
+});
+
+test('hidden rpm-value and disabled preload-seconds never deadlock saving and preserve valid saved values', () => {
+    const p = createPopup({ stored: { rpmValue: 35, preloadSeconds: 90 } });
+    p.el('rpm-limit-toggle').checked = false;
+    p.fire('rpm-limit-toggle', 'change');
+    p.el('rpm-value').value = '';
+    p.el('preload-whole').checked = true;
+    p.fire('preload-whole', 'change');
+    p.el('preload-seconds').value = '5';
+    p.fire('save-btn');
+    assert.equal(p.writes.length, 1);
+    assert.equal(p.writes[0].rpmValue, 35);
+    assert.equal(p.writes[0].preloadSeconds, 90);
+    assert.equal(p.writes[0].preloadWholeEpisode, true);
+    assert.ok(Number.isFinite(p.writes[0].crSettingsSavedAt));
+});
+
+test('lang_none is selectable, unknown secondLang falls back safely, and select mock mirrors real DOM', () => {
+    const p = createPopup({ stored: { secondLang: 'xx-INVALID' } });
+    assert.ok(p.supportedLangs.includes('none'));
+    assert.equal(p.el('lang-select').value, 'zh-CN');
+    p.el('lang-select').value = 'nonexistent-locale';
+    assert.equal(p.el('lang-select').value, '', 'real <select> clears value for unknown option');
+    p.fire('save-btn');
+    assert.equal(p.writes[0].secondLang, 'zh-CN');
+    p.el('lang-select').value = 'none';
+    assert.equal(p.el('lang-select').value, 'none');
+    p.fire('save-btn');
+    assert.equal(p.writes[1].secondLang, 'none');
+});
+
+test('Google engine save preserves existing or default apiUrl and aiModel instead of overwriting with empty strings', () => {
+    const p = createPopup({ stored: { apiUrl: 'https://custom.example.com/v1/chat/completions', aiModel: 'my-model' } });
+    p.el('engine-select').value = 'google';
+    p.fire('engine-select', 'change');
+    p.el('api-url').value = '';
+    p.el('ai-model').value = '';
+    p.fire('save-btn');
+    assert.equal(p.writes.length, 1);
+    assert.equal(p.writes[0].transEngine, 'google');
+    assert.equal(p.writes[0].apiUrl, 'https://custom.example.com/v1/chat/completions');
+    assert.equal(p.writes[0].aiModel, 'my-model');
+});
+
+test('custom LLM API URL enforces HTTPS for remote hosts while allowing localhost and explicit endpoint paths', () => {
+    const insecure = createPopup();
+    insecure.el('api-url').value = 'http://api.example.com/v1';
+    insecure.fire('save-btn');
+    assert.equal(insecure.writes.length, 0);
+    assert.equal(insecure.el('save-status').className, 'status error');
+    assert.equal(insecure.el('save-status').textContent, 'error_insecure_api_url');
+
+    for (const [input, expected] of [
+        ['http://127.0.0.1:8080/v1', 'http://127.0.0.1:8080/v1/chat/completions'],
+        ['http://[::1]:8080/v1', 'http://[::1]:8080/v1/chat/completions'],
+        ['https://api.openai.com/v1/responses', 'https://api.openai.com/v1/responses'],
+        ['https://api.anthropic.com/v1/messages', 'https://api.anthropic.com/v1/messages'],
+        ['https://api.example.com/v1/completions', 'https://api.example.com/v1/completions'],
+        ['https://api.example.com/v1/generate', 'https://api.example.com/v1/generate']
+    ]) {
+        const p = createPopup();
+        p.el('api-url').value = input;
+        p.fire('save-btn');
+        assert.equal(p.writes.length, 1, input);
+        assert.equal(p.writes[0].apiUrl, expected);
+    }
+});
+
+test('custom non-OpenRouter endpoints request optional host permission before saving', async () => {
+    const calls = [];
+    const denied = createPopup({
+        permissions: {
+            contains(details, cb) { calls.push(['contains', details]); cb(false); },
+            request(details, cb) { calls.push(['request', details]); cb(false); }
+        }
+    });
+    denied.el('api-url').value = 'https://api.deepseek.com/v1';
+    denied.fire('save-btn');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+        ['contains', { origins: ['https://api.deepseek.com/*'] }],
+        ['request', { origins: ['https://api.deepseek.com/*'] }]
+    ]);
+    assert.equal(denied.writes.length, 0);
+    assert.equal(denied.el('save-btn').disabled, false);
+    assert.equal(denied.el('save-status').textContent, 'error_host_permission_denied');
+
+    const grantedCalls = [];
+    const granted = createPopup({
+        permissions: {
+            contains(details, cb) { grantedCalls.push(['contains', details]); cb(false); },
+            request(details, cb) { grantedCalls.push(['request', details]); cb(true); }
+        }
+    });
+    granted.el('api-url').value = 'https://api.deepseek.com/v1';
+    granted.fire('save-btn');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(granted.writes.length, 1);
+    assert.equal(granted.writes[0].apiUrl, 'https://api.deepseek.com/v1/chat/completions');
+    assert.ok(Number.isFinite(granted.writes[0].crSettingsSavedAt));
+
+    const openRouterCalls = [];
+    const openRouter = createPopup({
+        permissions: {
+            contains(details, cb) { openRouterCalls.push(details); cb(false); },
+            request(details, cb) { openRouterCalls.push(details); cb(false); }
+        }
+    });
+    openRouter.fire('save-btn');
+    assert.equal(openRouterCalls.length, 0);
+    assert.equal(openRouter.writes.length, 1);
+});
+
+test('RTL direction initializes from bidi_dir or UI language, and coordinate invariants prevent auto%', () => {
+    const rtlBidi = createPopup({ messages: { '@@bidi_dir': 'rtl' } });
+    assert.equal(rtlBidi.sandbox.document.documentElement.dir, 'rtl');
+    const rtlLang = createPopup({ messages: { '@@bidi_dir': '' }, uiLanguage: 'ar-SA' });
+    assert.equal(rtlLang.sandbox.document.documentElement.dir, 'rtl');
+
+    const normalizedSci = rtlBidi.normalize({ subTop: '9.21e-17%', subLeft: '1.4e-15%', subBottom: 'auto', subWidth: 'auto' });
+    assert.equal(normalizedSci.subTop, '0%');
+    assert.equal(normalizedSci.subLeft, '0%');
+
+    const normalizedAuto = rtlBidi.normalize({ subTop: 'auto', subBottom: 'auto', subWidth: 'auto' });
+    assert.equal(normalizedAuto.subBottom, 10);
+
+    const p = createPopup({ stored: { subTop: 'auto', subBottom: 'auto' } });
+    assert.notEqual(p.el('bottom-value').textContent, 'auto%');
+});
+
+test('automatic color preview tracks mode/engine, transient delay sign avoids false errors, and storage.onChanged syncs translation fields', () => {
+    const p = createPopup({ stored: { transMode: 'native', transEngine: 'custom_llm', subColor: '' } });
+    assert.equal(p.el('preview-text').style.color, '#ffff00');
+    p.el('mode-select').value = 'force_ai';
+    p.fire('mode-select', 'change');
+    assert.equal(p.el('preview-text').style.color, '#00ffff');
+    p.el('engine-select').value = 'google';
+    p.fire('engine-select', 'change');
+    assert.equal(p.el('preview-text').style.color, '#55ff55');
+
+    p.el('sub-delay').focus();
+    p.el('sub-delay').value = '-';
+    p.fire('sub-delay', 'input');
+    assert.notEqual(p.el('style-status').className, 'status error');
+    p.el('sub-delay').value = '-15';
+    p.fire('sub-delay', 'input');
+    assert.equal(p.el('style-status').className, 'status error');
+    p.el('sub-delay').value = '0';
+    p.fire('sub-delay', 'input');
+    assert.equal(p.el('style-status').hidden, true);
+
+    p.changeStorage({ secondLang: 'ja-JP', batchSize: 25, transEngine: 'custom_llm', subSize: 999 });
+    assert.equal(p.el('lang-select').value, 'ja-JP');
+    assert.equal(p.el('batch-size').value, '25');
+    assert.equal(p.el('sub-size').value, '60');
 });

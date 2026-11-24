@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 function harness(options = {}) {
-    const frames = new Map(), writes = [];
+    const frames = new Map(), writes = [], dispatchedEvents = [];
     const timers = new Map(), observers = [], trace = [], allNodes = [];
     let frameId = 0, timerId = 0;
     class Node {
@@ -12,6 +12,15 @@ function harness(options = {}) {
             allNodes.push(this);
             this.tagName = tag; this.children = []; this.events = new Map(); this.attrs = new Map();
             this.dataset = {}; this.hidden = false; this.textContent = ''; this.value = ''; this.checked = false;
+            const classes = new Set();
+            this.classList = {
+                toggle: (name, force) => {
+                    if (force === undefined) { if (classes.has(name)) { classes.delete(name); return false; } classes.add(name); return true; }
+                    if (force) classes.add(name); else classes.delete(name);
+                    return Boolean(force);
+                },
+                contains: name => classes.has(name)
+            };
             const properties = new Map();
             this.style = { setProperty: (k, v) => { trace.push('write'); properties.set(k, v); }, getPropertyValue: k => properties.get(k) || '' };
         }
@@ -33,6 +42,7 @@ function harness(options = {}) {
         getBoundingClientRect() { trace.push('read'); return this.rect || { left: 0, top: 0, width: 1000, height: 600 }; }
     }
     const document = new Node(), window = new Node();
+    window.dispatchEvent = event => { dispatchedEvents.push(event); return true; };
     document.createElement = tag => new Node(tag);
     document.getElementById = id => {
         const find = node => node.id === id ? node : node.children.map(find).find(Boolean);
@@ -44,9 +54,10 @@ function harness(options = {}) {
     text.rect = { left: 300, top: 480, width: 400, height: 60 }; container.appendChild(text);
     const chrome = { i18n: { getMessage: () => '' }, runtime: { id: 'test-extension' }, storage: { local: { set: (patch, callback) => { writes.push(patch); callback?.(); } } } };
     const context = vm.createContext({ document, window, chrome, console,
+        CustomEvent: class { constructor(type, init = {}) { this.type = type; this.detail = init.detail; } },
         setTimeout: fn => { const id = ++timerId; timers.set(id, fn); return id; },
         clearTimeout: id => timers.delete(id),
-        getComputedStyle: () => ({ position: 'relative' }),
+        getComputedStyle: () => ({ position: options.playerPosition || 'relative' }),
         requestAnimationFrame: fn => { const id = ++frameId; frames.set(id, fn); return id; },
         cancelAnimationFrame: id => frames.delete(id), ResizeObserver: class {
             constructor(callback) { this.callback = callback; observers.push(this); }
@@ -88,7 +99,7 @@ function harness(options = {}) {
     context.CRSubtitleUI.setup(player, settings, false);
     const flush = () => { for (const [id, fn] of [...frames]) { if (frames.delete(id)) fn(); } };
     flush();
-    return { context, chrome, document, window, player, container, text, writes, settings, flush, trace,
+    return { context, chrome, document, window, player, container, text, writes, dispatchedEvents, settings, flush, trace,
         coordinator, hosted, openCalls, unregistered, observers, allNodes,
         flushTimers() { for (const [id, fn] of [...timers]) { if (timers.delete(id)) fn(); } },
         resize() { observers.filter(item => item.active).forEach(item => item.callback()); },
@@ -289,4 +300,43 @@ test('removing hosted appearance unregisters once and disposes listeners, observ
     assert.ok(h.allNodes.every(node => [...node.events.values()].every(handlers => handlers.size === 0)));
     h.trace.length = 0; h.resize(); h.window.emit('resize'); h.flush(); h.flushTimers();
     assert.deepEqual(h.trace, []); assert.equal(h.pending(), 0);
+});
+
+test('sub-pixel drag offsets snap to 0% without scientific notation and format to 2 decimals', () => {
+    const h = harness();
+    h.text.rect = { left: 1e-14, top: 5.526e-16, width: 400, height: 60 };
+    h.text.emit('pointerdown', { clientX: 500, clientY: 500 });
+    h.text.emit('pointermove', { clientX: 500, clientY: 500 });
+    h.text.emit('pointermove', { clientX: 508, clientY: 500 });
+    h.flush();
+    h.text.emit('pointerup', { clientX: 508, clientY: 500 });
+    assert.equal(h.writes[0].subTop, '0%');
+    assert.equal(h.writes[0].subLeft, '0.8%');
+    assert.doesNotMatch(h.writes[0].subTop, /e/i);
+    assert.doesNotMatch(h.writes[0].subLeft, /e/i);
+});
+
+test('delay slider dispatches immediate CR_SUBTITLE_DELAY_PREVIEW before storage debounce', () => {
+    const h = harness();
+    const delay = h.get('cr-range-delay');
+    delay.value = '1.4';
+    delay.emit('input');
+    assert.equal(h.writes.length, 0, 'storage write remains debounced');
+    assert.equal(h.dispatchedEvents.length, 1);
+    assert.equal(h.dispatchedEvents[0].type, 'CR_SUBTITLE_DELAY_PREVIEW');
+    assert.deepEqual(JSON.parse(JSON.stringify(h.dispatchedEvents[0].detail)), { subDelay: 1.4 });
+});
+
+test('locked subtitles apply pointer-events-none class and content.css enforces RTL plaintext bidi', () => {
+    const h = harness({ playerPosition: 'static' });
+    assert.equal(h.player.style.position, 'relative');
+    h.context.CRSubtitleUI.apply({ ...h.settings, subLocked: true }, false);
+    assert.equal(h.text.dataset.crLocked, 'true');
+    assert.equal(h.container.classList.contains('cr-dual-sub-locked'), true);
+    h.player.style.position = 'absolute';
+    h.context.CRSubtitleUI.remove();
+    assert.equal(h.player.style.position, 'absolute', 'must not clobber host inline position updates');
+    const css = fs.readFileSync(new URL('../content.css', import.meta.url), 'utf8');
+    assert.match(css, /unicode-bidi:\s*plaintext\s*!important/);
+    assert.match(css, /cr-dual-sub-locked[\s\S]*pointer-events:\s*none\s*!important/);
 });

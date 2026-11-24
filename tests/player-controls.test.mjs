@@ -411,3 +411,115 @@ test('right-aligned menu clamps both edges when the icon is outside the usable h
         assert.equal(parseFloat(menu.style.width), 420);
     }
 });
+
+test('animationend, transitioncancel, and pre-click visibility sync unblock opening after fade-in', () => {
+    const h = harness();
+    h.initialStack.computed.opacity = '0';
+    h.register();
+    const button = h.get('cr-subtitle-tools-button');
+    assert.equal(button.tabIndex, -1);
+    h.initialStack.computed.opacity = '1';
+    h.player.emit('animationend');
+    assert.equal(button.tabIndex, 0);
+    h.initialStack.computed.opacity = '0';
+    h.player.emit('transitioncancel');
+    assert.equal(button.tabIndex, -1);
+    // Simulate visible button whose cached nativeVisible was still stale before click.
+    h.initialStack.computed.opacity = '1';
+    h.open();
+    assert.equal(h.get('cr-subtitle-menu').hidden, false);
+});
+
+test('fallback Alt+Shift+S and toggle() open the menu safely when no native bottom-right stack exists', () => {
+    const h = harness({ late: true });
+    h.register();
+    assert.equal(h.get('cr-subtitle-tools-button'), null, 'must never mount a floating button over video');
+    const shortcut = h.document.emit('keydown', { key: 'S', code: 'KeyS', altKey: true, shiftKey: true });
+    assert.equal(shortcut.prevented, true);
+    assert.equal(h.get('cr-subtitle-menu').hidden, false);
+    h.flush();
+    const menu = h.get('cr-subtitle-menu');
+    assert.ok(parseFloat(menu.style.left) >= 0 && parseFloat(menu.style.bottom) >= 0);
+    h.api.toggle();
+    assert.equal(menu.hidden, true);
+});
+
+test('Escape respects IME composition and editable inputs, button passes player hotkeys, and menu blocks dblclick', () => {
+    const h = harness();
+    h.register();
+    h.open();
+    const menu = h.get('cr-subtitle-menu');
+    const button = h.get('cr-subtitle-tools-button');
+    const searchInput = h.history.appendChild(h.document.createElement('input'));
+    searchInput.focus();
+
+    const imeEsc = h.document.emit('keydown', { key: 'Escape', isComposing: true, target: searchInput });
+    assert.equal(imeEsc.prevented, false);
+    assert.equal(menu.hidden, false);
+
+    const inputEsc = h.document.emit('keydown', { key: 'Escape', target: searchInput });
+    assert.equal(inputEsc.prevented, false);
+    assert.equal(menu.hidden, false);
+
+    const tablist = h.get('cr-subtitle-menu-tab-appearance').parentNode;
+    const altArrow = tablist.emit('keydown', { target: h.get('cr-subtitle-menu-tab-appearance'), key: 'ArrowLeft', altKey: true });
+    assert.equal(altArrow.prevented, false);
+
+    const dbl = menu.emit('dblclick');
+    assert.equal(dbl.stopped, true);
+
+    const playerKeyF = button.emit('keydown', { key: 'f' });
+    assert.equal(playerKeyF.stopped, false, 'player hotkeys like f/m must bubble');
+    const buttonEnter = button.emit('keydown', { key: 'Enter' });
+    assert.equal(buttonEnter.stopped, true);
+});
+
+test('cr-dual-sub-toast mutations are ignored without triggering native stack scans', () => {
+    const h = harness();
+    h.register();
+    const before = h.counts();
+    const toast = h.player.appendChild(h.document.createElement('div'));
+    toast.id = 'cr-dual-sub-toast';
+    h.mutate([{ target: h.player, addedNodes: [toast], removedNodes: [] }]);
+    assert.deepEqual(h.counts(), before);
+});
+
+test('hosted subtitle-tools pagination resets the outer .cr-subtitle-menu-page scrollTop to 0', () => {
+    const toolsSource = fs.readFileSync(new URL('../subtitle-tools.js', import.meta.url), 'utf8');
+    const h = harness();
+    // Add closest() and className support on nodes for hosted scroller resolution.
+    const proto = Object.getPrototypeOf(h.player);
+    proto.closest = function(selector) {
+        let cur = this;
+        while (cur) {
+            if (selector === '.cr-subtitle-menu-page' && cur.getAttribute('class') === 'cr-subtitle-menu-page') return cur;
+            cur = cur.parentNode;
+        }
+        return null;
+    };
+    const origSetAttr = proto.setAttribute;
+    proto.setAttribute = function(key, value) {
+        origSetAttr.call(this, key, value);
+        if (key === 'class') this.className = value;
+        if (key.startsWith('data-')) this.dataset[key.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = value;
+    };
+    proto.replaceChildren = function(...children) {
+        this.children.slice().forEach(c => c.remove());
+        children.forEach(c => this.appendChild(c));
+    };
+    h.context.setTimeout = fn => { fn(); return 1; };
+    h.context.clearTimeout = () => {};
+    vm.runInContext(toolsSource, h.context);
+    const historyRows = Array.from({ length: 80 }, (_, id) => ({
+        id, start: id * 5, end: id * 5 + 2, source: `Line ${id}`, translation: `Trans ${id}`, isAI: true
+    }));
+    h.context.CRSubtitleTools.setup(h.player, {
+        getHistory: () => historyRows,
+        getStatus: () => ({ phase: 'idle', queued: 0, active: 0, completed: 80, total: 80, cacheHits: 0, canRetry: false })
+    });
+    h.open();
+    const pageContainer = h.get('cr-subtitle-menu-page-history');
+    pageContainer.scrollTop = 240;
+    h.get('cr-tools-next').emit('click');
+    assert.equal(pageContainer.scrollTop, 0);
+});

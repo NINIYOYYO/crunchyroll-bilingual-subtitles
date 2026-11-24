@@ -250,10 +250,20 @@
         nodes.next = element('button', { id: 'cr-tools-next', type: 'button' }, message('tools_next', 'Next'));
         pages.appendChild(nodes.previous); pages.appendChild(nodes.page); pages.appendChild(nodes.next); panel.appendChild(pages);
         wrapper.appendChild(panel);
+        /**
+         * Scroll the active hosted page container or standalone panel back to top.
+         *
+         * Returns:
+         *   void
+         */
+        const resetScroll = () => {
+            const scroller = (typeof panel.closest === 'function' && panel.closest('.cr-subtitle-menu-page')) || panel;
+            scroller.scrollTop = 0;
+        };
         listen(nodes.close, 'click', () => setOpen(false, true));
         listen(nodes.search, 'input', () => { search = nodes.search.value; page = 0; refresh(); });
-        listen(nodes.previous, 'click', () => { page--; render(); panel.scrollTop = 0; });
-        listen(nodes.next, 'click', () => { page++; render(); panel.scrollTop = 0; });
+        listen(nodes.previous, 'click', () => { page--; render(); resetScroll(); });
+        listen(nodes.next, 'click', () => { page++; render(); resetScroll(); });
         listen(nodes.retry, 'click', () => { void runAction('retry'); });
         listen(nodes.clear, 'click', () => { void runAction('clear'); });
     }
@@ -296,10 +306,16 @@
             wrapper.appendChild(toggle);
             listen(toggle, 'click', () => { if (!isHosted()) setOpen(!isOpen()); });
             listen(wrapper, 'click', event => event.stopPropagation());
+            listen(wrapper, 'dblclick', event => event.stopPropagation());
             listen(wrapper, 'pointerdown', event => event.stopPropagation());
             listen(wrapper, 'keydown', event => event.stopPropagation());
             listen(document, 'keydown', event => {
-                if (!isHosted() && event.key === 'Escape' && isOpen()) { event.preventDefault(); event.stopPropagation(); setOpen(false, true); }
+                if (isHosted() || !isOpen() || event.isComposing || event.key !== 'Escape') return;
+                if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+                const active = event.target || document.activeElement;
+                const tag = String(active?.tagName || '').toUpperCase();
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active?.isContentEditable) return;
+                event.preventDefault(); event.stopPropagation(); setOpen(false, true);
             }, listeners, true);
             listen(document, 'pointerdown', event => { if (!isHosted() && isOpen() && !wrapper.contains(event.target)) setOpen(false); }, listeners, true);
             listen(window, 'resize', scheduleMeasure);

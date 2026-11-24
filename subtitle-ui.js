@@ -56,7 +56,39 @@
         else if (restoreFocus) toggle.focus();
     }
 
-    /** Apply and save only changed settings. Args: patch (Object). Returns: undefined. */
+    /**
+     * Dispatch an immediate subtitle delay preview event for content.js without waiting
+     * for storage debounce.
+     *
+     * Args:
+     *   subDelay (number): Normalized subtitle time offset in seconds.
+     *
+     * Returns:
+     *   void
+     */
+    function emitDelayPreview(subDelay) {
+        if (typeof CustomEvent !== 'function' || typeof window?.dispatchEvent !== 'function') return;
+        window.dispatchEvent(new CustomEvent('CR_SUBTITLE_DELAY_PREVIEW', { detail: { subDelay } }));
+    }
+
+    /**
+     * Format a pixel offset as a bounded CSS percentage, snapping sub-pixel values
+     * below 0.01% to "0%" so scientific notation never leaks into CSS or storage.
+     *
+     * Args:
+     *   pixels (number): Clamped pixel coordinate relative to the player.
+     *   total (number): Player dimension in pixels.
+     *
+     * Returns:
+     *   string: CSS percentage string with at most two decimal places.
+     */
+    function formatDragPercent(pixels, total) {
+        const pct = total > 0 ? (pixels / total) * 100 : 0;
+        if (!Number.isFinite(pct) || pct < 0.01) return '0%';
+        return `${Number(Math.min(100, pct).toFixed(2))}%`;
+    }
+
+    /** Apply and save only changed settings. Args: patch (Object), immediate (boolean). Returns: undefined. */
     function save(patch, immediate = false) {
         if (!CRSettings.extensionAvailable()) {
             if (controls.status) controls.status.textContent = message('extension_reload_required', 'Extension updated. Refresh this page to continue.');
@@ -64,7 +96,9 @@
         }
         const next = CRSettings.normalize({ ...settings, ...patch });
         const values = Object.fromEntries(Object.keys(patch).filter(key => next[key] !== settings[key]).map(key => [key, next[key]]));
+        const delayChanged = Object.prototype.hasOwnProperty.call(patch, 'subDelay') && next.subDelay !== settings.subDelay;
         apply(next, isAI, true);
+        if (delayChanged) emitDelayPreview(next.subDelay);
         if (Object.keys(values).length) styleSaver.queue(values, immediate);
         else if (immediate) styleSaver.flush();
     }
@@ -141,13 +175,16 @@
         listen(controls.resetPosition, 'click', () => save(POSITION, true));
         listen(controls.resetAll, 'click', () => save(STYLE, true));
         listen(wrapper, 'click', event => event.stopPropagation());
+        listen(wrapper, 'dblclick', event => event.stopPropagation());
         listen(wrapper, 'pointerdown', event => event.stopPropagation());
         listen(wrapper, 'keydown', event => event.stopPropagation());
         listen(document, 'pointerdown', event => {
             if (!isHosted() && panel && !panel.hidden && !wrapper.contains(event.target)) setPanelOpen(false);
         }, true);
         listen(document, 'keydown', event => {
-            if (!isHosted() && event.key === 'Escape' && panel && !panel.hidden) {
+            if (!isHosted() && !event.isComposing && event.key === 'Escape'
+                && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey
+                && panel && !panel.hidden) {
                 event.preventDefault(); event.stopPropagation(); setPanelOpen(false, true);
             }
         }, true);
@@ -199,7 +236,10 @@
             if (changed('subSize')) text.style.setProperty('--cr-sub-size', `${settings.subSize}px`);
             if (changed('subColor') || sourceChanged) text.style.setProperty('--cr-sub-color', settings.subColor || automaticColor());
             if (changed('subBgOpacity')) text.style.setProperty('--cr-sub-bg', `rgba(0, 0, 0, ${settings.subBgOpacity / 100})`);
-            if (changed('subLocked')) text.dataset.crLocked = String(settings.subLocked);
+            if (changed('subLocked')) {
+                text.dataset.crLocked = String(settings.subLocked);
+                container.classList?.toggle('cr-dual-sub-locked', Boolean(settings.subLocked));
+            }
             if (changed('subSize') || changed('subWidth')) scheduleMeasure();
         }
         appliedSettings = { ...settings, isAI };
@@ -208,7 +248,7 @@
         controls.size.output.textContent = `${settings.subSize}px`;
         controls.bottom.input.value = settings.subBottom === 'auto' ? 10 : settings.subBottom;
         controls.bottom.input.disabled = Boolean(settings.subLocked);
-        controls.bottom.output.textContent = settings.subBottom === 'auto'
+        controls.bottom.output.textContent = (settings.subBottom === 'auto' || settings.subTop !== 'auto')
             ? message('subtitle_position_free', 'Custom position') : `${settings.subBottom}%`;
         controls.color.value = settings.subColor || automaticColor();
         controls.autoColor.setAttribute('aria-pressed', String(!settings.subColor));
@@ -229,7 +269,12 @@
         if (!parentRect.width || !parentRect.height) return;
         const left = Math.max(0, Math.min(parentRect.width - textRect.width, drag.initialLeft + drag.x - drag.startX));
         const top = Math.max(0, Math.min(parentRect.height - textRect.height, drag.initialTop + drag.y - drag.startY));
-        drag.position = { subLeft: `${left / parentRect.width * 100}%`, subTop: `${top / parentRect.height * 100}%`, subBottom: 'auto', subWidth: 'auto' };
+        drag.position = {
+            subLeft: formatDragPercent(left, parentRect.width),
+            subTop: formatDragPercent(top, parentRect.height),
+            subBottom: 'auto',
+            subWidth: 'auto'
+        };
         // All geometry is read before position or measurement CSS is written.
         measure(textRect, parentRect);
         container.dataset.crFreePosition = 'true';
@@ -308,7 +353,9 @@
             if (!globalThis.CRPlayerControls && getComputedStyle(player).position === 'static') {
                 const previous = player.style.position, positionedPlayer = player;
                 player.style.position = 'relative';
-                restorePosition = () => { positionedPlayer.style.position = previous; };
+                restorePosition = () => {
+                    if (positionedPlayer.style.position === 'relative') positionedPlayer.style.position = previous;
+                };
             }
         }
         container = nextContainer;
