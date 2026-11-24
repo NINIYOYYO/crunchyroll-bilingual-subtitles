@@ -126,7 +126,7 @@ npm test
 or directly with:
 
 ```bash
-node --test tests/*.test.mjs
+node --test
 ```
 
 The tests exercise source code with simulated players and APIs, including cancellation, audio changes, official-track gaps, ASS/VTT parsing, streaming failures, preload limits, persistent caching, retranslation, history panel, locale completeness, and drag interactions. They do not replace end-to-end validation with a real Crunchyroll account.

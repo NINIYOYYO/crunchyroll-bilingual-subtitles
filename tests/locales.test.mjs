@@ -27,13 +27,16 @@ function collectReferencedKeys() {
         for (const match of text.matchAll(/__MSG_([A-Za-z0-9_]+)__/g)) {
             if (!match[1].startsWith('@@')) used.add(match[1]);
         }
-        for (const match of text.matchAll(/\b(?:getMessage|message)\(\s*['"]([a-z0-9_]+)['"]/g)) {
+        for (const match of text.matchAll(/\b(?:safeGetMessage|getMessage|message)\(\s*['"]([a-z0-9_]+)['"]/g)) {
             used.add(match[1]);
         }
-        // Support ternary expressions like getMessage(cond ? 'key_a' : 'key_b')
-        for (const match of text.matchAll(/\b(?:getMessage|message)\([^)\n]*\?\s*['"]([a-z0-9_]+)['"]\s*:\s*['"]([a-z0-9_]+)['"]/g)) {
+        // Support single-line and multiline ternary key expressions in the first argument.
+        for (const match of text.matchAll(/\b(?:safeGetMessage|getMessage|message)\(\s*[^,)]*\?\s*['"]([a-z0-9_]+)['"]\s*:\s*['"]([a-z0-9_]+)['"]/g)) {
             used.add(match[1]);
             used.add(match[2]);
+        }
+        for (const match of text.matchAll(/\bdata-i18n(?:-[a-z-]+)?=["']([a-z0-9_]+)["']/g)) {
+            used.add(match[1]);
         }
     }
 

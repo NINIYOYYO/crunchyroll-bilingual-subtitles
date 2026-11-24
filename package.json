@@ -5,6 +5,6 @@
   "description": "AI bilingual subtitle extension for Crunchyroll",
   "license": "GPL-3.0-or-later",
   "scripts": {
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test"
   }
 }
