@@ -200,6 +200,52 @@ test('CR_SUBTITLE_DATA never leaks Authorization headers and handles CR_CROSS_TR
     h.pending[2].resolve({ ok: true });
 });
 
+test('CR_CROSS_TRACK_REQUEST accepts crunchyrollsvc.com playback microservice domains', async () => {
+    const h = harness('https://www.crunchyroll.com/watch/EP456/katamari-episode');
+    const playReq = h.window.fetch('https://cr-play-service.prd.crunchyrollsvc.com/playback/v3/GUID_MAIN/web/chrome/play', {
+        headers: { Authorization: 'Bearer svc-jwt' },
+        credentials: 'include'
+    });
+    h.pending[0].resolve(response({ token: 'svc-orig-token', subtitles: { 'en-US': { url: 'https://v.vrv.co/en.ass' } } }));
+    await playReq;
+    await flush();
+
+    assert.equal(h.emitted.length, 1);
+    h.requestCrossTrack({
+        requestId: 'svc-req-1',
+        requestGeneration: h.emitted[0].requestGeneration,
+        targetGuid: 'GUID_JA_SVC'
+    });
+    await flush();
+
+    assert.equal(h.pending.length, 2);
+    const [crossUrl, crossOpts] = h.pending[1].args;
+    assert.equal(crossUrl, 'https://cr-play-service.prd.crunchyrollsvc.com/playback/v3/GUID_JA_SVC/web/chrome/play?cr_cross_track=1');
+    assert.equal(crossOpts.headers.authorization, 'Bearer svc-jwt');
+    assert.equal(crossOpts.credentials, 'include');
+
+    h.pending[1].resolve({
+        ok: true,
+        json: async () => ({
+            assetId: 'SVC_ASSET',
+            token: 'svc-temp-token',
+            subtitles: { 'zh-CN': { url: 'https://v.vrv.co/zh.ass' } }
+        })
+    });
+    await flush();
+
+    assert.equal(h.crossTrackResponses.length, 1);
+    assert.equal(h.crossTrackResponses[0].ok, true);
+    assert.equal(h.crossTrackResponses[0].data.token, undefined);
+    assert.equal(h.crossTrackResponses[0].data.subtitles['zh-CN'].url, 'https://v.vrv.co/zh.ass');
+
+    assert.equal(h.pending.length, 3);
+    const [deleteUrl, deleteOpts] = h.pending[2].args;
+    assert.equal(deleteUrl, 'https://cr-play-service.prd.crunchyrollsvc.com/playback/v1/token/SVC_ASSET/svc-temp-token');
+    assert.equal(deleteOpts.method, 'DELETE');
+    h.pending[2].resolve({ ok: true });
+});
+
 test('CR_CROSS_TRACK_REQUEST rejects invalid targetGuid and untrusted base URLs', async () => {
     const h = harness('https://www.crunchyroll.com/watch/EP123');
     const playReq = h.window.fetch('https://evil.example/playback/v3/ORIG/play');

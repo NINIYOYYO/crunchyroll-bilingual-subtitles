@@ -1113,15 +1113,24 @@ test('custom_llm rejects missing apiUrl and non-loopback HTTP as critical errors
         await insecurePort.send([{ id: 1, text: 'Hi' }], { ...llmSettings, apiUrl: 'http://remote.example/v1/chat/completions', apiKey: 'k' });
         assert.equal(insecurePort.messages.at(-1).success, false);
         assert.equal(insecurePort.messages.at(-1).critical, true);
+
+        const ipv6LoopbackPort = loaded.connectPort(mode);
+        await ipv6LoopbackPort.send([{ id: 1, text: 'Hi' }], { ...llmSettings, apiUrl: 'http://[::1]:11434/v1/chat/completions', apiKey: 'k' });
+        assert.equal(ipv6LoopbackPort.messages.at(-1).success, false);
+        assert.equal(ipv6LoopbackPort.messages.at(-1).critical, true);
     }
     assert.equal(fetchCalls, 0);
 
-    // Localhost HTTP remains allowed for local Ollama/vLLM servers.
-    const localResult = await loaded.context.handleBatchTranslation([{ id: 1, text: 'Hi' }], {
+    // Localhost and 127.0.0.1 HTTP remain allowed for local Ollama/vLLM servers.
+    const localIpResult = await loaded.context.handleBatchTranslation([{ id: 1, text: 'Hi' }], {
         ...llmSettings, apiUrl: 'http://127.0.0.1:11434/v1/chat/completions'
     });
-    assert.deepEqual(plain(localResult), ['本地']);
-    assert.equal(fetchCalls, 1);
+    assert.deepEqual(plain(localIpResult), ['本地']);
+    const localhostResult = await loaded.context.handleBatchTranslation([{ id: 1, text: 'Hi' }], {
+        ...llmSettings, apiUrl: 'http://localhost:11434/v1/chat/completions'
+    });
+    assert.deepEqual(plain(localhostResult), ['本地']);
+    assert.equal(fetchCalls, 2);
 });
 
 test('background loads apiKey from chrome.storage.local when omitted by content script', async () => {

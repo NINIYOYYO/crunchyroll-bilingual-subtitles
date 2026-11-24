@@ -893,7 +893,7 @@ function validateCustomLlmUrl(apiUrl) {
     }
     if (parsed.protocol === 'https:') return trimmed;
     const host = parsed.hostname.toLowerCase();
-    const isLoopback = host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1';
+    const isLoopback = host === 'localhost' || host === '127.0.0.1';
     if (parsed.protocol === 'http:' && isLoopback) return trimmed;
     throw translationError('Custom API URL must use HTTPS (HTTP is only allowed for localhost).', 400);
 }

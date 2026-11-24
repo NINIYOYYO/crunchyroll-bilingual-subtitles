@@ -88,7 +88,7 @@
     }
 
     /**
-     * Validate that a URL uses HTTPS and targets crunchyroll.com.
+     * Validate that a URL uses HTTPS and targets crunchyroll.com or crunchyrollsvc.com.
      *
      * @param {string} rawUrl - Candidate absolute URL.
      * @returns {URL|null} Parsed trusted URL, or null if untrusted.
@@ -99,7 +99,11 @@
             const parsed = new URL(rawUrl);
             if (parsed.protocol !== 'https:') return null;
             const host = parsed.hostname.toLowerCase();
-            if (host !== 'crunchyroll.com' && !host.endsWith('.crunchyroll.com')) return null;
+            const trusted = host === 'crunchyroll.com'
+                || host.endsWith('.crunchyroll.com')
+                || host === 'crunchyrollsvc.com'
+                || host.endsWith('.crunchyrollsvc.com');
+            if (!trusted) return null;
             return parsed;
         } catch (_) {
             return null;
