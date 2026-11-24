@@ -434,7 +434,7 @@ test('exhausted streaming failures return retry metadata and never a successful 
     const request = port.send([{ id: 7, text: 'Source' }], llmSettings);
     await loaded.clock.advance(10000);
     await request;
-    assert.equal(calls, 3);
+    assert.equal(calls, 2);
     const done = port.messages.filter(message => message.type === 'done');
     assert.equal(done.length, 1);
     assert.equal(done[0].success, false);
@@ -597,7 +597,7 @@ test('rolling RPM history survives service worker restart via session storage', 
     const firstWorker = loadBackground(async () => jsonResponse(googleResult('第一次')), storage);
     await firstWorker.context.handleBatchTranslation(['First'], settings);
     await flushPromises();
-    assert.deepEqual(saved.crTranslationRequestStarts, [0]);
+    assert.deepEqual(saved.crTranslationRequestStarts, { google: [0] });
 
     const starts = [];
     const nextWorker = loadBackground(async () => {
@@ -612,7 +612,7 @@ test('rolling RPM history survives service worker restart via session storage', 
     assert.deepEqual(plain(await request), ['第二次']);
     assert.deepEqual(starts, [60000]);
     await flushPromises();
-    assert.deepEqual(saved.crTranslationRequestStarts, [60000]);
+    assert.deepEqual(saved.crTranslationRequestStarts, { google: [60000] });
 });
 
 function memoryCacheStorage(initial = {}) {
@@ -677,9 +677,10 @@ test('cache identities isolate source, episode, language and translation setting
         await cachedBatch(loaded, line, { ...llmSettings, ...patch });
     }
     await cachedBatch(loaded, line, llmSettings, { cacheContext: 'episode-track-B' });
+    // Different cue ID with identical source text in the same episode shares cache (sign dedup).
     await cachedBatch(loaded, [{ id: 8, text: 'Source' }]);
     await cachedBatch(loaded, [{ id: 7, text: 'Changed source' }]);
-    assert.equal(calls, 9);
+    assert.equal(calls, 8);
 });
 
 test('partial cache hits send only missing cues and reconstruct the requested order across Port modes', async () => {
@@ -930,4 +931,342 @@ test('a disconnect discovered while reporting translating prevents the HTTP atte
     await assert.rejects(request, { name: 'AbortError' });
     assert.equal(calls, 0);
     assert.equal(await loaded.context.withTranslationRequest(llmSettings, async () => 'next'), 'next');
+});
+
+
+test('cold-start cache load timeout never overwrites persisted disk entries and merges on recovery', async () => {
+    const existingKey = 'a'.repeat(64);
+    const storage = memoryCacheStorage({ crTranslationCacheV1: { version: 1, entries: [[existingKey, '历史译文']] } });
+    const originalGet = storage.get.bind(storage);
+    let stallGet = true;
+    storage.get = async key => {
+        if (stallGet) return new Promise(() => {});
+        return originalGet(key);
+    };
+
+    const loaded = loadBackground(async (_, options) => jsonResponse(
+        completion(requestedIds(options).map(id => `[ID:${id}] 新译文${id}`).join('\n'))
+    ), undefined, storage);
+    let req1Done = false;
+    const req1 = cachedBatch(loaded, [{ id: 7, text: 'Fresh cue' }], { ...llmSettings, apiKey: 'k' }).then(port => {
+        req1Done = true;
+        return port;
+    });
+    for (let i = 0; i < 10 && !req1Done; i++) {
+        await loaded.clock.advance(1000);
+        await new Promise(resolve => setImmediate(resolve));
+    }
+    assert.equal(req1Done, true);
+    await req1;
+    // Allow queued recovery write attempt to time out cleanly as well.
+    for (let i = 0; i < 3; i++) {
+        await loaded.clock.advance(1000);
+        await new Promise(resolve => setImmediate(resolve));
+    }
+
+    // Disk cache must remain untouched while storage.get is timed out.
+    assert.equal(storage.writes.length, 0);
+    assert.deepEqual(storage.saved.crTranslationCacheV1.entries, [[existingKey, '历史译文']]);
+
+    // Once storage recovers, subsequent write merges disk history underneath new entries.
+    stallGet = false;
+    await cachedBatch(loaded, [{ id: 8, text: 'Second cue' }], { ...llmSettings, apiKey: 'k' });
+    await waitForIO(() => storage.writes.length >= 1);
+    const entries = storage.saved.crTranslationCacheV1.entries;
+    assert.equal(entries.some(([k, v]) => k === existingKey && v === '历史译文'), true);
+    assert.equal(entries.some(([, v]) => v === '新译文7'), true);
+    assert.equal(entries.some(([, v]) => v === '新译文8'), true);
+});
+
+test('identical source texts with different cue IDs deduplicate within a batch and share persistent cache', async () => {
+    const calls = [];
+    const loaded = loadBackground(async (_, options) => {
+        const ids = requestedIds(options);
+        calls.push(ids);
+        return jsonResponse(completion(ids.map(id => `[ID:${id}] 招牌`).join('\n')));
+    }, undefined, memoryCacheStorage());
+
+    const first = await cachedBatch(loaded, [
+        { id: 100, text: 'RAMEN SHOP' },
+        { id: 101, text: 'RAMEN SHOP' },
+        { id: 102, text: 'RAMEN SHOP' }
+    ]);
+    assert.deepEqual(calls, [[100]]);
+    assert.deepEqual(plain(first.messages.at(-1).translations), ['招牌', '招牌', '招牌']);
+
+    const second = await cachedBatch(loaded, [{ id: 250, text: 'RAMEN SHOP' }]);
+    assert.equal(calls.length, 1);
+    assert.deepEqual(plain(second.messages.at(-1).translations), ['招牌']);
+});
+
+test('Google target language normalization shares cache across es-419 and es-ES and preserves zh-CN/zh-TW', async () => {
+    const urls = [];
+    const loaded = loadBackground(async url => {
+        urls.push(url);
+        return jsonResponse(googleResult('Hola'));
+    }, undefined, memoryCacheStorage());
+
+    await cachedBatch(loaded, [{ id: 1, text: 'Hello' }], { ...googleSettings, secondLang: 'es-419' });
+    await cachedBatch(loaded, [{ id: 2, text: 'Hello' }], { ...googleSettings, secondLang: 'es-ES' });
+    assert.equal(urls.length, 1);
+    assert.equal(new URL(urls[0]).searchParams.get('tl'), 'es');
+
+    await cachedBatch(loaded, [{ id: 3, text: 'Hello' }], { ...googleSettings, secondLang: 'zh-CN' });
+    await cachedBatch(loaded, [{ id: 4, text: 'Hello' }], { ...googleSettings, secondLang: 'zh-HK' });
+    assert.equal(urls.length, 3);
+    assert.equal(new URL(urls[1]).searchParams.get('tl'), 'zh-CN');
+    assert.equal(new URL(urls[2]).searchParams.get('tl'), 'zh-TW');
+});
+
+test('OpenAI reasoning models omit temperature and proprietary reasoning field only targets OpenRouter', async () => {
+    const payloads = [];
+    const headersList = [];
+    const loaded = loadBackground(async (_, options) => {
+        payloads.push(JSON.parse(options.body));
+        headersList.push(options.headers);
+        return jsonResponse(completion('[ID:1] 译文'));
+    });
+
+    for (const aiModel of ['o1-preview', 'o3-mini', 'o4-mini', 'openai/gpt-5-mini']) {
+        await loaded.context.handleBatchTranslation([{ id: 1, text: 'Hi' }], {
+            ...llmSettings, apiUrl: 'https://api.openai.com/v1/chat/completions', aiModel, reasoningEnabled: false
+        });
+        const latest = payloads.at(-1);
+        assert.equal('temperature' in latest, false, `${aiModel} must omit temperature`);
+        assert.equal(latest.reasoning_effort, 'low');
+        assert.equal('reasoning' in latest, false);
+    }
+
+    await loaded.context.handleBatchTranslation([{ id: 1, text: 'Hi' }], {
+        ...llmSettings, apiUrl: 'https://api.deepseek.com/v1/chat/completions', aiModel: 'deepseek-chat', reasoningEnabled: false
+    });
+    assert.equal(payloads.at(-1).temperature, 0.1);
+    assert.equal('reasoning' in payloads.at(-1), false);
+    assert.equal(headersList.at(-1)['HTTP-Referer'], undefined);
+    assert.equal(headersList.at(-1)['X-Title'], undefined);
+
+    await loaded.context.handleBatchTranslation([{ id: 1, text: 'Hi' }], {
+        ...llmSettings, apiUrl: 'https://openrouter.ai/api/v1/chat/completions', aiModel: 'meta-llama/llama-3', reasoningEnabled: false
+    });
+    assert.deepEqual(payloads.at(-1).reasoning, { enabled: false });
+    assert.equal(headersList.at(-1)['HTTP-Referer'], 'https://www.crunchyroll.com');
+    assert.equal(headersList.at(-1)['X-Title'], 'CR Dual Subs Plugin');
+});
+
+test('Google engine tolerates delimiter whitespace, bisects mismatches without literal delimiter leakage, splits long GET URLs, and guards empty responses', async () => {
+    const queries = [];
+    const loaded = loadBackground(async url => {
+        const q = new URL(url).searchParams.get('q');
+        queries.push(q);
+        if (q.includes('MISMATCH_A') && q.includes('MISMATCH_B')) {
+            // Simulate Google collapsing delimiter between lines.
+            return jsonResponse(googleResult('甲\n\n乙'));
+        }
+        if (q === 'MISMATCH_A') return jsonResponse(googleResult('甲'));
+        if (q === 'MISMATCH_B') return jsonResponse(googleResult('乙'));
+        if (q.includes('SPACE_A')) return jsonResponse(googleResult('一\n ||| \n二'));
+        if (q === 'EMPTY_RESP') return jsonResponse([null, null, 'en']);
+        return jsonResponse(googleResult(q.split('\n\n|||\n\n').map((_, i) => `T${i}`).join('\n\n|||\n\n')));
+    });
+
+    const spaced = await loaded.context.handleBatchTranslation([
+        { id: 1, text: 'SPACE_A' }, { id: 2, text: 'SPACE_B' }
+    ], googleSettings);
+    assert.deepEqual(plain(spaced), ['一', '二']);
+
+    const bisected = await loaded.context.handleBatchTranslation([
+        { id: 1, text: 'MISMATCH_A' }, { id: 2, text: 'MISMATCH_B' }
+    ], googleSettings);
+    assert.deepEqual(plain(bisected), ['甲', '乙']);
+
+    // Oversized Japanese batch must be split so each encoded query stays bounded.
+    const longLines = Array.from({ length: 20 }, (_, i) => ({ id: i, text: '日本語の字幕テスト文章です'.repeat(4) }));
+    const beforeCount = queries.length;
+    const longResult = await loaded.context.handleBatchTranslation(longLines, googleSettings);
+    assert.equal(longResult.length, 20);
+    assert.ok(queries.length - beforeCount > 1, 'Oversized batch must split into multiple Google GET requests');
+    for (const q of queries.slice(beforeCount)) {
+        assert.ok(encodeURIComponent(q).length <= 1800);
+    }
+
+    const emptyPromise = loaded.context.handleBatchTranslation([{ id: 1, text: 'EMPTY_RESP' }], googleSettings);
+    const settledEmpty = emptyPromise.catch(err => err);
+    await loaded.clock.advance(5000);
+    const emptyErr = await settledEmpty;
+    assert.match(emptyErr.message, /Google translation failed after 2 attempts/);
+});
+
+test('custom_llm rejects missing apiUrl and non-loopback HTTP as critical errors without falling back to Google', async () => {
+    let fetchCalls = 0;
+    const loaded = loadBackground(async () => {
+        fetchCalls++;
+        return jsonResponse(completion('[ID:1] 本地'));
+    });
+
+    for (const mode of ['translate_batch', 'translate_stream']) {
+        const missingUrlPort = loaded.connectPort(mode);
+        await missingUrlPort.send([{ id: 1, text: 'Hi' }], { ...llmSettings, apiUrl: '' });
+        assert.equal(missingUrlPort.messages.at(-1).success, false);
+        assert.equal(missingUrlPort.messages.at(-1).critical, true);
+
+        const insecurePort = loaded.connectPort(mode);
+        await insecurePort.send([{ id: 1, text: 'Hi' }], { ...llmSettings, apiUrl: 'http://remote.example/v1/chat/completions', apiKey: 'k' });
+        assert.equal(insecurePort.messages.at(-1).success, false);
+        assert.equal(insecurePort.messages.at(-1).critical, true);
+    }
+    assert.equal(fetchCalls, 0);
+
+    // Localhost HTTP remains allowed for local Ollama/vLLM servers.
+    const localResult = await loaded.context.handleBatchTranslation([{ id: 1, text: 'Hi' }], {
+        ...llmSettings, apiUrl: 'http://127.0.0.1:11434/v1/chat/completions'
+    });
+    assert.deepEqual(plain(localResult), ['本地']);
+    assert.equal(fetchCalls, 1);
+});
+
+test('background loads apiKey from chrome.storage.local when omitted by content script', async () => {
+    let sentAuth;
+    const storage = memoryCacheStorage({ apiKey: 'stored-secret-key' });
+    const loaded = loadBackground(async (_, options) => {
+        sentAuth = options.headers.Authorization;
+        return jsonResponse(completion('[ID:5] 已认证'));
+    }, undefined, storage);
+
+    const port = loaded.connectPort('translate_batch');
+    await port.send([{ id: 5, text: 'Hello' }], { ...llmSettings });
+    assert.equal(sentAuth, 'Bearer stored-secret-key');
+    assert.deepEqual(plain(port.messages.at(-1).translations), ['已认证']);
+});
+
+test('Retry-After header delays retries capped at 30s and RPM buckets isolate engines', async () => {
+    let llmCalls = 0;
+    const loaded = loadBackground(async url => {
+        if (url.includes('googleapis.com')) return jsonResponse(googleResult('谷歌'));
+        llmCalls++;
+        if (llmCalls === 1) {
+            return {
+                ok: false,
+                status: 429,
+                headers: new Headers({ 'Retry-After': '120' }),
+                text: async () => JSON.stringify({ error: { message: 'Provider overloaded right now' } })
+            };
+        }
+        return jsonResponse(completion('[ID:1] 恢复'));
+    });
+
+    // Exhaust Google RPM=1 bucket, then verify custom_llm is NOT blocked by Google's bucket.
+    await loaded.context.handleBatchTranslation(['G1'], { ...googleSettings, rpmLimitEnabled: true, rpmValue: 1 });
+    const llmReq = loaded.context.handleBatchTranslation([{ id: 1, text: 'L1' }], { ...llmSettings, rpmLimitEnabled: true, rpmValue: 10 });
+    await flushPromises();
+    assert.equal(llmCalls, 1, 'custom_llm must not wait on Google RPM bucket');
+
+    // Retry-After: 120s must be capped at 30s.
+    await loaded.clock.advance(29999);
+    assert.equal(llmCalls, 1);
+    await loaded.clock.advance(1);
+    assert.deepEqual(plain(await llmReq), ['恢复']);
+    assert.equal(llmCalls, 2);
+});
+
+test('concurrent ports requesting the same uncached cue coalesce into one HTTP request and survive single-port disconnect', async () => {
+    let calls = 0;
+    const body = deferred();
+    const loaded = loadBackground(async () => {
+        calls++;
+        return { ok: true, json: () => body.promise };
+    }, undefined, memoryCacheStorage());
+
+    const portA = loaded.connectPort('translate_batch');
+    const portB = loaded.connectPort('translate_batch');
+    const reqA = portA.send([{ id: 10, text: 'Shared line' }], llmSettings, { cacheContext: 'ep-1' });
+    const reqB = portB.send([{ id: 99, text: 'Shared line' }], llmSettings, { cacheContext: 'ep-1' });
+    await waitForIO(() => calls === 1);
+
+    // Disconnecting portA must NOT abort the shared request still awaited by portB.
+    portA.disconnect();
+    await reqA;
+    body.resolve(completion('[ID:10] 共享译文'));
+    await reqB;
+
+    assert.equal(calls, 1);
+    assert.deepEqual(plain(portB.messages.at(-1).translations), ['共享译文']);
+});
+
+test('non-streaming LLM and repairMissingCues tolerate slow headers beyond 25 seconds', async () => {
+    let calls = 0;
+    const gates = [deferred(), deferred()];
+    const loaded = loadBackground(async () => {
+        const idx = calls++;
+        await gates[idx].promise;
+        return jsonResponse(completion(idx === 0 ? '[ID:1] 一\n[ID:2] 二' : '[ID:3] 三'));
+    });
+
+    const req = loaded.context.handleBatchTranslation([
+        { id: 1, text: 'One' }, { id: 2, text: 'Two' }, { id: 3, text: 'Three' }
+    ], llmSettings);
+    await loaded.clock.advance(60000);
+    assert.equal(calls, 1, 'Non-streaming LLM headers must not abort at 25s');
+    gates[0].resolve();
+    await loaded.clock.advance(60000);
+    assert.equal(calls, 2, 'repairMissingCues headers must not abort at 25s');
+    gates[1].resolve();
+    assert.deepEqual(plain(await req), ['一', '二', '三']);
+});
+
+test('null messages, null settings, and stalled session storage do not crash or deadlock', async () => {
+    const stalledSession = { get: () => new Promise(() => {}), set: async () => {} };
+    const loaded = loadBackground(async () => jsonResponse(googleResult('正常')), stalledSession);
+
+    // Null onMessage payload must not throw synchronously.
+    assert.doesNotThrow(() => loaded.sendMessage(null));
+
+    // Null settings on Port must cleanly return a failure done event without throwing inside catch.
+    const badPort = loaded.connectPort('translate_batch');
+    await badPort.send([{ id: 1, text: 'Hi' }], null);
+    assert.equal(badPort.messages.at(-1).type, 'done');
+    assert.equal(badPort.messages.at(-1).success, false);
+
+    // Stalled session storage must time out and release queued requests instead of deadlocking.
+    const req = loaded.context.handleBatchTranslation(['Hi'], { ...googleSettings, rpmLimitEnabled: true, rpmValue: 5 });
+    await loaded.clock.advance(1000);
+    assert.deepEqual(plain(await req), ['正常']);
+});
+
+test('inline think tags, trailing model notes, escaped streaming JSON, end_turn finish_reason, and requestLimits are handled safely', async () => {
+    let streamController;
+    const encoder = new TextEncoder();
+    const loaded = loadBackground(async () => new Response(new ReadableStream({ start(c) { streamController = c; } })));
+
+    // Streaming split <think> tags and trailing blank-line notes must never leak into output.
+    const port = loaded.connectPort('translate_stream');
+    const streamReq = port.send([{ id: 10, text: 'Hello' }, { id: 11, text: 'World' }], llmSettings);
+    await flushPromises();
+    for (const piece of ['<th', 'ink>[ID:10] 草稿思考\n</th', 'ink>\n```pal-align\n[ID:10] 你好\n[ID:11] 世界\n\nNote: translated with anime style.\n```']) {
+        streamController.enqueue(encoder.encode(sseDelta(piece)));
+    }
+    streamController.enqueue(encoder.encode('data: {"choices":[{"delta":{},"finish_reason":"end_turn"}]}\n\n'));
+    streamController.close();
+    await loaded.clock.advance(200);
+    await streamReq;
+
+    const partialsText = JSON.stringify(port.messages.filter(m => m.type === 'partial'));
+    assert.equal(partialsText.includes('草稿思考'), false);
+    assert.equal(partialsText.includes('Note:'), false);
+    assert.deepEqual(plain(port.messages.at(-1)), { type: 'done', success: true, translations: ['你好', '世界'] });
+
+    // Escaped streaming JSON partials and regex metacharacter IDs.
+    const jsonPartials = loaded.context.extractPartialTranslations(
+        '{"10": "Line1\\n\\"Quoted\\" \\u4f60\\u597d", "a+b(1)": "Safe"}',
+        [{ id: 10, text: 'A' }, { id: 'a+b(1)', text: 'B' }]
+    );
+    assert.equal(jsonPartials[10], 'Line1\n"Quoted" 你好');
+    assert.equal(jsonPartials['a+b(1)'], 'Safe');
+
+    // requestLimits aligns with CRSettings.normalize on empty/null/boolean/overflow inputs.
+    assert.deepEqual(plain(loaded.context.requestLimits({ concurrency: '', rpmLimitEnabled: true, rpmValue: null })), {
+        concurrency: 3, rpm: 20, bucket: 'llm:default'
+    });
+    assert.deepEqual(plain(loaded.context.requestLimits({ concurrency: false, rpmLimitEnabled: true, rpmValue: 99999 })), {
+        concurrency: 3, rpm: 1000, bucket: 'llm:default'
+    });
 });
