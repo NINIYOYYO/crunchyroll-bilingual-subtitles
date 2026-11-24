@@ -1,185 +1,404 @@
 /**
- * 导航回归。异步管线与 DOM 自愈回归见 content.test.mjs。
+ * Navigation, capture-phase click protection, SPA slug normalization, multi-video healing,
+ * and pipeline cleanup regression tests.
  */
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-console.log('>>> 开始执行双语字幕扩展核心逻辑自测套件...\n');
+const source = name => fs.readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
+const flush = () => new Promise(resolve => setImmediate(resolve));
 
-// 1. 静态读取并加载 content.js 中的关键函数
-const contentJsPath = new URL('../content.js', import.meta.url);
-const contentJsCode = fs.readFileSync(contentJsPath, 'utf-8');
+function createNavHarness(options = {}) {
+    const ids = new Map();
+    const intervals = new Map();
+    const timeouts = new Map();
+    let timerId = 0;
+    let now = 0;
+    let uiRemoves = 0;
+    let toolsRemoves = 0;
+    let toolsSetupCount = 0;
+    let lastToolsCallbacks = null;
+    const createdTags = [];
 
-// 构建模拟环境 (Mock Environment)
-const mockWindow = {
-    __CR_DUAL_SUBS_INJECTED__: true,
-    addEventListener: () => {},
-    location: {
-        href: 'https://www.crunchyroll.com/watch/G12345/episode-1',
-        pathname: '/watch/G12345/episode-1'
+    function makeNode(tag = 'div', props = {}) {
+        const events = new Map();
+        const styles = new Map();
+        const attrs = new Map();
+        const node = {
+            tagName: String(tag).toUpperCase(),
+            children: [],
+            parentElement: null,
+            isConnected: true,
+            textContent: '',
+            innerHTML: '',
+            style: {
+                setProperty: (k, v) => styles.set(k, v),
+                getPropertyValue: k => styles.get(k) || ''
+            },
+            setAttribute(k, v) {
+                attrs.set(k, String(v));
+                if (k === 'id') this.id = String(v);
+                if (k === 'dir') this.dir = String(v);
+            },
+            getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
+            hasAttribute(k) { return attrs.has(k); },
+            appendChild(child) {
+                child.parentElement = this;
+                child.isConnected = true;
+                this.children.push(child);
+                if (child.id) ids.set(child.id, child);
+                return child;
+            },
+            contains(target) {
+                for (let cur = target; cur; cur = cur.parentElement) {
+                    if (cur === this) return true;
+                }
+                return false;
+            },
+            remove() {
+                this.isConnected = false;
+                if (this.parentElement?.children) {
+                    this.parentElement.children = this.parentElement.children.filter(c => c !== this);
+                }
+                ids.delete(this.id);
+            },
+            addEventListener(name, fn) {
+                if (!events.has(name)) events.set(name, new Set());
+                events.get(name).add(fn);
+            },
+            removeEventListener(name, fn) {
+                events.get(name)?.delete(fn);
+            },
+            dispatch(name, event = {}) {
+                [...(events.get(name) || [])].forEach(fn => fn(event));
+            },
+            dispatchEvent(event) {
+                this.dispatch(event.type, event);
+                return true;
+            },
+            ...props
+        };
+        return node;
     }
-};
 
-const mockDocument = {
-    addEventListener: () => {},
-    createElement: () => ({ setProperty: () => {}, appendChild: () => {}, remove: () => {} }),
-    head: { appendChild: () => {} },
-    documentElement: { appendChild: () => {} },
-    getElementById: () => null,
-    querySelector: () => null,
-    querySelectorAll: () => []
-};
+    const player = makeNode('div', { id: 'player-container' });
+    const body = makeNode('body');
+    const documentElement = makeNode('html');
+    documentElement.appendChild(body);
+    body.appendChild(player);
 
-const mockChrome = {
-    runtime: {
-        id: 'test-extension',
-        getURL: (s) => s,
-        onMessage: { addListener: () => {} },
-        sendMessage: () => {},
-        connect: () => ({
-            onMessage: { addListener: () => {} },
-            onDisconnect: { addListener: () => {} },
-            postMessage: () => {},
-            disconnect: () => {}
+    let videos = [makeNode('video', { currentTime: 1, paused: false, readyState: 4, videoWidth: 1280, videoHeight: 720, currentSrc: 'blob:episode' })];
+    player.appendChild(videos[0]);
+
+    const location = {
+        origin: 'https://www.crunchyroll.com',
+        href: options.href || 'https://www.crunchyroll.com/watch/G12345/episode-1',
+        pathname: options.pathname || '/watch/G12345/episode-1'
+    };
+
+    const document = {
+        ...makeNode('document'),
+        body,
+        head: makeNode('head'),
+        documentElement,
+        createElement(tag) {
+            createdTags.push(String(tag).toLowerCase());
+            return makeNode(tag);
+        },
+        getElementById: id => {
+            if (id === 'player-container') return player;
+            const node = ids.get(id);
+            return node && node.isConnected !== false ? node : null;
+        },
+        querySelector: sel => {
+            if (sel === 'video') return videos[0] || null;
+            if (sel === '#player-container' || sel === '.bitmovinplayer-container') return player;
+            return null;
+        },
+        querySelectorAll: sel => (sel === 'video' ? [...videos] : [])
+    };
+
+    const window = { ...makeNode('window'), location };
+
+    const chrome = {
+        runtime: {
+            id: 'test-ext',
+            lastError: null,
+            getURL: s => s,
+            sendMessage: options.sendMessage || ((_msg, cb) => cb({ success: true })),
+            connect: () => ({
+                onMessage: { addListener() {} },
+                onDisconnect: { addListener() {} },
+                postMessage() {},
+                disconnect() {}
+            })
+        },
+        storage: {
+            local: {
+                get: (defaults, cb) => cb({ ...defaults, ...options.settings }),
+                set() {}
+            },
+            onChanged: { addListener() {} }
+        },
+        i18n: { getMessage: k => k }
+    };
+
+    const sandbox = vm.createContext({
+        window,
+        document,
+        location,
+        chrome,
+        console,
+        URL,
+        Headers,
+        AbortController,
+        TextEncoder,
+        CustomEvent: class { constructor(type, init = {}) { this.type = type; this.detail = init.detail; } },
+        Date: class extends Date { static now() { return now; } },
+        setInterval: (fn, ms) => { const id = ++timerId; intervals.set(id, { fn, ms }); return id; },
+        clearInterval: id => intervals.delete(id),
+        setTimeout: (fn, ms) => { const id = ++timerId; timeouts.set(id, { fn, dueAt: now + Math.max(0, Number(ms) || 0) }); return id; },
+        clearTimeout: id => timeouts.delete(id),
+        getComputedStyle: node => node._computedStyle || { display: 'block', visibility: 'visible', opacity: '1' },
+        fetch: options.fetch || (async () => ({ ok: true, text: async () => 'WEBVTT\n\n00:00.000 --> 00:05.000\nOfficial subtitle' })),
+        CRSubtitleUI: {
+            setup(container) {
+                const wrapper = makeNode('div', { id: 'cr-inplayer-controls-wrapper' });
+                container.appendChild(wrapper);
+            },
+            apply() {},
+            remove() { uiRemoves++; }
+        },
+        CRSubtitleTools: {
+            setup(_container, callbacks) { toolsSetupCount++; lastToolsCallbacks = callbacks; },
+            refresh() {},
+            remove() { toolsRemoves++; }
+        }
+    });
+
+    vm.runInContext(source('settings.js'), sandbox);
+    vm.runInContext(source('content.js'), sandbox);
+
+    return {
+        sandbox,
+        window,
+        document,
+        location,
+        player,
+        chrome,
+        intervals,
+        timeouts,
+        createdTags,
+        makeNode,
+        get videos() { return videos; },
+        set videos(next) { videos = next; },
+        get uiRemoves() { return uiRemoves; },
+        get toolsRemoves() { return toolsRemoves; },
+        get toolsSetupCount() { return toolsSetupCount; },
+        get lastToolsCallbacks() { return lastToolsCallbacks; },
+        get text() { return ids.get('my-cr-dual-sub-text')?.textContent; },
+        runPathPoll() {
+            const poll = [...intervals.values()].find(item => item.ms === 500);
+            if (poll) poll.fn();
+        },
+        runHeartbeat() {
+            const hb = [...intervals.values()].find(item => item.ms === 1000);
+            if (hb) hb.fn();
+        },
+        advance(ms) {
+            const target = now + Math.max(0, Number(ms) || 0);
+            while (true) {
+                let next = null;
+                for (const [id, t] of timeouts) {
+                    if (t.dueAt <= target && (!next || t.dueAt < next[1].dueAt)) next = [id, t];
+                }
+                if (!next) break;
+                timeouts.delete(next[0]);
+                now = Math.max(now, next[1].dueAt);
+                next[1].fn();
+            }
+            now = target;
+        }
+    };
+}
+
+test('content.js does not inject duplicate script tags in isolated world', () => {
+    const h = createNavHarness();
+    assert.equal(h.createdTags.includes('script'), false);
+});
+
+test('capture-phase click handler ignores non-navigation interactions, nested card buttons, disabled controls, and same-episode locale links', async () => {
+    const h = createNavHarness({
+        href: 'https://www.crunchyroll.com/es/watch/G12345/episode-1',
+        pathname: '/es/watch/G12345/episode-1'
+    });
+    h.window.dispatch('CR_SUBTITLE_DATA', {
+        detail: JSON.stringify({
+            url: 'https://www.crunchyroll.com/playback/v3/G12345/play',
+            pagePathname: '/es/watch/G12345/episode-1',
+            episodeId: 'G12345',
+            data: { subtitles: { 'zh-CN': { url: 'https://v.vrv.co/ep1.vtt', format: 'vtt' } } }
         })
-    },
-    storage: {
-        onChanged: { addListener: () => {} },
-        local: {
-            get: (_, cb) => cb({}),
-            set: () => {}
-        }
-    },
-    i18n: {
-        getMessage: (k) => k
-    }
-};
+    });
+    await flush();
+    assert.equal(h.text, 'Official subtitle');
 
-const sandbox = {
-    window: mockWindow,
-    document: mockDocument,
-    location: mockWindow.location,
-    chrome: mockChrome,
-    CRSubtitleUI: { setup() {}, apply() {}, remove() {} },
-    setInterval: () => 1,
-    clearInterval: () => {},
-    setTimeout: (fn) => fn(),
-    clearTimeout: () => {},
-    URL: globalThis.URL,
-    console: console,
-    Headers: globalThis.Headers || class {},
-    fetch: async () => ({ ok: true, text: async () => '', json: async () => ({}) })
-};
-
-vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync(new URL('../settings.js', import.meta.url), 'utf-8'), sandbox);
-
-// 提取并在沙箱中初始化
-vm.runInContext(contentJsCode, sandbox);
-
-// 提取沙箱中的关键函数
-const isGenuineEpisodeNavigation = sandbox.isGenuineEpisodeNavigation;
-
-// -------------------------------------------------------------
-// 测试用例 1：点击“查看更多剧集”按钮（[data-t="see-more-episodes-btn"]）绝对不能被判定为切集
-// -------------------------------------------------------------
-console.log('[Test 1] 校验点击“查看更多剧集”抽屉按钮...');
-{
-    const mockTarget = {
-        closest: (selector) => {
-            if (selector === '[data-t="see-more-episodes-btn"]') return {};
-            return null;
-        }
-    };
-    const event = {
+    // 1. See-more-episodes drawer button.
+    h.document.dispatch('click', {
         button: 0,
-        ctrlKey: false,
-        metaKey: false,
-        shiftKey: false,
-        altKey: false,
-        target: mockTarget
+        target: { closest: sel => (sel === '[data-t="see-more-episodes-btn"]' ? {} : null) }
+    });
+    assert.equal(h.text, 'Official subtitle');
+
+    // 2. Nested Watchlist button inside a different-episode card anchor.
+    const anchor = {
+        href: 'https://www.crunchyroll.com/es/watch/G99999/episode-2',
+        contains: node => node === nestedBtn
     };
-
-    const isNav = isGenuineEpisodeNavigation(event);
-    assert.equal(isNav, false, '点击查看更多剧集按钮必须返回 false，严禁误杀字幕！');
-    console.log('  -> 通过！[data-t="see-more-episodes-btn"] 被正确忽略。');
-}
-
-// -------------------------------------------------------------
-// 测试用例 2：按住 Ctrl / Shift / Meta 或中键点击剧集链接（新标签页打开）不能被判定为当前页切集
-// -------------------------------------------------------------
-console.log('[Test 2] 校验辅助按键（在新标签页打开）操作...');
-{
-    const mockTarget = {
-        closest: (selector) => {
-            if (selector === 'a[href*="/watch/"]') return { href: 'https://www.crunchyroll.com/watch/G99999/episode-2' };
-            return null;
-        }
-    };
-    
-    // Ctrl 键
-    const ctrlEvent = { button: 0, ctrlKey: true, metaKey: false, shiftKey: false, altKey: false, target: mockTarget };
-    assert.equal(isGenuineEpisodeNavigation(ctrlEvent), false, 'Ctrl+Click 必须忽略');
-
-    // 鼠标中键滚轮点击 (button: 1)
-    const midEvent = { button: 1, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, target: mockTarget };
-    assert.equal(isGenuineEpisodeNavigation(midEvent), false, '鼠标中键点击必须忽略');
-
-    console.log('  -> 通过！新标签页/后台打开操作未误杀当前播放器。');
-}
-
-// -------------------------------------------------------------
-// 测试用例 3：点击当前播放剧集的自身链接（同 pathname）不能被判定为切集
-// -------------------------------------------------------------
-console.log('[Test 3] 校验点击当前播放集自身链接...');
-{
-    const mockTarget = {
-        closest: (selector) => {
-            if (selector === 'a[href*="/watch/"]') return { href: 'https://www.crunchyroll.com/watch/G12345/episode-1?t=120' };
-            return null;
-        }
-    };
-    const event = {
+    const nestedBtn = { tagName: 'BUTTON' };
+    h.document.dispatch('click', {
         button: 0,
-        ctrlKey: false,
-        metaKey: false,
-        shiftKey: false,
-        altKey: false,
-        target: mockTarget
-    };
-
-    const isNav = isGenuineEpisodeNavigation(event);
-    assert.equal(isNav, false, '点击同集链接必须返回 false');
-    console.log('  -> 通过！点击同集自身链接不触发重置。');
-}
-
-// -------------------------------------------------------------
-// 测试用例 4：点击真实的下一集按钮或新剧集链接必须准确识别为切集
-// -------------------------------------------------------------
-console.log('[Test 4] 校验点击下一集按钮和真实切集超链接...');
-{
-    // 下一集按钮
-    const nextBtnTarget = {
-        closest: (selector) => {
-            if (selector === '[data-testid="next-episode-button"]') return {};
-            return null;
+        target: {
+            closest: sel => {
+                if (sel === 'a[href*="/watch/"]') return anchor;
+                if (sel.includes('button')) return nestedBtn;
+                return null;
+            }
         }
-    };
-    const nextBtnEvent = { button: 0, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, target: nextBtnTarget };
-    assert.equal(isGenuineEpisodeNavigation(nextBtnEvent), true, '下一集按钮必须返回 true');
+    });
+    assert.equal(h.text, 'Official subtitle', 'clicking Watchlist button inside episode card must not wipe subtitles');
 
-    // 新剧集超链接
-    const newEpTarget = {
-        closest: (selector) => {
-            if (selector === 'a[href*="/watch/"]') return { href: 'https://www.crunchyroll.com/watch/G99999/episode-2' };
-            return null;
+    // 3. Disabled prev/next wrapper or aria-disabled button.
+    h.document.dispatch('click', {
+        button: 0,
+        target: {
+            closest: sel => {
+                if (sel === '[aria-disabled="true"], .disabled, [disabled]') return { disabled: true };
+                if (sel === '.erc-prev-next-episode') return {};
+                return null;
+            }
         }
-    };
-    const newEpEvent = { button: 0, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, target: newEpTarget };
-    assert.equal(isGenuineEpisodeNavigation(newEpEvent), true, '新剧集链接必须返回 true');
+    });
+    assert.equal(h.text, 'Official subtitle');
 
-    console.log('  -> 通过！真实切集操作被精准识别。');
-}
+    // 4. Same episode without locale prefix or slug.
+    h.document.dispatch('click', {
+        button: 0,
+        target: {
+            closest: sel => (sel === 'a[href*="/watch/"]' ? { href: 'https://www.crunchyroll.com/watch/G12345' } : null)
+        }
+    });
+    assert.equal(h.text, 'Official subtitle', 'same episode ID with different locale/slug must not reset pipeline');
 
-console.log('\n>>> 全部 4 项导航测试通过；业务管线回归见 content.test.mjs。');
+    // 5. Modifier click and middle click.
+    h.document.dispatch('click', {
+        button: 0,
+        ctrlKey: true,
+        target: { closest: sel => (sel === 'a[href*="/watch/"]' ? { href: 'https://www.crunchyroll.com/watch/G99999/episode-2' } : null) }
+    });
+    h.document.dispatch('click', {
+        button: 1,
+        target: { closest: sel => (sel === 'a[href*="/watch/"]' ? { href: 'https://www.crunchyroll.com/watch/G99999/episode-2' } : null) }
+    });
+    assert.equal(h.text, 'Official subtitle');
+
+    // 6. Genuine click on a different episode anchor resets pipeline and removes both UI and tools.
+    const uiRemovesBefore = h.uiRemoves;
+    const toolsRemovesBefore = h.toolsRemoves;
+    h.document.dispatch('click', {
+        button: 0,
+        target: { closest: sel => (sel === 'a[href*="/watch/"]' ? { href: 'https://www.crunchyroll.com/es/watch/G99999/episode-2' } : null) }
+    });
+    assert.equal(h.text, '');
+    assert.ok(h.uiRemoves > uiRemovesBefore);
+    assert.ok(h.toolsRemoves > toolsRemovesBefore);
+});
+
+test('SPA replaceState slug normalization preserves active episode while genuine episode switch cleans up', async () => {
+    const h = createNavHarness({
+        href: 'https://www.crunchyroll.com/watch/G12345',
+        pathname: '/watch/G12345'
+    });
+    // Route updates to include slug before manifest finishes arriving.
+    h.location.pathname = '/watch/G12345/full-episode-slug';
+    h.location.href = 'https://www.crunchyroll.com/watch/G12345/full-episode-slug';
+    h.window.dispatch('CR_SUBTITLE_DATA', {
+        detail: JSON.stringify({
+            url: 'https://www.crunchyroll.com/playback/v3/G12345/play',
+            pagePathname: '/watch/G12345',
+            episodeId: 'G12345',
+            data: { subtitles: { 'zh-CN': { url: 'https://v.vrv.co/ep1.vtt', format: 'vtt' } } }
+        })
+    });
+    await flush();
+    assert.equal(h.text, 'Official subtitle');
+
+    // Another replaceState slug tweak on the same episode ID must not wipe subtitles.
+    h.location.pathname = '/es/watch/G12345/translated-slug';
+    h.runPathPoll();
+    assert.equal(h.text, 'Official subtitle');
+
+    // Switching to a genuinely different episode ID resets everything.
+    const toolsRemovesBefore = h.toolsRemoves;
+    h.location.pathname = '/es/watch/G88888/next-episode';
+    h.runPathPoll();
+    assert.equal(h.text, '');
+    assert.ok(h.toolsRemoves > toolsRemovesBefore);
+});
+
+test('multi-video healing ignores idle or hidden ad video elements ahead of the active content video', () => {
+    const h = createNavHarness();
+    const adVideo = h.makeNode('video', {
+        currentTime: 0,
+        paused: true,
+        readyState: 0,
+        videoWidth: 0,
+        videoHeight: 0,
+        _computedStyle: { display: 'none', visibility: 'hidden', opacity: '0' },
+        getBoundingClientRect: () => ({ width: 0, height: 0, top: 0, bottom: 0, left: 0, right: 0 })
+    });
+    const contentVideo = h.makeNode('video', {
+        currentTime: 12,
+        paused: false,
+        readyState: 4,
+        videoWidth: 1920,
+        videoHeight: 1080,
+        currentSrc: 'blob:main-episode',
+        getBoundingClientRect: () => ({ width: 800, height: 450, top: 0, bottom: 450, left: 0, right: 800 })
+    });
+    h.player.appendChild(adVideo);
+    h.player.appendChild(contentVideo);
+    // Place idle ad video BEFORE active episode video in DOM order.
+    h.videos = [adVideo, contentVideo];
+
+    const cues = [
+        { cueId: 0, start: 0, end: 5, text: 'Intro' },
+        { cueId: 1, start: 10, end: 15, text: 'Main episode line' }
+    ];
+    h.sandbox.renderSubtitlesOnVideo(cues, false, h.sandbox.CRSettings.normalize());
+    assert.equal(h.text, 'Main episode line', 'must bind to active content video rather than idle ad video');
+
+    // Heartbeat must keep active content video bound.
+    h.runHeartbeat();
+    assert.equal(h.text, 'Main episode line');
+});
+
+test('default onClearCache reports runtime.lastError failures honestly and ensurePlayerControls reuses stable callbacks', async () => {
+    const h = createNavHarness({
+        sendMessage: (_msg, cb) => {
+            h.chrome.runtime.lastError = { message: 'Service worker unreachable' };
+            cb(undefined);
+            h.chrome.runtime.lastError = null;
+        }
+    });
+    h.runPathPoll();
+    const firstCallbacks = h.lastToolsCallbacks;
+    h.runPathPoll();
+    h.runPathPoll();
+    assert.equal(h.lastToolsCallbacks, firstCallbacks, 'ensurePlayerControls must reuse stable callback reference');
+    const clearResult = await firstCallbacks.onClearCache();
+    assert.equal(clearResult.success, false);
+    assert.match(clearResult.error, /Service worker unreachable/);
+});

@@ -10,31 +10,45 @@ const flush = () => new Promise(resolve => setImmediate(resolve));
 function harness(options = {}) {
     const ids = new Map(), intervals = new Map(), timeouts = new Map(), messages = [], ports = [], storageListeners = [];
     let timerId = 0, now = 0;
-    function element() {
-        const events = new Map(), styles = new Map();
+    function element(tag = 'div') {
+        const events = new Map(), styles = new Map(), attrs = new Map();
         return {
+            tagName: String(tag).toUpperCase(),
             textContent: '', innerHTML: '', isConnected: true,
             style: { setProperty: (k, v) => styles.set(k, v), getPropertyValue: k => styles.get(k) || '' },
-            appendChild(child) { child.parentElement = this; child.isConnected = true; if (child.id) ids.set(child.id, child); },
+            setAttribute(k, v) { attrs.set(k, String(v)); if (k === 'id') this.id = String(v); if (k === 'dir') this.dir = String(v); },
+            getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
+            appendChild(child) { child.parentElement = this; child.isConnected = true; if (child.id) ids.set(child.id, child); return child; },
             remove() { this.isConnected = false; ids.delete(this.id); },
             addEventListener(name, listener) { if (!events.has(name)) events.set(name, new Set()); events.get(name).add(listener); },
             removeEventListener(name, listener) { events.get(name)?.delete(listener); },
-            dispatch(name, event = {}) { events.get(name)?.forEach(listener => listener(event)); }
+            dispatch(name, event = {}) { [...(events.get(name) || [])].forEach(listener => listener(event)); },
+            dispatchEvent(event) { this.dispatch(event.type, event); return true; }
         };
     }
-    const player = element();
-    const body = element(), documentElement = element();
-    body.tagName = 'BODY'; documentElement.tagName = 'HTML';
+    const player = element('div');
+    const body = element('body'), documentElement = element('html');
     documentElement.appendChild(body); body.appendChild(player);
-    let video = { ...element(), currentTime: 1 };
+    let video = { ...element('video'), currentTime: 1 };
     const document = {
-        ...element(), createElement: element, body, head: player, documentElement,
+        ...element('document'), createElement: element, body, head: player, documentElement,
+        fullscreenElement: null,
         getElementById: id => ids.get(id) || null,
         querySelector: selector => selector === 'video' ? video : selector === '.bitmovinplayer-container' ? player : null,
         querySelectorAll: () => video ? [video] : []
     };
-    const location = { pathname: '/watch/A/episode', href: 'https://www.crunchyroll.com/watch/A/episode' };
-    const window = { ...element(), __CR_DUAL_SUBS_INJECTED__: true, location };
+    const location = {
+        pathname: '/watch/A/episode',
+        href: 'https://www.crunchyroll.com/watch/A/episode',
+        origin: 'https://www.crunchyroll.com'
+    };
+    const window = { ...element('window'), location };
+    class MockCustomEvent {
+        constructor(type, init = {}) {
+            this.type = type;
+            this.detail = init.detail;
+        }
+    }
     const chrome = {
         runtime: {
             id: 'test-extension',
@@ -60,18 +74,35 @@ function harness(options = {}) {
         i18n: { getMessage: key => key }
     };
     const context = vm.createContext({ window, document, location, chrome, console, URL, Headers, AbortController, TextEncoder,
+        CustomEvent: MockCustomEvent,
         crypto: options.crypto, ...(options.tools ? { CRSubtitleTools: options.tools } : {}),
         Date: class extends Date { static now() { return now; } },
         setInterval: (fn, ms) => { const id = ++timerId; intervals.set(id, { fn, ms }); return id; },
         clearInterval: id => intervals.delete(id),
-        setTimeout: (fn, ms) => { const id = ++timerId; timeouts.set(id, { fn, ms }); return id; },
+        setTimeout: (fn, ms) => { const id = ++timerId; timeouts.set(id, { fn, ms, dueAt: now + Math.max(0, Number(ms) || 0) }); return id; },
         clearTimeout: id => timeouts.delete(id), fetch: options.fetch || (async () => { throw new Error('Unexpected fetch'); }),
-        CRSubtitleUI: { setup(container) { const wrapper = element(); wrapper.id = 'cr-inplayer-controls-wrapper'; container.appendChild(wrapper); }, apply() {}, remove() {} }
+        CRSubtitleUI: { setup(container) { const wrapper = element('div'); wrapper.id = 'cr-inplayer-controls-wrapper'; container.appendChild(wrapper); }, apply() {}, remove() {} }
     });
     vm.runInContext(source('settings.js'), context);
     vm.runInContext(source('content.js'), context);
     return { context, chrome, document, window, player, element, messages, ports, intervals, timeouts,
-        advance(ms) { now += ms; const due = [...timeouts].filter(([, timer]) => timer.ms <= ms); due.forEach(([id, timer]) => { if (timeouts.delete(id)) timer.fn(); }); },
+        advance(ms) {
+            const target = now + Math.max(0, Number(ms) || 0);
+            while (true) {
+                let nextEntry = null;
+                for (const [id, timer] of timeouts) {
+                    if (timer.dueAt <= target && (!nextEntry || timer.dueAt < nextEntry[1].dueAt)) {
+                        nextEntry = [id, timer];
+                    }
+                }
+                if (!nextEntry) break;
+                const [id, timer] = nextEntry;
+                timeouts.delete(id);
+                now = Math.max(now, timer.dueAt);
+                timer.fn();
+            }
+            now = target;
+        },
         get video() { return video; }, set video(value) { video = value; },
         get text() { return ids.get('my-cr-dual-sub-text')?.textContent; },
         cache: () => vm.runInContext('({...translationCache})', context),
@@ -285,18 +316,19 @@ test('batch and streaming ports ping while active and stop on completion or canc
     }
 });
 
-test('disconnected requests retry at most twice without caching source text as success', async () => {
+test('disconnected requests stop after at most 2 total attempts without caching source text as success', async () => {
     const h = harness(); h.video.paused = true;
     h.context.setupContainerAndListen(h.video, h.player, cues, true, h.settings());
     h.ports[0].disconnect(); await flush();
     assert.equal(h.text, 'Official one');
     assert.equal(h.cache()[0], undefined);
-    h.advance(1000); await flush();
+    // Verify multi-step fake clock advances accurately by dueAt.
+    h.advance(500); await flush();
+    assert.equal(h.ports.length, 1);
+    h.advance(500); await flush();
     assert.equal(h.ports.length, 2);
-    h.ports[1].disconnect(); h.advance(2000); await flush();
-    assert.equal(h.ports.length, 3);
-    h.ports[2].disconnect(); h.advance(10000); await flush();
-    assert.equal(h.ports.length, 3);
+    h.ports[1].disconnect(); h.advance(10000); await flush();
+    assert.equal(h.ports.length, 2);
     assert.equal(h.cache()[0], undefined);
 });
 
@@ -959,4 +991,300 @@ test('held future cues flush immediately once a full batchSize accumulates', asy
     assert.equal(h.messages.length, 3);
     assert.equal(h.messages[2].message.lines.length, 30);
     assert.equal(h.messages[2].message.lines[0].id, 60);
+});
+
+test('parseASS handles dynamic Format columns, \\r and bare \\p resets, escaped braces, and merges multi-layer/frame-tracked signs', () => {
+    const h = harness();
+    const customFormatAss = [
+        '[Events]',
+        'Format: Start, End, Style, Text',
+        'Dialogue: 0:00:01.00,0:00:03.00,Sign,{\\p1}m 0 0 l 10 10{\\r}Reset visible',
+        'Dialogue: 0:00:04.00,0:00:06.00,Sign,{\\p1}m 0 0 l 10 10{\\p}Bare p visible \\{literal\\}',
+        'Dialogue: 0:00:07.00,0:00:07.00,Default,Zero duration marker'
+    ].join('\n');
+    const parsedCustom = h.context.parseASS(customFormatAss);
+    assert.equal(parsedCustom.length, 2);
+    assert.equal(parsedCustom[0].text, 'Reset visible');
+    assert.equal(parsedCustom[1].text, 'Bare p visible {literal}');
+
+    // Multi-layer glow + 24fps Mocha frame-tracked sign interleaved with spoken dialogue.
+    const frames = [];
+    for (let i = 0; i < 60; i++) {
+        const s = (10 + i * 0.04).toFixed(2);
+        const e = (10 + (i + 1) * 0.04).toFixed(2);
+        frames.push(`Dialogue: 0,0:00:${s},0:00:${e},Sign,,0,0,0,,{\\pos(${100 + i},50)}School Gate`);
+        frames.push(`Dialogue: 1,0:00:${s},0:00:${e},Sign,,0,0,0,,{\\pos(${100 + i},50)\\bord2}School Gate`);
+    }
+    frames.push('Dialogue: 0,0:00:10.50,0:00:12.00,Default,,0,0,0,,Good morning!');
+    const parsedTracked = h.context.parseASS('[Events]\n' + frames.join('\n'));
+    assert.equal(parsedTracked.length, 2);
+    assert.equal(parsedTracked[0].text, 'School Gate');
+    assert.ok(parsedTracked[0].start === 10 && parsedTracked[0].end >= 12.39);
+    assert.equal(parsedTracked[1].text, 'Good morning!');
+});
+
+test('renderActive deduplicates identical simultaneous lines and reuses completed episode translations by text', async () => {
+    const h = harness();
+    h.video.currentTime = 1;
+    h.video.paused = false;
+    const repeatedLater = [
+        { cueId: 0, start: 0, end: 5, text: 'School Gate' },
+        { cueId: 1, start: 0, end: 5, text: 'School Gate' },
+        { cueId: 2, start: 100, end: 105, text: '  School Gate  ' }
+    ];
+    h.context.setupContainerAndListen(h.video, h.player, repeatedLater, true, h.settings({ batchSize: 1, concurrency: 1 }));
+    h.messages[0].callback({ success: true, data: ['校门'] }); await flush();
+    // Cue 1 is satisfied immediately from in-episode text map without firing a second request,
+    // and simultaneous identical translations deduplicate on screen.
+    assert.equal(h.messages.length, 1);
+    assert.equal(h.text, '校门');
+    h.video.currentTime = 101;
+    h.video.dispatch('seeked');
+    assert.equal(h.messages.length, 1, 'later identical sign reuses episode translation without new LLM call');
+    assert.equal(h.text, '校门');
+});
+
+test('parseVTT skips NOTE/STYLE/REGION, handles tabs, SRT commas, entities, ruby rt stripping, and prevents NaN index poisoning', async () => {
+    const h = harness();
+    const raw = [
+        '\uFEFFWEBVTT',
+        '',
+        'NOTE: header --> foo:bar',
+        'Commented cue line',
+        '',
+        'STYLE',
+        '::cue { color: red; }',
+        '',
+        'REGION',
+        'id:top',
+        '',
+        '00:01.000 --> 00:05.000\talign:start',
+        '<ruby>漢字<rt>かんじ</rt></ruby> &apos;quoted&apos; &quot;hi&quot; &#39;ok&#39; &#x27;hex&#x27; &#9834;',
+        '',
+        '00:06,250 --> 00:08,750',
+        'SRT decimal line',
+        '',
+        '00:09.000 --> 00:09.000',
+        'Zero duration ignored'
+    ].join('\n');
+    const parsed = h.context.parseVTT(raw);
+    assert.equal(parsed.length, 2);
+    assert.equal(parsed[0].start, 1);
+    assert.equal(parsed[0].end, 5);
+    assert.equal(parsed[0].text, "漢字 'quoted' \"hi\" 'ok' 'hex' ♪");
+    assert.equal(parsed[1].start, 6.25);
+    assert.equal(parsed[1].end, 8.75);
+    assert.equal(parsed[1].text, 'SRT decimal line');
+
+    const index = h.context.createSubtitleIndex([{ cueId: 9, start: NaN, end: NaN, text: 'bad' }, ...parsed]);
+    assert.equal(index.active(2).length, 1);
+    assert.equal(index.active(2)[0].text, parsed[0].text);
+});
+
+test('readTrack routes webvtt and srt formats to parseVTT and blocks untrusted subtitle and manifest URLs', async () => {
+    const fetched = [];
+    const h = harness({
+        settings: { transMode: 'force_ai' },
+        fetch: async url => {
+            fetched.push(url);
+            return { ok: true, text: async () => '1\n00:00:01,000 --> 00:00:04,000\nSRT line' };
+        }
+    });
+    // Untrusted manifest URL must be ignored by CR_SUBTITLE_DATA.
+    emitManifest(h, {
+        url: 'https://evil.example/playback/v3/A/play',
+        data: { subtitles: { 'en-US': { url: 'https://v.vrv.co/evs3/en.vtt', format: 'vtt' } } }
+    });
+    await flush();
+    assert.equal(fetched.length, 0);
+
+    // Untrusted subtitle URLs must be blocked.
+    for (const badUrl of [
+        'http://v.vrv.co/sub.vtt',
+        'https://evil.example/sub.vtt',
+        'javascript:alert(1)',
+        'data:text/vtt,WEBVTT',
+        'file:///etc/passwd',
+        'https://127.0.0.1/sub.vtt'
+    ]) {
+        await h.context.initDualSubs(
+            { url: 'https://www.crunchyroll.com/playback/v3/A/play', data: { subtitles: { 'en-US': { url: badUrl, format: 'vtt' } } } },
+            h.settings({ transMode: 'force_ai' })
+        );
+    }
+    assert.equal(fetched.length, 0);
+
+    // Trusted CDN HTTPS SRT/WebVTT URLs succeed.
+    await h.context.initDualSubs(
+        { url: 'https://www.crunchyroll.com/playback/v3/A/play', data: { subtitles: { 'en-US': { url: 'https://v.vrv.co/evs3/sub.srt', format: 'srt' } } } },
+        h.settings({ transMode: 'force_ai' })
+    );
+    assert.equal(fetched.length, 1);
+    assert.equal(h.messages[0].message.lines[0].text, 'SRT line');
+});
+
+test('fallback overlap threshold preserves dialogue on brief boundary touches and language matching separates zh-CN from zh-TW', async () => {
+    const h = harness({
+        fetch: async url => ({
+            ok: true,
+            text: async () => url.includes('zh-cn')
+                ? 'WEBVTT\n\n00:00.000 --> 00:03.520\n官方第一句\n\n00:10.000 --> 00:11.200\n招牌'
+                : 'WEBVTT\n\n00:00.000 --> 00:03.500\nOfficial 1\n\n00:03.480 --> 00:07.000\nMissing dialogue after 40ms touch\n\n00:11.000 --> 00:14.000\nDialogue during short sign'
+        })
+    });
+    assert.equal(h.context.findTrackInManifest({ subtitles: { 'zh-TW': { url: 'https://v.vrv.co/tw.ass' } } }, ''), null);
+    assert.equal(h.context.findTrackInManifest({ subtitles: { 'zh-TW': { url: 'https://v.vrv.co/tw.ass' } } }, 'zh-CN'), null);
+    assert.equal(h.context.findTrackInManifest({ subtitles: { 'zh-CN': { url: 'https://v.vrv.co/cn.ass' } } }, 'zh-HK'), null);
+
+    await h.context.initDualSubs({
+        url: 'https://www.crunchyroll.com/playback/v3/A/play',
+        data: {
+            subtitles: {
+                'zh-CN': { url: 'https://v.vrv.co/zh-cn.vtt', format: 'webvtt' },
+                'en-US': { url: 'https://v.vrv.co/en-us.vtt', format: 'vtt' }
+            }
+        }
+    }, h.settings({ batchSize: 10 }));
+    assert.deepEqual(
+        Array.from(h.messages[0].message.lines, l => l.text),
+        ['Missing dialogue after 40ms touch', 'Dialogue during short sign']
+    );
+});
+
+test('urgent retry cue is prioritized ahead of held future preload cues without starvation', async () => {
+    const h = harness();
+    h.video.currentTime = 0;
+    h.video.paused = false;
+    const timelineCues = [
+        { cueId: 0, start: 12, end: 16, text: 'Urgent cue at 12s' },
+        { cueId: 1, start: 55, end: 57, text: 'Future 1' },
+        { cueId: 2, start: 65, end: 67, text: 'Future 2' },
+        { cueId: 10, start: 200, end: 205, text: 'Far cue' }
+    ];
+    h.context.setupContainerAndListen(h.video, h.player, timelineCues, true, h.settings({ batchSize: 10, concurrency: 2, preloadSeconds: 60 }));
+    assert.deepEqual(Array.from(h.messages[0].message.lines, l => l.id), [0, 1]);
+    h.video.currentTime = 5; h.video.dispatch('timeupdate');
+    h.video.currentTime = 10; h.video.dispatch('timeupdate');
+    h.messages[0].callback({ success: true, data: [null, 'Done 1'], missingIds: [0] }); await flush();
+    h.advance(1000); await flush();
+    assert.equal(h.messages.length, 2, 'urgent retry cue at 12s must fire immediately even with future cue 65s held');
+    assert.equal(h.messages[1].message.lines[0].id, 0);
+});
+
+test('port strips apiKey, streaming retries clear partial cache, missingIds produce diagnostics, and crSettingsSavedAt recovers fatalError', async () => {
+    const probe = toolsProbe();
+    const h = harness({ tools: probe.api });
+    h.video.paused = true;
+    h.context.setupContainerAndListen(h.video, h.player, cues, true, h.settings({ streaming: true, apiKey: 'sk-secret-key' }));
+    assert.equal(Object.hasOwn(h.ports[0].sent[0].settings, 'apiKey'), false);
+
+    // Streaming retry clears stale partial output.
+    h.ports[0].emit({ type: 'partial', translations: { 0: 'Stale draft' } });
+    assert.equal(h.text, 'Stale draft▌');
+    h.ports[0].emit({ type: 'status', phase: 'retrying', retryAfterMs: 1500 });
+    assert.equal(h.text, '…');
+
+    // Fatal error stops scheduling until crSettingsSavedAt arrives.
+    h.ports[0].emit({ type: 'done', success: false, critical: true, retryable: false, error: 'HTTP 402 insufficient balance' });
+    await flush();
+    assert.equal(probe.callbacks.getStatus().phase, 'error');
+    const toast = h.document.getElementById('cr-dual-sub-toast');
+    assert.ok(toast && toast.textContent.includes('HTTP 402 insufficient balance'));
+
+    h.change({ crSettingsSavedAt: 123456789 });
+    await flush();
+    assert.equal(h.ports.length, 2, 'saving popup settings clears fatalError and resumes translation');
+    assert.equal(probe.callbacks.getStatus().error, undefined);
+
+    // MissingIds populates diagnostic when backend sends success:true with null entry and no error string.
+    h.ports[1].emit({ type: 'done', success: true, translations: [null], missingIds: [0] });
+    await flush();
+    assert.match(probe.callbacks.getStatus().error, /Missing translations for cue IDs: 0/);
+});
+
+test('session.refresh cancels in-flight jobs when concurrency or autoRepairEnabled changes and previews subDelay immediately', () => {
+    const h = harness();
+    h.video.currentTime = 1;
+    h.context.setupContainerAndListen(h.video, h.player, cues, true, h.settings({ concurrency: 2, autoRepairEnabled: true }));
+    assert.equal(h.ports.length, 2);
+    h.change({ concurrency: 1 });
+    assert.equal(h.ports[0].disconnected, true);
+    assert.equal(h.ports[1].disconnected, true);
+
+    const h2 = harness();
+    h2.video.currentTime = 10.5;
+    h2.context.setupContainerAndListen(h2.video, h2.player, cues, false, h2.settings());
+    assert.equal(h2.text, 'Official two');
+    assert.equal(h2.document.getElementById('my-cr-dual-sub-text').getAttribute('dir'), 'auto');
+    h2.window.dispatch('CR_SUBTITLE_DELAY_PREVIEW', { detail: { subDelay: 1 } });
+    assert.equal(h2.text, '');
+    h2.window.dispatch('CR_SUBTITLE_DELAY_PREVIEW', { detail: { subDelay: 0 } });
+    assert.equal(h2.text, 'Official two');
+});
+
+test('cross-track bridge uses CR_CROSS_TRACK_REQUEST/RESPONSE and direct fallback deletes temporary token even after session cancel', async () => {
+    const h = harness({
+        fetch: async url => ({ ok: true, text: async () => vtt([[0, 5, `Loaded ${url}`]]) })
+    });
+    const bridgeRequests = [];
+    h.window.addEventListener('CR_CROSS_TRACK_REQUEST', event => {
+        const req = JSON.parse(event.detail);
+        bridgeRequests.push(req);
+        h.window.dispatch('CR_CROSS_TRACK_RESPONSE', {
+            detail: JSON.stringify({
+                requestId: req.requestId,
+                ok: true,
+                data: { subtitles: { 'zh-CN': { url: 'https://v.vrv.co/bridge-zh.vtt', format: 'vtt' } } }
+            })
+        });
+    });
+    const loading = h.context.initDualSubs({
+        url: 'https://www.crunchyroll.com/playback/v3/DUB/play',
+        requestGeneration: 7,
+        data: { subtitles: {}, versions: [{ guid: 'ORIG', audio_locale: 'ja-JP', original: true }] }
+    }, h.settings({ transMode: 'native' }));
+    h.advance(2500);
+    await loading;
+    assert.equal(bridgeRequests.length, 1);
+    assert.equal(bridgeRequests[0].requestGeneration, 7);
+    assert.equal(bridgeRequests[0].targetGuid, 'ORIG');
+    assert.equal(h.text, 'Loaded https://v.vrv.co/bridge-zh.vtt');
+
+    // Direct fallback path: aborting session mid-flight still releases the temporary token on the API origin.
+    let resolveDirect;
+    const calls = [];
+    const h2 = harness({
+        fetch: (url, options = {}) => {
+            calls.push({ url, method: options.method || 'GET' });
+            if (options.method === 'DELETE') return Promise.resolve({ ok: true });
+            return new Promise(resolve => { resolveDirect = resolve; });
+        }
+    });
+    const p = h2.context.initDualSubs({
+        url: 'https://beta.crunchyroll.com/playback/v3/DUB/play',
+        data: { subtitles: {}, token: 'orig-tok', versions: [{ guid: 'ORIG', audio_locale: 'ja-JP', original: true }] }
+    }, h2.settings({ transMode: 'native' }));
+    h2.advance(2500);
+    await flush();
+    h2.context.resetSubtitlePipeline();
+    resolveDirect({ ok: true, json: async () => ({ subtitles: {}, assetId: 'A1', token: 'temp-tok' }) });
+    await p; await flush();
+    assert.deepEqual(calls.map(c => c.method), ['GET', 'DELETE']);
+    assert.equal(calls[1].url, 'https://beta.crunchyroll.com/playback/v1/token/A1/temp-tok');
+});
+
+test('fullscreenchange reparents subtitle overlay into inner fullscreen element and restores it on exit', () => {
+    const h = harness(), tree = nativePlayerTree(h), player = tree.makePlayer();
+    h.video = player.video;
+    h.context.renderSubtitlesOnVideo(cues, false, h.settings());
+    const subContainer = h.document.getElementById('my-cr-dual-sub-container');
+    assert.equal(subContainer.parentElement, player.root);
+
+    h.document.fullscreenElement = player.media;
+    h.document.dispatch('fullscreenchange');
+    assert.equal(subContainer.parentElement, player.media);
+
+    h.document.fullscreenElement = null;
+    h.document.dispatch('fullscreenchange');
+    assert.equal(subContainer.parentElement, player.root);
 });
