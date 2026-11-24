@@ -165,17 +165,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /**
-     * Check whether a URL hostname targets local loopback.
+     * Check whether a URL hostname targets a manifest-supported local loopback host.
      *
      * Args:
      *   hostname (string): Parsed URL hostname.
      *
      * Returns:
-     *   boolean: True when hostname is localhost, 127.0.0.1, or ::1.
+     *   boolean: True when hostname is localhost or 127.0.0.1.
      */
     function isLocalhostHost(hostname) {
         const normalized = String(hostname || '').toLowerCase();
-        return normalized === 'localhost' || normalized === '127.0.0.1' || normalized === '::1' || normalized === '[::1]';
+        return normalized === 'localhost' || normalized === '127.0.0.1';
     }
 
     /**
@@ -241,7 +241,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /**
-     * Request optional host permission for non-OpenRouter custom LLM origins.
+     * Request optional host permission synchronously within the click gesture
+     * for non-OpenRouter custom LLM origins. Chrome returns true without prompting
+     * when permission is already granted.
      *
      * Args:
      *   apiUrl (string): Validated custom API URL.
@@ -250,17 +252,12 @@ document.addEventListener('DOMContentLoaded', () => {
      *   Promise<boolean>|null: Promise resolving to permission state, or null if unnecessary/unavailable.
      */
     function ensureHostPermission(apiUrl) {
-        if (!chrome.permissions || typeof chrome.permissions.contains !== 'function'
-            || typeof chrome.permissions.request !== 'function') {
+        if (!chrome.permissions || typeof chrome.permissions.request !== 'function') {
             return null;
         }
         const origin = new URL(apiUrl).origin;
         if (origin === 'https://openrouter.ai') return null;
-        const descriptor = { origins: [origin + '/*'] };
-        return callPermissionsApi(chrome.permissions.contains, descriptor).then(hasPermission => {
-            if (hasPermission) return true;
-            return callPermissionsApi(chrome.permissions.request, descriptor);
-        });
+        return callPermissionsApi(chrome.permissions.request, { origins: [origin + '/*'] });
     }
 
     const styleSaver = CRSettings.createStyleSaver(patch => {

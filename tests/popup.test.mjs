@@ -396,17 +396,19 @@ test('Google engine save preserves existing or default apiUrl and aiModel instea
     assert.equal(p.writes[0].aiModel, 'my-model');
 });
 
-test('custom LLM API URL enforces HTTPS for remote hosts while allowing localhost and explicit endpoint paths', () => {
-    const insecure = createPopup();
-    insecure.el('api-url').value = 'http://api.example.com/v1';
-    insecure.fire('save-btn');
-    assert.equal(insecure.writes.length, 0);
-    assert.equal(insecure.el('save-status').className, 'status error');
-    assert.equal(insecure.el('save-status').textContent, 'error_insecure_api_url');
+test('custom LLM API URL enforces HTTPS for remote hosts and IPv6 loopback while allowing localhost/127.0.0.1 and explicit endpoint paths', () => {
+    for (const url of ['http://api.example.com/v1', 'http://[::1]:8080/v1']) {
+        const insecure = createPopup();
+        insecure.el('api-url').value = url;
+        insecure.fire('save-btn');
+        assert.equal(insecure.writes.length, 0, url);
+        assert.equal(insecure.el('save-status').className, 'status error');
+        assert.equal(insecure.el('save-status').textContent, 'error_insecure_api_url');
+    }
 
     for (const [input, expected] of [
+        ['http://localhost:8080/v1', 'http://localhost:8080/v1/chat/completions'],
         ['http://127.0.0.1:8080/v1', 'http://127.0.0.1:8080/v1/chat/completions'],
-        ['http://[::1]:8080/v1', 'http://[::1]:8080/v1/chat/completions'],
         ['https://api.openai.com/v1/responses', 'https://api.openai.com/v1/responses'],
         ['https://api.anthropic.com/v1/messages', 'https://api.anthropic.com/v1/messages'],
         ['https://api.example.com/v1/completions', 'https://api.example.com/v1/completions'],
@@ -420,34 +422,41 @@ test('custom LLM API URL enforces HTTPS for remote hosts while allowing localhos
     }
 });
 
-test('custom non-OpenRouter endpoints request optional host permission before saving', async () => {
+test('custom non-OpenRouter endpoints synchronously call permissions.request inside the click gesture before saving', async () => {
     const calls = [];
+    let pendingDeniedCallback;
     const denied = createPopup({
         permissions: {
-            contains(details, cb) { calls.push(['contains', details]); cb(false); },
-            request(details, cb) { calls.push(['request', details]); cb(false); }
+            contains() { throw new Error('must not await permissions.contains before request'); },
+            request(details, cb) { calls.push(['request', details]); pendingDeniedCallback = cb; }
         }
     });
     denied.el('api-url').value = 'https://api.deepseek.com/v1';
     denied.fire('save-btn');
-    await new Promise(resolve => setImmediate(resolve));
+    // Request must have been invoked synchronously inside the click handler to preserve Chrome user gesture.
     assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
-        ['contains', { origins: ['https://api.deepseek.com/*'] }],
         ['request', { origins: ['https://api.deepseek.com/*'] }]
     ]);
+    pendingDeniedCallback(false);
+    await new Promise(resolve => setImmediate(resolve));
     assert.equal(denied.writes.length, 0);
     assert.equal(denied.el('save-btn').disabled, false);
     assert.equal(denied.el('save-status').textContent, 'error_host_permission_denied');
 
     const grantedCalls = [];
+    let pendingGrantedCallback;
     const granted = createPopup({
         permissions: {
-            contains(details, cb) { grantedCalls.push(['contains', details]); cb(false); },
-            request(details, cb) { grantedCalls.push(['request', details]); cb(true); }
+            contains() { throw new Error('must not await permissions.contains before request'); },
+            request(details, cb) { grantedCalls.push(['request', details]); pendingGrantedCallback = cb; }
         }
     });
     granted.el('api-url').value = 'https://api.deepseek.com/v1';
     granted.fire('save-btn');
+    assert.deepEqual(JSON.parse(JSON.stringify(grantedCalls)), [
+        ['request', { origins: ['https://api.deepseek.com/*'] }]
+    ]);
+    pendingGrantedCallback(true);
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(granted.writes.length, 1);
     assert.equal(granted.writes[0].apiUrl, 'https://api.deepseek.com/v1/chat/completions');
@@ -456,7 +465,6 @@ test('custom non-OpenRouter endpoints request optional host permission before sa
     const openRouterCalls = [];
     const openRouter = createPopup({
         permissions: {
-            contains(details, cb) { openRouterCalls.push(details); cb(false); },
             request(details, cb) { openRouterCalls.push(details); cb(false); }
         }
     });
