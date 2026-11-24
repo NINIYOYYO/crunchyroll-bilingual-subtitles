@@ -1,10 +1,4 @@
 {
-    "effort_medium": {
-        "message": "ปานกลาง (การอนุมานตามธรรมชาติเริ่มต้น)"
-    },
-    "toast_translation_missing": {
-        "message": "[ไม่มีการแปล]"
-    },
     "mode_fallback": {
         "message": "ทางการก่อน AI สำรอง"
     },
@@ -18,13 +12,10 @@
         "message": "ความพยายามในการอนุมาน (ปิดเพื่อประหยัดโทเค็นฟรีและเร็วขึ้น)"
     },
     "lang_en_us": {
-        "message": "English (en-US)"
+        "message": "อังกฤษ (en-US)"
     },
     "lang_zh_cn": {
-        "message": "Simplified Chinese (zh-CN)"
-    },
-    "effort_low": {
-        "message": "ต่ำ (จำกัดการอนุมานเพียงหนึ่งประโยค)"
+        "message": "จีนตัวย่อ (zh-CN)"
     },
     "mode_force_ai": {
         "message": "บังคับแปล AI"
@@ -35,20 +26,11 @@
     "saving": {
         "message": "กำลังบันทึก..."
     },
-    "effort_high": {
-        "message": "สูง (การอนุมานเชิงลึก ช้าลง)"
-    },
     "save_button": {
         "message": "บันทึกการตั้งค่าการแปล"
     },
     "target_language": {
         "message": "ภาษาเป้าหมาย"
-    },
-    "toast_fetching": {
-        "message": "[กำลังดึงการแปลระดับภูมิภาค...]"
-    },
-    "effort_ultra": {
-        "message": "อัลตร้า (การอนุมานขั้นสุดยอด ช้ามาก)"
     },
     "concurrency_label": {
         "message": "คำขอพร้อมกัน"
@@ -56,26 +38,17 @@
     "model_label": {
         "message": "ชื่อโมเดล"
     },
-    "saved_refreshing": {
-        "message": "บันทึกแล้ว! กำลังรีเฟรช..."
-    },
-    "toast_ai_translating": {
-        "message": "[กำลังสร้างการแปล AI...]"
-    },
     "extension_name": {
-        "message": "Crunchyroll ซับไตเติ้ลสองภาษา AI Pro"
+        "message": "ซับไตเติ้ลสองภาษาสำหรับ Crunchyroll"
     },
     "lang_zh_hk": {
-        "message": "Traditional Chinese (zh-HK)"
+        "message": "จีนตัวเต็ม (zh-HK)"
     },
     "engine_google": {
         "message": "Google แปลฟรี"
     },
     "api_key_label": {
         "message": "API Key"
-    },
-    "effort_none": {
-        "message": "ไม่มี (ตอบสนองเร็วเหมือนฟ้าแลบ ข้ามการอนุมาน)"
     },
     "popup_title": {
         "message": "Crunchyroll ซับไตเติ้ลสองภาษา"
@@ -84,130 +57,121 @@
         "message": "เฉพาะทางการ"
     },
     "api_url_label": {
-        "message": "URL Endpoint API"
+        "message": "URL ปลายทาง API"
     },
     "translation_mode": {
         "message": "โหมดการแปล"
     },
     "toast_parse_failed": {
-        "message": "Parse failed! No official subtitles, no backup for translation."
+        "message": "ไม่มีแหล่งคำบรรยายสำหรับแปล"
     },
     "toast_no_official_subs": {
-        "message": "No official subtitles found, AI fallback disabled."
+        "message": "ไม่พบคำบรรยายทางการ และปิดใช้งานการแปลสำรองด้วย AI ไว้"
     },
     "toast_loaded": {
         "message": "คำบรรยายพร้อมแล้ว"
     },
-    "toast_connection_lost": {
-        "message": "[Connection lost]"
-    },
     "toast_api_error": {
-        "message": "Batch API error: "
+        "message": "ข้อผิดพลาดของ API แปลภาษา: "
     },
     "toast_download_failed": {
-        "message": "Subtitle file download failed."
-    },
-    "toast_no_dialogue": {
-        "message": "No dialogue parsed!"
+        "message": "ดาวน์โหลดไฟล์คำบรรยายไม่สำเร็จ"
     },
     "font_color_label": {
-        "message": "Font Color"
+        "message": "สีตัวอักษร"
     },
     "bg_opacity_label": {
-        "message": "Background Opacity"
-    },
-    "reset_style_btn": {
-        "message": "Reset Style & Pos"
+        "message": "ความทึบของพื้นหลัง"
     },
     "auto_repair_label": {
         "message": "ซ่อมแซมคำบรรยายอัตโนมัติ (ลองใหม่อีกครั้งเมื่อ AI ข้ามข้อความ)"
     },
     "lang_ja_jp": {
-        "message": "Japanese (ja-JP)"
+        "message": "ญี่ปุ่น (ja-JP)"
     },
     "lang_ko_kr": {
-        "message": "Korean (ko-KR)"
+        "message": "เกาหลี (ko-KR)"
     },
     "lang_es_419": {
-        "message": "Spanish - LA (es-419)"
+        "message": "สเปน - ละตินอเมริกา (es-419)"
     },
     "lang_es_es": {
-        "message": "Spanish - ES (es-ES)"
+        "message": "สเปน - สเปน (es-ES)"
     },
     "lang_pt_br": {
-        "message": "Portuguese - BR (pt-BR)"
+        "message": "โปรตุเกส - บราซิล (pt-BR)"
     },
     "lang_fr_fr": {
-        "message": "French (fr-FR)"
+        "message": "ฝรั่งเศส (fr-FR)"
     },
     "lang_de_de": {
-        "message": "German (de-DE)"
+        "message": "เยอรมัน (de-DE)"
     },
     "lang_it_it": {
-        "message": "Italian (it-IT)"
+        "message": "อิตาลี (it-IT)"
     },
     "lang_ru_ru": {
-        "message": "Russian (ru-RU)"
+        "message": "รัสเซีย (ru-RU)"
     },
     "lang_tr_tr": {
-        "message": "Turkish (tr-TR)"
+        "message": "ตุรกี (tr-TR)"
     },
     "lang_hi_in": {
-        "message": "Hindi (hi-IN)"
+        "message": "ฮินดี (hi-IN)"
     },
     "lang_pl_pl": {
-        "message": "Polish (pl-PL)"
+        "message": "โปแลนด์ (pl-PL)"
     },
     "lang_nl_nl": {
-        "message": "Dutch (nl-NL)"
+        "message": "ดัตช์ (nl-NL)"
     },
     "lang_sv_se": {
-        "message": "Swedish (sv-SE)"
+        "message": "สวีเดน (sv-SE)"
     },
     "lang_fi_fi": {
-        "message": "Finnish (fi-FI)"
+        "message": "ฟินแลนด์ (fi-FI)"
     },
     "lang_no_no": {
-        "message": "Norwegian (no-NO)"
+        "message": "นอร์เวย์ (no-NO)"
     },
     "lang_da_dk": {
-        "message": "Danish (da-DK)"
+        "message": "เดนมาร์ก (da-DK)"
     },
     "lang_cs_cz": {
-        "message": "Czech (cs-CZ)"
+        "message": "เช็ก (cs-CZ)"
     },
     "lang_hu_hu": {
-        "message": "Hungarian (hu-HU)"
+        "message": "ฮังการี (hu-HU)"
     },
     "lang_ro_ro": {
-        "message": "Romanian (ro-RO)"
+        "message": "โรมาเนีย (ro-RO)"
     },
     "lang_uk_ua": {
-        "message": "Ukrainian (uk-UA)"
+        "message": "ยูเครน (uk-UA)"
     },
     "lang_el_gr": {
-        "message": "Greek (el-GR)"
+        "message": "กรีก (el-GR)"
     },
     "lang_he_il": {
-        "message": "Hebrew (he-IL)"
+        "message": "ฮีบรู (he-IL)"
     },
     "lang_tl_ph": {
-        "message": "Tagalog (tl-PH)"
+        "message": "ตากาล็อก (tl-PH)"
     },
     "lang_ar_sa": {
-        "message": "Arabic (ar-SA)"
+        "message": "อาหรับ (ar-SA)"
     },
     "lang_vi_vn": {
-        "message": "Vietnamese (vi-VN)"
+        "message": "เวียดนาม (vi-VN)"
     },
     "lang_th_th": {
-        "message": "Thai (th-TH)"
+        "message": "ไทย (th-TH)"
     },
     "lang_id_id": {
-        "message": "Indonesian (id-ID)"
+        "message": "อินโดนีเซีย (id-ID)"
     },
     "lang_ms_my": {
-        "message": "Malay (ms-MY)"
+        "message": "มาเลย์ (ms-MY)"
     },
     "rpm_limit_label": {
         "message": "จำกัดอัตรา RPM"
@@ -281,12 +245,6 @@
     "settings_load_failed": {
         "message": "โหลดการตั้งค่าไม่สำเร็จ โปรดเปิดหน้าต่างนี้อีกครั้ง"
     },
-    "settings_saved": {
-        "message": "บันทึกการตั้งค่าการแปลแล้ว"
-    },
-    "saved_reload_failed": {
-        "message": "บันทึกการตั้งค่าแล้ว แต่โหลดหน้าใหม่ไม่สำเร็จ"
-    },
     "style_close": {
         "message": "ปิดการตั้งค่าคำบรรยาย"
     },
@@ -320,41 +278,8 @@
     "extension_reload_required": {
         "message": "อัปเดตส่วนขยายแล้ว โปรดโหลดหน้าใหม่เพื่อดำเนินการต่อ"
     },
-    "log_max_retries_failed": {
-        "message": "ถึงจำนวนครั้งสูงสุดในการลองใหม่แล้ว"
-    },
-    "log_model_no_json": {
-        "message": "โมเดลไม่ได้ส่งคืนออบเจ็กต์ JSON ที่ถูกต้อง"
-    },
-    "log_critical_error": {
-        "message": "ข้อผิดพลาด HTTP ร้ายแรง"
-    },
-    "log_google_translation_failed": {
-        "message": "Google แปลภาษาล้มเหลว กำลังลองใหม่"
-    },
-    "log_retry_attempt": {
-        "message": "ครั้งที่ลอง"
-    },
-    "log_batch_translation_failed": {
-        "message": "แปลแบบกลุ่มไม่สำเร็จ"
-    },
-    "log_subtitle_data": {
-        "message": "ข้อมูลคำบรรยาย"
-    },
-    "log_json_parse_failed": {
-        "message": "แยกวิเคราะห์คำตอบของโมเดลไม่ได้"
-    },
-    "log_network_interceptor_loaded": {
-        "message": "โหลดตัวดักจับเครือข่ายแล้ว"
-    },
-    "model_placeholder": {
-        "message": "nvidia/nemotron-3-super-120b-a12b:free"
-    },
     "api_key_placeholder": {
         "message": "sk-or-v1-..."
-    },
-    "api_url_placeholder": {
-        "message": "https://openrouter.ai/api/v1/chat/completions"
     },
     "tools_toggle": {
         "message": "เครื่องมือแปล"
@@ -484,5 +409,14 @@
     },
     "player_tools_history": {
         "message": "การแปลและประวัติ"
+    },
+    "lang_none": {
+        "message": "ปิด (ปิดใช้งานคำบรรยายสองภาษา)"
+    },
+    "error_insecure_api_url": {
+        "message": "URL ของ API แบบกำหนดเองต้องใช้ HTTPS (อนุญาต HTTP เฉพาะ localhost เท่านั้น)"
+    },
+    "error_host_permission_denied": {
+        "message": "ต้องได้รับสิทธิ์โฮสต์เพื่อเชื่อมต่อกับปลายทาง API แบบกำหนดเองนี้"
     }
 }

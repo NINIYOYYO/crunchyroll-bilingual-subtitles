@@ -1,10 +1,4 @@
 {
-    "effort_medium": {
-        "message": "중간 (기본 자연 추론)"
-    },
-    "toast_translation_missing": {
-        "message": "[번역 없음]"
-    },
     "mode_fallback": {
         "message": "공식 우선, AI 백업"
     },
@@ -18,13 +12,10 @@
         "message": "추론 강도（끄면 무료 토큰 절약·빠르게）"
     },
     "lang_en_us": {
-        "message": "English (en-US)"
+        "message": "영어 (en-US)"
     },
     "lang_zh_cn": {
-        "message": "Simplified Chinese (zh-CN)"
-    },
-    "effort_low": {
-        "message": "낮음 (한 문장만 추론)"
+        "message": "중국어 간체 (zh-CN)"
     },
     "mode_force_ai": {
         "message": "강제 AI 번역"
@@ -35,20 +26,11 @@
     "saving": {
         "message": "저장 중..."
     },
-    "effort_high": {
-        "message": "높음 (심층 추론, 속도 느림)"
-    },
     "save_button": {
         "message": "번역 설정 저장"
     },
     "target_language": {
         "message": "대상 언어"
-    },
-    "toast_fetching": {
-        "message": "[지역 번역 가져오는 중...]"
-    },
-    "effort_ultra": {
-        "message": "초고 (극한 추론, 매우 느림)"
     },
     "concurrency_label": {
         "message": "동시 요청"
@@ -56,26 +38,17 @@
     "model_label": {
         "message": "모델 이름"
     },
-    "saved_refreshing": {
-        "message": "저장됨! 새로고침 중..."
-    },
-    "toast_ai_translating": {
-        "message": "[AI 번역 생성 중...]"
-    },
     "extension_name": {
-        "message": "Crunchyroll AI 이중 자막 Pro"
+        "message": "이중 자막 도구 for Crunchyroll"
     },
     "lang_zh_hk": {
-        "message": "Traditional Chinese (zh-HK)"
+        "message": "중국어 번체 (zh-HK)"
     },
     "engine_google": {
         "message": "Google 무료 번역"
     },
     "api_key_label": {
         "message": "API 키"
-    },
-    "effort_none": {
-        "message": "없음 (번개 응답, 추론 건너뛰기)"
     },
     "popup_title": {
         "message": "Crunchyroll 이중 자막"
@@ -90,124 +63,115 @@
         "message": "번역 모드"
     },
     "toast_parse_failed": {
-        "message": "Parse failed! No official subtitles, no backup for translation."
+        "message": "번역에 사용할 수 있는 자막 소스가 없습니다."
     },
     "toast_no_official_subs": {
-        "message": "No official subtitles found, AI fallback disabled."
+        "message": "공식 자막을 찾을 수 없으며 AI 대체 번역이 비활성화되어 있습니다."
     },
     "toast_loaded": {
         "message": "자막이 준비되었습니다."
     },
-    "toast_connection_lost": {
-        "message": "[Connection lost]"
-    },
     "toast_api_error": {
-        "message": "Batch API error: "
+        "message": "번역 API 오류: "
     },
     "toast_download_failed": {
-        "message": "Subtitle file download failed."
-    },
-    "toast_no_dialogue": {
-        "message": "No dialogue parsed!"
+        "message": "자막 파일을 다운로드하지 못했습니다."
     },
     "font_color_label": {
-        "message": "Font Color"
+        "message": "글꼴 색상"
     },
     "bg_opacity_label": {
-        "message": "Background Opacity"
-    },
-    "reset_style_btn": {
-        "message": "Reset Style & Pos"
+        "message": "배경 불투명도"
     },
     "auto_repair_label": {
         "message": "누락 대사 자막 복구 (AI 대사 누락 시 자동 재요청)"
     },
     "lang_ja_jp": {
-        "message": "Japanese (ja-JP)"
+        "message": "일본어 (ja-JP)"
     },
     "lang_ko_kr": {
-        "message": "Korean (ko-KR)"
+        "message": "한국어 (ko-KR)"
     },
     "lang_es_419": {
-        "message": "Spanish - LA (es-419)"
+        "message": "스페인어 - 중남미 (es-419)"
     },
     "lang_es_es": {
-        "message": "Spanish - ES (es-ES)"
+        "message": "스페인어 - 스페인 (es-ES)"
     },
     "lang_pt_br": {
-        "message": "Portuguese - BR (pt-BR)"
+        "message": "포르투갈어 - 브라질 (pt-BR)"
     },
     "lang_fr_fr": {
-        "message": "French (fr-FR)"
+        "message": "프랑스어 (fr-FR)"
     },
     "lang_de_de": {
-        "message": "German (de-DE)"
+        "message": "독일어 (de-DE)"
     },
     "lang_it_it": {
-        "message": "Italian (it-IT)"
+        "message": "이탈리아어 (it-IT)"
     },
     "lang_ru_ru": {
-        "message": "Russian (ru-RU)"
+        "message": "러시아어 (ru-RU)"
     },
     "lang_tr_tr": {
-        "message": "Turkish (tr-TR)"
+        "message": "터키어 (tr-TR)"
     },
     "lang_hi_in": {
-        "message": "Hindi (hi-IN)"
+        "message": "힌디어 (hi-IN)"
     },
     "lang_pl_pl": {
-        "message": "Polish (pl-PL)"
+        "message": "폴란드어 (pl-PL)"
     },
     "lang_nl_nl": {
-        "message": "Dutch (nl-NL)"
+        "message": "네덜란드어 (nl-NL)"
     },
     "lang_sv_se": {
-        "message": "Swedish (sv-SE)"
+        "message": "스웨덴어 (sv-SE)"
     },
     "lang_fi_fi": {
-        "message": "Finnish (fi-FI)"
+        "message": "핀란드어 (fi-FI)"
     },
     "lang_no_no": {
-        "message": "Norwegian (no-NO)"
+        "message": "노르웨이어 (no-NO)"
     },
     "lang_da_dk": {
-        "message": "Danish (da-DK)"
+        "message": "덴마크어 (da-DK)"
     },
     "lang_cs_cz": {
-        "message": "Czech (cs-CZ)"
+        "message": "체코어 (cs-CZ)"
     },
     "lang_hu_hu": {
-        "message": "Hungarian (hu-HU)"
+        "message": "헝가리어 (hu-HU)"
     },
     "lang_ro_ro": {
-        "message": "Romanian (ro-RO)"
+        "message": "루마니아어 (ro-RO)"
     },
     "lang_uk_ua": {
-        "message": "Ukrainian (uk-UA)"
+        "message": "우크라이나어 (uk-UA)"
     },
     "lang_el_gr": {
-        "message": "Greek (el-GR)"
+        "message": "그리스어 (el-GR)"
     },
     "lang_he_il": {
-        "message": "Hebrew (he-IL)"
+        "message": "히브리어 (he-IL)"
     },
     "lang_tl_ph": {
-        "message": "Tagalog (tl-PH)"
+        "message": "타갈로그어 (tl-PH)"
     },
     "lang_ar_sa": {
-        "message": "Arabic (ar-SA)"
+        "message": "아랍어 (ar-SA)"
     },
     "lang_vi_vn": {
-        "message": "Vietnamese (vi-VN)"
+        "message": "베트남어 (vi-VN)"
     },
     "lang_th_th": {
-        "message": "Thai (th-TH)"
+        "message": "태국어 (th-TH)"
     },
     "lang_id_id": {
-        "message": "Indonesian (id-ID)"
+        "message": "인도네시아어 (id-ID)"
     },
     "lang_ms_my": {
-        "message": "Malay (ms-MY)"
+        "message": "말레이어 (ms-MY)"
     },
     "rpm_limit_label": {
         "message": "RPM 속도 제한"
@@ -281,12 +245,6 @@
     "settings_load_failed": {
         "message": "설정을 불러오지 못했습니다. 팝업을 다시 열어 주세요."
     },
-    "settings_saved": {
-        "message": "번역 설정을 저장했습니다."
-    },
-    "saved_reload_failed": {
-        "message": "설정은 저장했지만 페이지를 새로고침하지 못했습니다."
-    },
     "style_close": {
         "message": "자막 설정 닫기"
     },
@@ -320,41 +278,8 @@
     "extension_reload_required": {
         "message": "확장 프로그램이 업데이트되었습니다. 페이지를 새로고침하세요."
     },
-    "log_max_retries_failed": {
-        "message": "최대 재시도 횟수에 도달했습니다"
-    },
-    "log_model_no_json": {
-        "message": "모델이 유효한 JSON 객체를 반환하지 않았습니다"
-    },
-    "log_critical_error": {
-        "message": "심각한 HTTP 오류"
-    },
-    "log_google_translation_failed": {
-        "message": "Google 번역에 실패했습니다. 재시도 중"
-    },
-    "log_retry_attempt": {
-        "message": "시도"
-    },
-    "log_batch_translation_failed": {
-        "message": "일괄 번역 실패"
-    },
-    "log_subtitle_data": {
-        "message": "자막 데이터"
-    },
-    "log_json_parse_failed": {
-        "message": "모델 응답을 분석할 수 없습니다"
-    },
-    "log_network_interceptor_loaded": {
-        "message": "네트워크 감시가 로드되었습니다"
-    },
-    "model_placeholder": {
-        "message": "nvidia/nemotron-3-super-120b-a12b:free"
-    },
     "api_key_placeholder": {
         "message": "sk-or-v1-..."
-    },
-    "api_url_placeholder": {
-        "message": "https://openrouter.ai/api/v1/chat/completions"
     },
     "tools_toggle": {
         "message": "번역 도구"
@@ -484,5 +409,14 @@
     },
     "player_tools_history": {
         "message": "번역 및 기록"
+    },
+    "lang_none": {
+        "message": "끄기 (이중 자막 비활성화)"
+    },
+    "error_insecure_api_url": {
+        "message": "사용자 지정 API URL은 HTTPS를 사용해야 합니다(HTTP는 localhost에만 허용)."
+    },
+    "error_host_permission_denied": {
+        "message": "이 사용자 지정 API 엔드포인트에 연결하려면 호스트 권한이 필요합니다."
     }
 }

@@ -1,63 +1,62 @@
 {
-    "manifest_version":  3,
-    "name":  "__MSG_extension_name__",
-    "version":  "2.0",
-    "description":  "__MSG_extension_description__",
-    "permissions":  [
-                        "storage"
-                    ],
-    "host_permissions":  [
-                             "<all_urls>"
-                         ],
-    "background":  {
-                       "service_worker":  "background.js"
-                   },
-    "action":  {
-                   "default_popup":  "popup.html"
-               },
-    "content_scripts":  [
-                            {
-                                "matches":  [
-                                                "*://*.crunchyroll.com/*"
-                                            ],
-                                "js":  [
-                                           "inject.js"
-                                       ],
-                                "world":  "MAIN",
-                                "run_at":  "document_start"
-                            },
-                            {
-                                "matches":  [
-                                                "*://*.crunchyroll.com/*"
-                                            ],
-                                "css":  [
-                                            "content.css",
-                                            "player-controls.css"
-                                        ],
-                                "js":  [
-                                           "settings.js",
-                                           "player-controls.js",
-                                           "subtitle-ui.js",
-                                           "subtitle-tools.js",
-                                           "content.js"
-                                       ],
-                                "run_at":  "document_start"
-                            }
-                        ],
-    "web_accessible_resources":  [
-                                     {
-                                         "resources":  [
-                                                           "inject.js"
-                                                       ],
-                                         "matches":  [
-                                                         "*://*.crunchyroll.com/*"
-                                                     ]
-                                     }
-                                 ],
-    "default_locale":  "en",
-    "icons":  {
-                 "16":  "icons/icon16.png",
-                 "48":  "icons/icon48.png",
-                 "128":  "icons/icon128.png"
-             }
+  "manifest_version": 3,
+  "name": "__MSG_extension_name__",
+  "version": "2.0",
+  "description": "__MSG_extension_description__",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "*://*.crunchyroll.com/*",
+    "https://translate.googleapis.com/*",
+    "https://openrouter.ai/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.crunchyroll.com/*"
+      ],
+      "js": [
+        "inject.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "*://*.crunchyroll.com/*"
+      ],
+      "css": [
+        "content.css",
+        "player-controls.css"
+      ],
+      "js": [
+        "settings.js",
+        "player-controls.js",
+        "subtitle-ui.js",
+        "subtitle-tools.js",
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "default_locale": "en",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
 }

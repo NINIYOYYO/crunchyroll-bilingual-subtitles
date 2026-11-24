@@ -1,10 +1,4 @@
 {
-    "effort_medium": {
-        "message": "Sederhana (Penalaran semula jadi lalai)"
-    },
-    "toast_translation_missing": {
-        "message": "[Terjemahan hilang]"
-    },
     "mode_fallback": {
         "message": "Rasmi dahulu, AI sandaran"
     },
@@ -18,13 +12,10 @@
         "message": "Usaha penalaran (matikan untuk jimat token percuma & lebih pantas)"
     },
     "lang_en_us": {
-        "message": "English (en-US)"
+        "message": "Bahasa Inggeris (en-US)"
     },
     "lang_zh_cn": {
-        "message": "Simplified Chinese (zh-CN)"
-    },
-    "effort_low": {
-        "message": "Rendah (Hadkan penalaran kepada satu ayat)"
+        "message": "Bahasa Cina Ringkas (zh-CN)"
     },
     "mode_force_ai": {
         "message": "Paksa terjemahan AI"
@@ -35,20 +26,11 @@
     "saving": {
         "message": "Menyimpan..."
     },
-    "effort_high": {
-        "message": "Tinggi (Penalaran mendalam, lebih perlahan)"
-    },
     "save_button": {
         "message": "Simpan tetapan terjemahan"
     },
     "target_language": {
         "message": "Bahasa sasaran"
-    },
-    "toast_fetching": {
-        "message": "[Mengambil terjemahan serantau...]"
-    },
-    "effort_ultra": {
-        "message": "Ultra (Penalaran melampau, sangat perlahan)"
     },
     "concurrency_label": {
         "message": "Permintaan serentak"
@@ -56,26 +38,17 @@
     "model_label": {
         "message": "Nama model"
     },
-    "saved_refreshing": {
-        "message": "Disimpan! Memuat semula..."
-    },
-    "toast_ai_translating": {
-        "message": "[Terjemahan AI sedang dijana...]"
-    },
     "extension_name": {
-        "message": "Crunchyroll Sarikata Dwi Bahasa AI Pro"
+        "message": "Sarikata Dwibahasa untuk Crunchyroll"
     },
     "lang_zh_hk": {
-        "message": "Traditional Chinese (zh-HK)"
+        "message": "Bahasa Cina Tradisional (zh-HK)"
     },
     "engine_google": {
         "message": "Google Terjemahan Percuma"
     },
     "api_key_label": {
         "message": "Kunci API"
-    },
-    "effort_none": {
-        "message": "Tiada (Respons kilat, langkau penalaran)"
     },
     "popup_title": {
         "message": "Crunchyroll Sarikata Dwi Bahasa"
@@ -90,124 +63,115 @@
         "message": "Mod penterjemahan"
     },
     "toast_parse_failed": {
-        "message": "Parse failed! No official subtitles, no backup for translation."
+        "message": "Tiada sumber sarikata yang tersedia untuk diterjemah."
     },
     "toast_no_official_subs": {
-        "message": "No official subtitles found, AI fallback disabled."
+        "message": "Tiada sarikata rasmi ditemui; sandaran AI dinyahdayakan."
     },
     "toast_loaded": {
         "message": "Sari kata sedia."
     },
-    "toast_connection_lost": {
-        "message": "[Connection lost]"
-    },
     "toast_api_error": {
-        "message": "Batch API error: "
+        "message": "Ralat API terjemahan: "
     },
     "toast_download_failed": {
-        "message": "Subtitle file download failed."
-    },
-    "toast_no_dialogue": {
-        "message": "No dialogue parsed!"
+        "message": "Gagal memuat turun fail sarikata."
     },
     "font_color_label": {
-        "message": "Font Color"
+        "message": "Warna Fon"
     },
     "bg_opacity_label": {
-        "message": "Background Opacity"
-    },
-    "reset_style_btn": {
-        "message": "Reset Style & Pos"
+        "message": "Kelegapan Latar Belakang"
     },
     "auto_repair_label": {
         "message": "Auto-pemulihan sarikata (Cuba semula secara automatik jika garisan tertinggal)"
     },
     "lang_ja_jp": {
-        "message": "Japanese (ja-JP)"
+        "message": "Bahasa Jepun (ja-JP)"
     },
     "lang_ko_kr": {
-        "message": "Korean (ko-KR)"
+        "message": "Bahasa Korea (ko-KR)"
     },
     "lang_es_419": {
-        "message": "Spanish - LA (es-419)"
+        "message": "Bahasa Sepanyol - Amerika Latin (es-419)"
     },
     "lang_es_es": {
-        "message": "Spanish - ES (es-ES)"
+        "message": "Bahasa Sepanyol - Sepanyol (es-ES)"
     },
     "lang_pt_br": {
-        "message": "Portuguese - BR (pt-BR)"
+        "message": "Bahasa Portugis - Brazil (pt-BR)"
     },
     "lang_fr_fr": {
-        "message": "French (fr-FR)"
+        "message": "Bahasa Perancis (fr-FR)"
     },
     "lang_de_de": {
-        "message": "German (de-DE)"
+        "message": "Bahasa Jerman (de-DE)"
     },
     "lang_it_it": {
-        "message": "Italian (it-IT)"
+        "message": "Bahasa Itali (it-IT)"
     },
     "lang_ru_ru": {
-        "message": "Russian (ru-RU)"
+        "message": "Bahasa Rusia (ru-RU)"
     },
     "lang_tr_tr": {
-        "message": "Turkish (tr-TR)"
+        "message": "Bahasa Turki (tr-TR)"
     },
     "lang_hi_in": {
-        "message": "Hindi (hi-IN)"
+        "message": "Bahasa Hindi (hi-IN)"
     },
     "lang_pl_pl": {
-        "message": "Polish (pl-PL)"
+        "message": "Bahasa Poland (pl-PL)"
     },
     "lang_nl_nl": {
-        "message": "Dutch (nl-NL)"
+        "message": "Bahasa Belanda (nl-NL)"
     },
     "lang_sv_se": {
-        "message": "Swedish (sv-SE)"
+        "message": "Bahasa Sweden (sv-SE)"
     },
     "lang_fi_fi": {
-        "message": "Finnish (fi-FI)"
+        "message": "Bahasa Finland (fi-FI)"
     },
     "lang_no_no": {
-        "message": "Norwegian (no-NO)"
+        "message": "Bahasa Norway (no-NO)"
     },
     "lang_da_dk": {
-        "message": "Danish (da-DK)"
+        "message": "Bahasa Denmark (da-DK)"
     },
     "lang_cs_cz": {
-        "message": "Czech (cs-CZ)"
+        "message": "Bahasa Czech (cs-CZ)"
     },
     "lang_hu_hu": {
-        "message": "Hungarian (hu-HU)"
+        "message": "Bahasa Hungary (hu-HU)"
     },
     "lang_ro_ro": {
-        "message": "Romanian (ro-RO)"
+        "message": "Bahasa Romania (ro-RO)"
     },
     "lang_uk_ua": {
-        "message": "Ukrainian (uk-UA)"
+        "message": "Bahasa Ukraine (uk-UA)"
     },
     "lang_el_gr": {
-        "message": "Greek (el-GR)"
+        "message": "Bahasa Yunani (el-GR)"
     },
     "lang_he_il": {
-        "message": "Hebrew (he-IL)"
+        "message": "Bahasa Ibrani (he-IL)"
     },
     "lang_tl_ph": {
-        "message": "Tagalog (tl-PH)"
+        "message": "Bahasa Tagalog (tl-PH)"
     },
     "lang_ar_sa": {
-        "message": "Arabic (ar-SA)"
+        "message": "Bahasa Arab (ar-SA)"
     },
     "lang_vi_vn": {
-        "message": "Vietnamese (vi-VN)"
+        "message": "Bahasa Vietnam (vi-VN)"
     },
     "lang_th_th": {
-        "message": "Thai (th-TH)"
+        "message": "Bahasa Thai (th-TH)"
     },
     "lang_id_id": {
-        "message": "Indonesian (id-ID)"
+        "message": "Bahasa Indonesia (id-ID)"
     },
     "lang_ms_my": {
-        "message": "Malay (ms-MY)"
+        "message": "Bahasa Melayu (ms-MY)"
     },
     "rpm_limit_label": {
         "message": "Had Kadar RPM"
@@ -281,12 +245,6 @@
     "settings_load_failed": {
         "message": "Tetapan tidak dapat dimuatkan. Buka semula tetingkap ini."
     },
-    "settings_saved": {
-        "message": "Tetapan terjemahan disimpan."
-    },
-    "saved_reload_failed": {
-        "message": "Tetapan disimpan tetapi halaman tidak dapat dimuat semula."
-    },
     "style_close": {
         "message": "Tutup tetapan sari kata"
     },
@@ -320,41 +278,8 @@
     "extension_reload_required": {
         "message": "Sambungan dikemas kini. Muat semula halaman untuk meneruskan."
     },
-    "log_max_retries_failed": {
-        "message": "Had percubaan semula dicapai"
-    },
-    "log_model_no_json": {
-        "message": "Model tidak memulangkan objek JSON yang sah"
-    },
-    "log_critical_error": {
-        "message": "Ralat HTTP kritikal"
-    },
-    "log_google_translation_failed": {
-        "message": "Terjemahan Google gagal; mencuba semula"
-    },
-    "log_retry_attempt": {
-        "message": "Percubaan"
-    },
-    "log_batch_translation_failed": {
-        "message": "Terjemahan kelompok gagal"
-    },
-    "log_subtitle_data": {
-        "message": "Data sari kata"
-    },
-    "log_json_parse_failed": {
-        "message": "Respons model tidak dapat dihuraikan"
-    },
-    "log_network_interceptor_loaded": {
-        "message": "Pemintas rangkaian dimuatkan"
-    },
-    "model_placeholder": {
-        "message": "nvidia/nemotron-3-super-120b-a12b:free"
-    },
     "api_key_placeholder": {
         "message": "sk-or-v1-..."
-    },
-    "api_url_placeholder": {
-        "message": "https://openrouter.ai/api/v1/chat/completions"
     },
     "tools_toggle": {
         "message": "Alat terjemahan"
@@ -484,5 +409,14 @@
     },
     "player_tools_history": {
         "message": "Terjemahan dan sejarah"
+    },
+    "lang_none": {
+        "message": "Dimatikan (Nyahdayakan Sarikata Dwibahasa)"
+    },
+    "error_insecure_api_url": {
+        "message": "URL API tersuai mesti menggunakan HTTPS (HTTP hanya dibenarkan untuk localhost)."
+    },
+    "error_host_permission_denied": {
+        "message": "Kebenaran hos diperlukan untuk menyambung ke titik akhir API tersuai ini."
     }
 }

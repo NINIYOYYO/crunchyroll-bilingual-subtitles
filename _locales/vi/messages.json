@@ -1,10 +1,4 @@
 {
-    "effort_medium": {
-        "message": "Trung bình (Suy luận tự nhiên mặc định)"
-    },
-    "toast_translation_missing": {
-        "message": "[Thiếu bản dịch]"
-    },
     "mode_fallback": {
         "message": "Chính thức trước, AI dự phòng"
     },
@@ -18,13 +12,10 @@
         "message": "Nỗ lực suy luận (tắt để tiết kiệm token miễn phí & nhanh hơn)"
     },
     "lang_en_us": {
-        "message": "English (en-US)"
+        "message": "Tiếng Anh (en-US)"
     },
     "lang_zh_cn": {
-        "message": "Simplified Chinese (zh-CN)"
-    },
-    "effort_low": {
-        "message": "Thấp (Giới hạn suy luận trong một câu)"
+        "message": "Tiếng Trung Giản thể (zh-CN)"
     },
     "mode_force_ai": {
         "message": "Buộc dịch AI"
@@ -35,20 +26,11 @@
     "saving": {
         "message": "Đang lưu..."
     },
-    "effort_high": {
-        "message": "Cao (Suy luận sâu, chậm hơn)"
-    },
     "save_button": {
         "message": "Lưu cài đặt dịch"
     },
     "target_language": {
         "message": "Ngôn ngữ mục tiêu"
-    },
-    "toast_fetching": {
-        "message": "[Đang lấy bản dịch khu vực...]"
-    },
-    "effort_ultra": {
-        "message": "Cực cao (Suy luận cực đoan, rất chậm)"
     },
     "concurrency_label": {
         "message": "Yêu cầu đồng thời"
@@ -56,26 +38,17 @@
     "model_label": {
         "message": "Tên mô hình"
     },
-    "saved_refreshing": {
-        "message": "Đã lưu! Đang làm mới..."
-    },
-    "toast_ai_translating": {
-        "message": "[Đang tạo bản dịch AI...]"
-    },
     "extension_name": {
-        "message": "Crunchyroll Phụ đề Song ngữ AI Pro"
+        "message": "Phụ đề Song ngữ cho Crunchyroll"
     },
     "lang_zh_hk": {
-        "message": "Traditional Chinese (zh-HK)"
+        "message": "Tiếng Trung Phồn thể (zh-HK)"
     },
     "engine_google": {
         "message": "Google Dịch Miễn phí"
     },
     "api_key_label": {
         "message": "API Key"
-    },
-    "effort_none": {
-        "message": "Không (Phản hồi chớp nhoáng, bỏ qua suy luận)"
     },
     "popup_title": {
         "message": "Crunchyroll Phụ đề Song ngữ"
@@ -90,124 +63,115 @@
         "message": "Chế độ dịch"
     },
     "toast_parse_failed": {
-        "message": "Parse failed! No official subtitles, no backup for translation."
+        "message": "Không có nguồn phụ đề nào để dịch."
     },
     "toast_no_official_subs": {
-        "message": "No official subtitles found, AI fallback disabled."
+        "message": "Không tìm thấy phụ đề chính thức; chế độ dự phòng AI đang tắt."
     },
     "toast_loaded": {
         "message": "Phụ đề đã sẵn sàng."
     },
-    "toast_connection_lost": {
-        "message": "[Connection lost]"
-    },
     "toast_api_error": {
-        "message": "Batch API error: "
+        "message": "Lỗi API dịch: "
     },
     "toast_download_failed": {
-        "message": "Subtitle file download failed."
-    },
-    "toast_no_dialogue": {
-        "message": "No dialogue parsed!"
+        "message": "Tải tệp phụ đề thất bại."
     },
     "font_color_label": {
-        "message": "Font Color"
+        "message": "Màu chữ"
     },
     "bg_opacity_label": {
-        "message": "Background Opacity"
-    },
-    "reset_style_btn": {
-        "message": "Reset Style & Pos"
+        "message": "Độ mờ nền"
     },
     "auto_repair_label": {
         "message": "Tự động sửa phụ đề (Tự động thử lại khi AI bỏ sót dòng)"
     },
     "lang_ja_jp": {
-        "message": "Japanese (ja-JP)"
+        "message": "Tiếng Nhật (ja-JP)"
     },
     "lang_ko_kr": {
-        "message": "Korean (ko-KR)"
+        "message": "Tiếng Hàn (ko-KR)"
     },
     "lang_es_419": {
-        "message": "Spanish - LA (es-419)"
+        "message": "Tiếng Tây Ban Nha - Mỹ Latinh (es-419)"
     },
     "lang_es_es": {
-        "message": "Spanish - ES (es-ES)"
+        "message": "Tiếng Tây Ban Nha - Tây Ban Nha (es-ES)"
     },
     "lang_pt_br": {
-        "message": "Portuguese - BR (pt-BR)"
+        "message": "Tiếng Bồ Đào Nha - Brazil (pt-BR)"
     },
     "lang_fr_fr": {
-        "message": "French (fr-FR)"
+        "message": "Tiếng Pháp (fr-FR)"
     },
     "lang_de_de": {
-        "message": "German (de-DE)"
+        "message": "Tiếng Đức (de-DE)"
     },
     "lang_it_it": {
-        "message": "Italian (it-IT)"
+        "message": "Tiếng Ý (it-IT)"
     },
     "lang_ru_ru": {
-        "message": "Russian (ru-RU)"
+        "message": "Tiếng Nga (ru-RU)"
     },
     "lang_tr_tr": {
-        "message": "Turkish (tr-TR)"
+        "message": "Tiếng Thổ Nhĩ Kỳ (tr-TR)"
     },
     "lang_hi_in": {
-        "message": "Hindi (hi-IN)"
+        "message": "Tiếng Hindi (hi-IN)"
     },
     "lang_pl_pl": {
-        "message": "Polish (pl-PL)"
+        "message": "Tiếng Ba Lan (pl-PL)"
     },
     "lang_nl_nl": {
-        "message": "Dutch (nl-NL)"
+        "message": "Tiếng Hà Lan (nl-NL)"
     },
     "lang_sv_se": {
-        "message": "Swedish (sv-SE)"
+        "message": "Tiếng Thụy Điển (sv-SE)"
     },
     "lang_fi_fi": {
-        "message": "Finnish (fi-FI)"
+        "message": "Tiếng Phần Lan (fi-FI)"
     },
     "lang_no_no": {
-        "message": "Norwegian (no-NO)"
+        "message": "Tiếng Na Uy (no-NO)"
     },
     "lang_da_dk": {
-        "message": "Danish (da-DK)"
+        "message": "Tiếng Đan Mạch (da-DK)"
     },
     "lang_cs_cz": {
-        "message": "Czech (cs-CZ)"
+        "message": "Tiếng Séc (cs-CZ)"
     },
     "lang_hu_hu": {
-        "message": "Hungarian (hu-HU)"
+        "message": "Tiếng Hungary (hu-HU)"
     },
     "lang_ro_ro": {
-        "message": "Romanian (ro-RO)"
+        "message": "Tiếng Romania (ro-RO)"
     },
     "lang_uk_ua": {
-        "message": "Ukrainian (uk-UA)"
+        "message": "Tiếng Ukraina (uk-UA)"
     },
     "lang_el_gr": {
-        "message": "Greek (el-GR)"
+        "message": "Tiếng Hy Lạp (el-GR)"
     },
     "lang_he_il": {
-        "message": "Hebrew (he-IL)"
+        "message": "Tiếng Do Thái (he-IL)"
     },
     "lang_tl_ph": {
-        "message": "Tagalog (tl-PH)"
+        "message": "Tiếng Tagalog (tl-PH)"
     },
     "lang_ar_sa": {
-        "message": "Arabic (ar-SA)"
+        "message": "Tiếng Ả Rập (ar-SA)"
     },
     "lang_vi_vn": {
-        "message": "Vietnamese (vi-VN)"
+        "message": "Tiếng Việt (vi-VN)"
     },
     "lang_th_th": {
-        "message": "Thai (th-TH)"
+        "message": "Tiếng Thái (th-TH)"
     },
     "lang_id_id": {
-        "message": "Indonesian (id-ID)"
+        "message": "Tiếng Indonesia (id-ID)"
     },
     "lang_ms_my": {
-        "message": "Malay (ms-MY)"
+        "message": "Tiếng Mã Lai (ms-MY)"
     },
     "rpm_limit_label": {
         "message": "Giới hạn tốc độ RPM"
@@ -281,12 +245,6 @@
     "settings_load_failed": {
         "message": "Không thể tải cài đặt. Hãy mở lại cửa sổ này."
     },
-    "settings_saved": {
-        "message": "Đã lưu cài đặt dịch."
-    },
-    "saved_reload_failed": {
-        "message": "Đã lưu cài đặt nhưng không thể tải lại trang."
-    },
     "style_close": {
         "message": "Đóng cài đặt phụ đề"
     },
@@ -320,41 +278,8 @@
     "extension_reload_required": {
         "message": "Tiện ích đã cập nhật. Hãy tải lại trang để tiếp tục."
     },
-    "log_max_retries_failed": {
-        "message": "Đã đạt số lần thử lại tối đa"
-    },
-    "log_model_no_json": {
-        "message": "Mô hình không trả về đối tượng JSON hợp lệ"
-    },
-    "log_critical_error": {
-        "message": "Lỗi HTTP nghiêm trọng"
-    },
-    "log_google_translation_failed": {
-        "message": "Google Dịch thất bại; đang thử lại"
-    },
-    "log_retry_attempt": {
-        "message": "Lần thử"
-    },
-    "log_batch_translation_failed": {
-        "message": "Dịch hàng loạt thất bại"
-    },
-    "log_subtitle_data": {
-        "message": "Dữ liệu phụ đề"
-    },
-    "log_json_parse_failed": {
-        "message": "Không thể phân tích phản hồi của mô hình"
-    },
-    "log_network_interceptor_loaded": {
-        "message": "Đã tải bộ chặn mạng"
-    },
-    "model_placeholder": {
-        "message": "nvidia/nemotron-3-super-120b-a12b:free"
-    },
     "api_key_placeholder": {
         "message": "sk-or-v1-..."
-    },
-    "api_url_placeholder": {
-        "message": "https://openrouter.ai/api/v1/chat/completions"
     },
     "tools_toggle": {
         "message": "Công cụ dịch"
@@ -484,5 +409,14 @@
     },
     "player_tools_history": {
         "message": "Bản dịch và lịch sử"
+    },
+    "lang_none": {
+        "message": "Tắt (Vô hiệu hóa phụ đề song ngữ)"
+    },
+    "error_insecure_api_url": {
+        "message": "URL API tùy chỉnh phải sử dụng HTTPS (chỉ cho phép HTTP với localhost)."
+    },
+    "error_host_permission_denied": {
+        "message": "Cần quyền truy cập máy chủ để kết nối với điểm cuối API tùy chỉnh này."
     }
 }

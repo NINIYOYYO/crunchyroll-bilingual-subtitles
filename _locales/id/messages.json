@@ -1,10 +1,4 @@
 {
-    "effort_medium": {
-        "message": "Sedang (Penalaran alami default)"
-    },
-    "toast_translation_missing": {
-        "message": "[Terjemahan hilang]"
-    },
     "mode_fallback": {
         "message": "Resmi dulu, AI cadangan"
     },
@@ -18,13 +12,10 @@
         "message": "Upaya penalaran (matikan untuk hemat token gratis & lebih cepat)"
     },
     "lang_en_us": {
-        "message": "English (en-US)"
+        "message": "Bahasa Inggris (en-US)"
     },
     "lang_zh_cn": {
-        "message": "Simplified Chinese (zh-CN)"
-    },
-    "effort_low": {
-        "message": "Rendah (Batasi penalaran hingga satu kalimat)"
+        "message": "Tionghoa Sederhana (zh-CN)"
     },
     "mode_force_ai": {
         "message": "Paksa terjemahan AI"
@@ -35,20 +26,11 @@
     "saving": {
         "message": "Menyimpan..."
     },
-    "effort_high": {
-        "message": "Tinggi (Penalaran mendalam, lebih lambat)"
-    },
     "save_button": {
         "message": "Simpan pengaturan terjemahan"
     },
     "target_language": {
         "message": "Bahasa target"
-    },
-    "toast_fetching": {
-        "message": "[Mengambil terjemahan regional...]"
-    },
-    "effort_ultra": {
-        "message": "Ultra (Penalaran ekstrem, sangat lambat)"
     },
     "concurrency_label": {
         "message": "Permintaan bersamaan"
@@ -56,26 +38,17 @@
     "model_label": {
         "message": "Nama model"
     },
-    "saved_refreshing": {
-        "message": "Disimpan! Menyegarkan..."
-    },
-    "toast_ai_translating": {
-        "message": "[Terjemahan AI sedang dibuat...]"
-    },
     "extension_name": {
-        "message": "Crunchyroll Subtitle Bilingual AI Pro"
+        "message": "Subtitel Dwibahasa untuk Crunchyroll"
     },
     "lang_zh_hk": {
-        "message": "Traditional Chinese (zh-HK)"
+        "message": "Tionghoa Tradisional (zh-HK)"
     },
     "engine_google": {
         "message": "Google Terjemahan Gratis"
     },
     "api_key_label": {
         "message": "Kunci API"
-    },
-    "effort_none": {
-        "message": "Tidak ada (Respons kilat, lewati penalaran)"
     },
     "popup_title": {
         "message": "Crunchyroll Subtitle Bilingual"
@@ -90,124 +63,115 @@
         "message": "Mode terjemahan"
     },
     "toast_parse_failed": {
-        "message": "Parse failed! No official subtitles, no backup for translation."
+        "message": "Tidak ada sumber subtitel yang tersedia untuk diterjemahkan."
     },
     "toast_no_official_subs": {
-        "message": "No official subtitles found, AI fallback disabled."
+        "message": "Subtitel resmi tidak ditemukan; cadangan AI dinonaktifkan."
     },
     "toast_loaded": {
         "message": "Subtitel siap."
     },
-    "toast_connection_lost": {
-        "message": "[Connection lost]"
-    },
     "toast_api_error": {
-        "message": "Batch API error: "
+        "message": "Kesalahan API terjemahan: "
     },
     "toast_download_failed": {
-        "message": "Subtitle file download failed."
-    },
-    "toast_no_dialogue": {
-        "message": "No dialogue parsed!"
+        "message": "Gagal mengunduh file subtitel."
     },
     "font_color_label": {
-        "message": "Font Color"
+        "message": "Warna Font"
     },
     "bg_opacity_label": {
-        "message": "Background Opacity"
-    },
-    "reset_style_btn": {
-        "message": "Reset Style & Pos"
+        "message": "Opasitas Latar Belakang"
     },
     "auto_repair_label": {
         "message": "Perbaikan otomatis subtitle (Kirim ulang jika AI melewatkan teks)"
     },
     "lang_ja_jp": {
-        "message": "Japanese (ja-JP)"
+        "message": "Bahasa Jepang (ja-JP)"
     },
     "lang_ko_kr": {
-        "message": "Korean (ko-KR)"
+        "message": "Bahasa Korea (ko-KR)"
     },
     "lang_es_419": {
-        "message": "Spanish - LA (es-419)"
+        "message": "Bahasa Spanyol - Amerika Latin (es-419)"
     },
     "lang_es_es": {
-        "message": "Spanish - ES (es-ES)"
+        "message": "Bahasa Spanyol - Spanyol (es-ES)"
     },
     "lang_pt_br": {
-        "message": "Portuguese - BR (pt-BR)"
+        "message": "Bahasa Portugis - Brasil (pt-BR)"
     },
     "lang_fr_fr": {
-        "message": "French (fr-FR)"
+        "message": "Bahasa Prancis (fr-FR)"
     },
     "lang_de_de": {
-        "message": "German (de-DE)"
+        "message": "Bahasa Jerman (de-DE)"
     },
     "lang_it_it": {
-        "message": "Italian (it-IT)"
+        "message": "Bahasa Italia (it-IT)"
     },
     "lang_ru_ru": {
-        "message": "Russian (ru-RU)"
+        "message": "Bahasa Rusia (ru-RU)"
     },
     "lang_tr_tr": {
-        "message": "Turkish (tr-TR)"
+        "message": "Bahasa Turki (tr-TR)"
     },
     "lang_hi_in": {
-        "message": "Hindi (hi-IN)"
+        "message": "Bahasa Hindi (hi-IN)"
     },
     "lang_pl_pl": {
-        "message": "Polish (pl-PL)"
+        "message": "Bahasa Polandia (pl-PL)"
     },
     "lang_nl_nl": {
-        "message": "Dutch (nl-NL)"
+        "message": "Bahasa Belanda (nl-NL)"
     },
     "lang_sv_se": {
-        "message": "Swedish (sv-SE)"
+        "message": "Bahasa Swedia (sv-SE)"
     },
     "lang_fi_fi": {
-        "message": "Finnish (fi-FI)"
+        "message": "Bahasa Finlandia (fi-FI)"
     },
     "lang_no_no": {
-        "message": "Norwegian (no-NO)"
+        "message": "Bahasa Norwegia (no-NO)"
     },
     "lang_da_dk": {
-        "message": "Danish (da-DK)"
+        "message": "Bahasa Denmark (da-DK)"
     },
     "lang_cs_cz": {
-        "message": "Czech (cs-CZ)"
+        "message": "Bahasa Ceko (cs-CZ)"
     },
     "lang_hu_hu": {
-        "message": "Hungarian (hu-HU)"
+        "message": "Bahasa Hungaria (hu-HU)"
     },
     "lang_ro_ro": {
-        "message": "Romanian (ro-RO)"
+        "message": "Bahasa Rumania (ro-RO)"
     },
     "lang_uk_ua": {
-        "message": "Ukrainian (uk-UA)"
+        "message": "Bahasa Ukraina (uk-UA)"
     },
     "lang_el_gr": {
-        "message": "Greek (el-GR)"
+        "message": "Bahasa Yunani (el-GR)"
     },
     "lang_he_il": {
-        "message": "Hebrew (he-IL)"
+        "message": "Bahasa Ibrani (he-IL)"
     },
     "lang_tl_ph": {
-        "message": "Tagalog (tl-PH)"
+        "message": "Bahasa Tagalog (tl-PH)"
     },
     "lang_ar_sa": {
-        "message": "Arabic (ar-SA)"
+        "message": "Bahasa Arab (ar-SA)"
     },
     "lang_vi_vn": {
-        "message": "Vietnamese (vi-VN)"
+        "message": "Bahasa Vietnam (vi-VN)"
     },
     "lang_th_th": {
-        "message": "Thai (th-TH)"
+        "message": "Bahasa Thai (th-TH)"
     },
     "lang_id_id": {
-        "message": "Indonesian (id-ID)"
+        "message": "Bahasa Indonesia (id-ID)"
     },
     "lang_ms_my": {
-        "message": "Malay (ms-MY)"
+        "message": "Bahasa Melayu (ms-MY)"
     },
     "rpm_limit_label": {
         "message": "Batas Kecepatan RPM"
@@ -281,12 +245,6 @@
     "settings_load_failed": {
         "message": "Pengaturan tidak dapat dimuat. Buka kembali jendela ini."
     },
-    "settings_saved": {
-        "message": "Pengaturan terjemahan disimpan."
-    },
-    "saved_reload_failed": {
-        "message": "Pengaturan disimpan, tetapi halaman tidak dapat dimuat ulang."
-    },
     "style_close": {
         "message": "Tutup pengaturan subtitel"
     },
@@ -320,41 +278,8 @@
     "extension_reload_required": {
         "message": "Ekstensi diperbarui. Muat ulang halaman untuk melanjutkan."
     },
-    "log_max_retries_failed": {
-        "message": "Batas percobaan ulang tercapai"
-    },
-    "log_model_no_json": {
-        "message": "Model tidak mengembalikan objek JSON yang valid"
-    },
-    "log_critical_error": {
-        "message": "Kesalahan HTTP kritis"
-    },
-    "log_google_translation_failed": {
-        "message": "Google Terjemahan gagal; mencoba lagi"
-    },
-    "log_retry_attempt": {
-        "message": "Percobaan"
-    },
-    "log_batch_translation_failed": {
-        "message": "Terjemahan kelompok gagal"
-    },
-    "log_subtitle_data": {
-        "message": "Data subtitel"
-    },
-    "log_json_parse_failed": {
-        "message": "Respons model tidak dapat diurai"
-    },
-    "log_network_interceptor_loaded": {
-        "message": "Penyadap jaringan dimuat"
-    },
-    "model_placeholder": {
-        "message": "nvidia/nemotron-3-super-120b-a12b:free"
-    },
     "api_key_placeholder": {
         "message": "sk-or-v1-..."
-    },
-    "api_url_placeholder": {
-        "message": "https://openrouter.ai/api/v1/chat/completions"
     },
     "tools_toggle": {
         "message": "Alat terjemahan"
@@ -484,5 +409,14 @@
     },
     "player_tools_history": {
         "message": "Terjemahan dan riwayat"
+    },
+    "lang_none": {
+        "message": "Nonaktif (Matikan Subtitel Dwibahasa)"
+    },
+    "error_insecure_api_url": {
+        "message": "URL API kustom harus menggunakan HTTPS (HTTP hanya diizinkan untuk localhost)."
+    },
+    "error_host_permission_denied": {
+        "message": "Izin host diperlukan untuk terhubung ke endpoint API kustom ini."
     }
 }

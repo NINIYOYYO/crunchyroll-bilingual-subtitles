@@ -1,18 +1,9 @@
 {
     "extension_name": {
-        "message": "Crunchyroll AI 双语字幕 Pro"
+        "message": "双语字幕助手 for Crunchyroll"
     },
     "lang_vi_vn": {
         "message": "越南语 (vi-VN)"
-    },
-    "toast_translation_missing": {
-        "message": "[翻译缺失]"
-    },
-    "log_batch_translation_failed": {
-        "message": "批量翻译失败"
-    },
-    "model_placeholder": {
-        "message": "nvidia/nemotron-3-super-120b-a12b:free"
     },
     "lang_ms_my": {
         "message": "马来语 (ms-MY)"
@@ -32,20 +23,11 @@
     "translation_engine": {
         "message": "翻译引擎"
     },
-    "api_url_placeholder": {
-        "message": "https://openrouter.ai/api/v1/chat/completions"
-    },
     "lang_id_id": {
         "message": "印度尼西亚语 (id-ID)"
     },
     "lang_en_us": {
         "message": "英语 (en-US)"
-    },
-    "log_retry_attempt": {
-        "message": "次尝试"
-    },
-    "effort_low": {
-        "message": "低 (限制最多推理一句话)"
     },
     "lang_zh_cn": {
         "message": "简体中文 (zh-CN)"
@@ -59,50 +41,23 @@
     "api_key_placeholder": {
         "message": "sk-or-v1-..."
     },
-    "log_model_no_json": {
-        "message": "大模型未返回包含 { } 的有效 JSON 字典"
-    },
-    "log_critical_error": {
-        "message": "致命错误 HTTP"
-    },
-    "log_google_translation_failed": {
-        "message": "Google 翻译失败，等待"
-    },
     "lang_pt_br": {
         "message": "葡萄牙语 - 巴西 (pt-BR)"
-    },
-    "effort_high": {
-        "message": "高 (深度推理，速度较慢)"
     },
     "save_button": {
         "message": "保存翻译设置"
     },
-    "log_json_parse_failed": {
-        "message": "JSON 提取失败: 无法解析模型返回的字符串"
-    },
     "lang_es_419": {
         "message": "西班牙语 - 拉美 (es-419)"
     },
-    "log_subtitle_data": {
-        "message": "字幕数据"
-    },
     "lang_it_it": {
         "message": "意大利语 (it-IT)"
-    },
-    "toast_fetching": {
-        "message": "[获取新区翻译...]"
     },
     "lang_fr_fr": {
         "message": "法语 (fr-FR)"
     },
     "lang_th_th": {
         "message": "泰语 (th-TH)"
-    },
-    "toast_ai_translating": {
-        "message": "[AI翻译生成中...]"
-    },
-    "log_max_retries_failed": {
-        "message": "重试 次后彻底失败"
     },
     "mode_force_ai": {
         "message": "强制 AI 翻译"
@@ -119,20 +74,8 @@
     "lang_ar_sa": {
         "message": "阿拉伯语 (ar-SA)"
     },
-    "saved_refreshing": {
-        "message": "已保存，正在刷新..."
-    },
     "lang_de_de": {
         "message": "德语 (de-DE)"
-    },
-    "effort_medium": {
-        "message": "中 (默认自然推理)"
-    },
-    "log_network_interceptor_loaded": {
-        "message": "网络拦截器已加载"
-    },
-    "effort_ultra": {
-        "message": "超高 (极限推理，速度极慢)"
     },
     "lang_zh_hk": {
         "message": "繁体中文 (zh-HK)"
@@ -145,9 +88,6 @@
     },
     "api_key_label": {
         "message": "API Key"
-    },
-    "effort_none": {
-        "message": "无 (闪电响应，跳过推理)"
     },
     "extension_description": {
         "message": "Crunchyroll AI 双语字幕，支持播放器内调整样式、位置和时间。"
@@ -176,17 +116,11 @@
     "toast_loaded": {
         "message": "字幕已就绪。"
     },
-    "toast_connection_lost": {
-        "message": "[连接中断]"
-    },
     "toast_api_error": {
         "message": "翻译 API 错误："
     },
     "toast_download_failed": {
         "message": "字幕文件下载失败。"
-    },
-    "toast_no_dialogue": {
-        "message": "未能解析出字幕台词。"
     },
     "style_adjust_btn": {
         "message": "字幕设置"
@@ -202,9 +136,6 @@
     },
     "bg_opacity_label": {
         "message": "背景透明度"
-    },
-    "reset_style_btn": {
-        "message": "重置位置与样式"
     },
     "lang_ja_jp": {
         "message": "日语 (ja-JP)"
@@ -313,12 +244,6 @@
     },
     "settings_load_failed": {
         "message": "设置加载失败，请重新打开弹窗重试。"
-    },
-    "settings_saved": {
-        "message": "翻译设置已保存。"
-    },
-    "saved_reload_failed": {
-        "message": "设置已保存，但页面刷新失败。"
     },
     "style_close": {
         "message": "关闭字幕设置"
@@ -484,5 +409,14 @@
     },
     "player_tools_history": {
         "message": "翻译与历史"
+    },
+    "lang_none": {
+        "message": "关闭（禁用双语字幕）"
+    },
+    "error_insecure_api_url": {
+        "message": "自定义 API 地址必须使用 HTTPS（仅 localhost 允许 HTTP）。"
+    },
+    "error_host_permission_denied": {
+        "message": "需要授予主机权限才能连接此自定义 API 端点。"
     }
 }

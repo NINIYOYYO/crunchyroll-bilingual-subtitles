@@ -1,10 +1,4 @@
 {
-    "effort_medium": {
-        "message": "متوسط (الاستدلال الطبيعي الافتراضي)"
-    },
-    "toast_translation_missing": {
-        "message": "[الترجمة مفقودة]"
-    },
     "mode_fallback": {
         "message": "الرسمية أولاً، ذكاء اصطناعي احتياطي"
     },
@@ -18,13 +12,10 @@
         "message": "جهد الاستدلال (أوقفه لتوفير الرموز المجانية والتسريع)"
     },
     "lang_en_us": {
-        "message": "English (en-US)"
+        "message": "الإنجليزية (en-US)"
     },
     "lang_zh_cn": {
-        "message": "Simplified Chinese (zh-CN)"
-    },
-    "effort_low": {
-        "message": "منخفض (تقييد الاستدلال بجملة واحدة)"
+        "message": "الصينية المبسطة (zh-CN)"
     },
     "mode_force_ai": {
         "message": "إجبار ترجمة الذكاء الاصطناعي"
@@ -35,20 +26,11 @@
     "saving": {
         "message": "جار الحفظ..."
     },
-    "effort_high": {
-        "message": "عالي (استدلال عميق، أبطأ)"
-    },
     "save_button": {
         "message": "حفظ إعدادات الترجمة"
     },
     "target_language": {
         "message": "اللغة المستهدفة"
-    },
-    "toast_fetching": {
-        "message": "[جار جلب الترجمة الإقليمية...]"
-    },
-    "effort_ultra": {
-        "message": "فائق (استدلال متطرف، بطيء جداً)"
     },
     "concurrency_label": {
         "message": "طلبات متزامنة"
@@ -56,26 +38,17 @@
     "model_label": {
         "message": "اسم النموذج"
     },
-    "saved_refreshing": {
-        "message": "تم الحفظ! جار التحديث..."
-    },
-    "toast_ai_translating": {
-        "message": "[جار إنشاء ترجمة الذكاء الاصطناعي...]"
-    },
     "extension_name": {
-        "message": "Crunchyroll ترجمات ثنائية اللغة بالذكاء الاصطناعي Pro"
+        "message": "ترجمات ثنائية اللغة لـ Crunchyroll"
     },
     "lang_zh_hk": {
-        "message": "Traditional Chinese (zh-HK)"
+        "message": "الصينية التقليدية (zh-HK)"
     },
     "engine_google": {
         "message": "Google ترجمة مجانية"
     },
     "api_key_label": {
         "message": "مفتاح API"
-    },
-    "effort_none": {
-        "message": "لا شيء (استجابة برقية، تخطي الاستدلال)"
     },
     "popup_title": {
         "message": "Crunchyroll ترجمات ثنائية اللغة"
@@ -90,124 +63,115 @@
         "message": "وضع الترجمة"
     },
     "toast_parse_failed": {
-        "message": "Parse failed! No official subtitles, no backup for translation."
+        "message": "لا يتوفر مصدر ترجمة للترجمة الآلية."
     },
     "toast_no_official_subs": {
-        "message": "No official subtitles found, AI fallback disabled."
+        "message": "لم يتم العثور على ترجمة رسمية، والترجمة الاحتياطية بالذكاء الاصطناعي معطلة."
     },
     "toast_loaded": {
         "message": "الترجمة جاهزة."
     },
-    "toast_connection_lost": {
-        "message": "[Connection lost]"
-    },
     "toast_api_error": {
-        "message": "Batch API error: "
+        "message": "خطأ في واجهة برمجة الترجمة: "
     },
     "toast_download_failed": {
-        "message": "Subtitle file download failed."
-    },
-    "toast_no_dialogue": {
-        "message": "No dialogue parsed!"
+        "message": "فشل تنزيل ملف الترجمة."
     },
     "font_color_label": {
-        "message": "Font Color"
+        "message": "لون الخط"
     },
     "bg_opacity_label": {
-        "message": "Background Opacity"
-    },
-    "reset_style_btn": {
-        "message": "Reset Style & Pos"
+        "message": "شفافية الخلفية"
     },
     "auto_repair_label": {
         "message": "إصلاح التسميات التوضيحية تلقائيًا (إعادة المحاولة تلقائيًا عند حذف الجمل)"
     },
     "lang_ja_jp": {
-        "message": "Japanese (ja-JP)"
+        "message": "اليابانية (ja-JP)"
     },
     "lang_ko_kr": {
-        "message": "Korean (ko-KR)"
+        "message": "الكورية (ko-KR)"
     },
     "lang_es_419": {
-        "message": "Spanish - LA (es-419)"
+        "message": "الإسبانية - أمريكا اللاتينية (es-419)"
     },
     "lang_es_es": {
-        "message": "Spanish - ES (es-ES)"
+        "message": "الإسبانية - إسبانيا (es-ES)"
     },
     "lang_pt_br": {
-        "message": "Portuguese - BR (pt-BR)"
+        "message": "البرتغالية - البرازيل (pt-BR)"
     },
     "lang_fr_fr": {
-        "message": "French (fr-FR)"
+        "message": "الفرنسية (fr-FR)"
     },
     "lang_de_de": {
-        "message": "German (de-DE)"
+        "message": "الألمانية (de-DE)"
     },
     "lang_it_it": {
-        "message": "Italian (it-IT)"
+        "message": "الإيطالية (it-IT)"
     },
     "lang_ru_ru": {
-        "message": "Russian (ru-RU)"
+        "message": "الروسية (ru-RU)"
     },
     "lang_tr_tr": {
-        "message": "Turkish (tr-TR)"
+        "message": "التركية (tr-TR)"
     },
     "lang_hi_in": {
-        "message": "Hindi (hi-IN)"
+        "message": "الهندية (hi-IN)"
     },
     "lang_pl_pl": {
-        "message": "Polish (pl-PL)"
+        "message": "البولندية (pl-PL)"
     },
     "lang_nl_nl": {
-        "message": "Dutch (nl-NL)"
+        "message": "الهولندية (nl-NL)"
     },
     "lang_sv_se": {
-        "message": "Swedish (sv-SE)"
+        "message": "السويدية (sv-SE)"
     },
     "lang_fi_fi": {
-        "message": "Finnish (fi-FI)"
+        "message": "الفنلندية (fi-FI)"
     },
     "lang_no_no": {
-        "message": "Norwegian (no-NO)"
+        "message": "النرويجية (no-NO)"
     },
     "lang_da_dk": {
-        "message": "Danish (da-DK)"
+        "message": "الدنماركية (da-DK)"
     },
     "lang_cs_cz": {
-        "message": "Czech (cs-CZ)"
+        "message": "التشيكية (cs-CZ)"
     },
     "lang_hu_hu": {
-        "message": "Hungarian (hu-HU)"
+        "message": "المجرية (hu-HU)"
     },
     "lang_ro_ro": {
-        "message": "Romanian (ro-RO)"
+        "message": "الرومانية (ro-RO)"
     },
     "lang_uk_ua": {
-        "message": "Ukrainian (uk-UA)"
+        "message": "الأوكرانية (uk-UA)"
     },
     "lang_el_gr": {
-        "message": "Greek (el-GR)"
+        "message": "اليونانية (el-GR)"
     },
     "lang_he_il": {
-        "message": "Hebrew (he-IL)"
+        "message": "العبرية (he-IL)"
     },
     "lang_tl_ph": {
-        "message": "Tagalog (tl-PH)"
+        "message": "التاغالوغية (tl-PH)"
     },
     "lang_ar_sa": {
-        "message": "Arabic (ar-SA)"
+        "message": "العربية (ar-SA)"
     },
     "lang_vi_vn": {
-        "message": "Vietnamese (vi-VN)"
+        "message": "الفيتنامية (vi-VN)"
     },
     "lang_th_th": {
-        "message": "Thai (th-TH)"
+        "message": "التايلاندية (th-TH)"
     },
     "lang_id_id": {
-        "message": "Indonesian (id-ID)"
+        "message": "الإندونيسية (id-ID)"
     },
     "lang_ms_my": {
-        "message": "Malay (ms-MY)"
+        "message": "الماليزية (ms-MY)"
     },
     "rpm_limit_label": {
         "message": "حد معدل RPM"
@@ -281,12 +245,6 @@
     "settings_load_failed": {
         "message": "تعذر تحميل الإعدادات. أعد فتح هذه النافذة."
     },
-    "settings_saved": {
-        "message": "تم حفظ إعدادات الترجمة الآلية."
-    },
-    "saved_reload_failed": {
-        "message": "تم حفظ الإعدادات، لكن تعذرت إعادة تحميل الصفحة."
-    },
     "style_close": {
         "message": "إغلاق إعدادات الترجمة"
     },
@@ -320,41 +278,8 @@
     "extension_reload_required": {
         "message": "تم تحديث الإضافة. أعد تحميل الصفحة للمتابعة."
     },
-    "log_max_retries_failed": {
-        "message": "تم بلوغ الحد الأقصى للمحاولات"
-    },
-    "log_model_no_json": {
-        "message": "لم يُرجع النموذج كائن JSON صالحاً"
-    },
-    "log_critical_error": {
-        "message": "خطأ HTTP حرج"
-    },
-    "log_google_translation_failed": {
-        "message": "فشلت ترجمة Google؛ جارٍ إعادة المحاولة"
-    },
-    "log_retry_attempt": {
-        "message": "المحاولة"
-    },
-    "log_batch_translation_failed": {
-        "message": "فشلت الترجمة المجمعة"
-    },
-    "log_subtitle_data": {
-        "message": "بيانات الترجمة"
-    },
-    "log_json_parse_failed": {
-        "message": "تعذر تحليل استجابة النموذج"
-    },
-    "log_network_interceptor_loaded": {
-        "message": "تم تحميل معترض الشبكة"
-    },
-    "model_placeholder": {
-        "message": "nvidia/nemotron-3-super-120b-a12b:free"
-    },
     "api_key_placeholder": {
         "message": "sk-or-v1-..."
-    },
-    "api_url_placeholder": {
-        "message": "https://openrouter.ai/api/v1/chat/completions"
     },
     "tools_toggle": {
         "message": "أدوات الترجمة"
@@ -484,5 +409,14 @@
     },
     "player_tools_history": {
         "message": "الترجمة والسجل"
+    },
+    "lang_none": {
+        "message": "إيقاف (تعطيل الترجمة الثنائية)"
+    },
+    "error_insecure_api_url": {
+        "message": "يجب أن يستخدم عنوان API المخصص بروتوكول HTTPS (يُسمح بـ HTTP لـ localhost فقط)."
+    },
+    "error_host_permission_denied": {
+        "message": "مطلوب إذن المضيف للاتصال بنقطة نهاية API المخصصة هذه."
     }
 }

@@ -1,10 +1,4 @@
 {
-    "effort_medium": {
-        "message": "中 (默認自然推理)"
-    },
-    "toast_translation_missing": {
-        "message": "[翻譯缺失]"
-    },
     "mode_fallback": {
         "message": "官方優先，AI 兜底"
     },
@@ -18,25 +12,19 @@
         "message": "推理強度（關閉可省免費額度/提速）"
     },
     "lang_en_us": {
-        "message": "英语 (en-US)"
+        "message": "英語 (en-US)"
     },
     "lang_zh_cn": {
-        "message": "简体中文 (zh-CN)"
-    },
-    "effort_low": {
-        "message": "低 (限制最多推理一句話)"
+        "message": "簡體中文 (zh-CN)"
     },
     "mode_force_ai": {
         "message": "強制 AI 翻譯"
     },
     "engine_custom": {
-        "message": "自定義大模型 (推薦)"
+        "message": "自訂大型模型 (推薦)"
     },
     "saving": {
-        "message": "保存中..."
-    },
-    "effort_high": {
-        "message": "高 (深度推理，速度較慢)"
+        "message": "儲存中..."
     },
     "save_button": {
         "message": "儲存翻譯設定"
@@ -44,41 +32,23 @@
     "target_language": {
         "message": "目標語言"
     },
-    "toast_fetching": {
-        "message": "[獲取新區翻譯...]"
-    },
-    "effort_ultra": {
-        "message": "超高 (極限推理，速度極慢)"
-    },
     "concurrency_label": {
         "message": "併發請求"
     },
     "model_label": {
         "message": "模型名稱"
     },
-    "saved_refreshing": {
-        "message": "已保存，正在刷新..."
-    },
-    "toast_ai_translating": {
-        "message": "[AI翻譯生成中...]"
-    },
-    "log_network_interceptor_loaded": {
-        "message": "網絡攔截器已加載"
-    },
     "extension_name": {
-        "message": "Crunchyroll AI 雙語字幕 Pro"
+        "message": "雙語字幕助手 for Crunchyroll"
     },
     "lang_zh_hk": {
-        "message": "繁体中文 (zh-HK)"
+        "message": "繁體中文 (zh-HK)"
     },
     "engine_google": {
         "message": "Google 免費翻譯"
     },
     "api_key_label": {
         "message": "API Key"
-    },
-    "effort_none": {
-        "message": "無 (閃電響應，跳過推理)"
     },
     "popup_title": {
         "message": "Crunchyroll 雙語字幕"
@@ -87,7 +57,7 @@
         "message": "僅官方字幕"
     },
     "api_url_label": {
-        "message": "API 接口地址"
+        "message": "API 端點網址"
     },
     "translation_mode": {
         "message": "翻譯模式"
@@ -101,17 +71,11 @@
     "toast_loaded": {
         "message": "字幕已就緒。"
     },
-    "toast_connection_lost": {
-        "message": "[連線中斷]"
-    },
     "toast_api_error": {
         "message": "翻譯 API 錯誤："
     },
     "toast_download_failed": {
         "message": "字幕檔案下載失敗。"
-    },
-    "toast_no_dialogue": {
-        "message": "未能解析出字幕台詞。"
     },
     "style_adjust_btn": {
         "message": "字幕設定"
@@ -123,103 +87,100 @@
         "message": "垂直位置"
     },
     "font_color_label": {
-        "message": "字体颜色"
+        "message": "字體顏色"
     },
     "bg_opacity_label": {
         "message": "背景透明度"
-    },
-    "reset_style_btn": {
-        "message": "重置位置与样式"
     },
     "auto_repair_label": {
         "message": "漏句二次補譯 (當 AI 漏答尾句時自動單獨補救)"
     },
     "lang_ja_jp": {
-        "message": "日语 (ja-JP)"
+        "message": "日語 (ja-JP)"
     },
     "lang_ko_kr": {
-        "message": "韩语 (ko-KR)"
+        "message": "韓語 (ko-KR)"
     },
     "lang_es_419": {
-        "message": "西班牙语 - 拉美 (es-419)"
+        "message": "西班牙語 - 拉美 (es-419)"
     },
     "lang_es_es": {
-        "message": "西班牙语 - 西班牙 (es-ES)"
+        "message": "西班牙語 - 西班牙 (es-ES)"
     },
     "lang_pt_br": {
-        "message": "葡萄牙语 - 巴西 (pt-BR)"
+        "message": "葡萄牙語 - 巴西 (pt-BR)"
     },
     "lang_fr_fr": {
-        "message": "法语 (fr-FR)"
+        "message": "法語 (fr-FR)"
     },
     "lang_de_de": {
-        "message": "德语 (de-DE)"
+        "message": "德語 (de-DE)"
     },
     "lang_it_it": {
-        "message": "意大利语 (it-IT)"
+        "message": "義大利語 (it-IT)"
     },
     "lang_ru_ru": {
-        "message": "俄语 (ru-RU)"
+        "message": "俄語 (ru-RU)"
     },
     "lang_tr_tr": {
-        "message": "土耳其语 (tr-TR)"
+        "message": "土耳其語 (tr-TR)"
     },
     "lang_hi_in": {
-        "message": "印地语 (hi-IN)"
+        "message": "印地語 (hi-IN)"
     },
     "lang_pl_pl": {
-        "message": "波兰语 (pl-PL)"
+        "message": "波蘭語 (pl-PL)"
     },
     "lang_nl_nl": {
-        "message": "荷兰语 (nl-NL)"
+        "message": "荷蘭語 (nl-NL)"
     },
     "lang_sv_se": {
-        "message": "瑞典语 (sv-SE)"
+        "message": "瑞典語 (sv-SE)"
     },
     "lang_fi_fi": {
-        "message": "芬兰语 (fi-FI)"
+        "message": "芬蘭語 (fi-FI)"
     },
     "lang_no_no": {
-        "message": "挪威语 (no-NO)"
+        "message": "挪威語 (no-NO)"
     },
     "lang_da_dk": {
-        "message": "丹麦语 (da-DK)"
+        "message": "丹麥語 (da-DK)"
     },
     "lang_cs_cz": {
-        "message": "捷克语 (cs-CZ)"
+        "message": "捷克語 (cs-CZ)"
     },
     "lang_hu_hu": {
-        "message": "匈牙利语 (hu-HU)"
+        "message": "匈牙利語 (hu-HU)"
     },
     "lang_ro_ro": {
-        "message": "罗马尼亚语 (ro-RO)"
+        "message": "羅馬尼亞語 (ro-RO)"
     },
     "lang_uk_ua": {
-        "message": "乌克兰语 (uk-UA)"
+        "message": "烏克蘭語 (uk-UA)"
     },
     "lang_el_gr": {
-        "message": "希腊语 (el-GR)"
+        "message": "希臘語 (el-GR)"
     },
     "lang_he_il": {
-        "message": "希伯来语 (he-IL)"
+        "message": "希伯來語 (he-IL)"
     },
     "lang_tl_ph": {
-        "message": "他加禄语 (tl-PH)"
+        "message": "他加祿語 (tl-PH)"
     },
     "lang_ar_sa": {
-        "message": "阿拉伯语 (ar-SA)"
+        "message": "阿拉伯語 (ar-SA)"
     },
     "lang_vi_vn": {
-        "message": "越南语 (vi-VN)"
+        "message": "越南語 (vi-VN)"
     },
     "lang_th_th": {
-        "message": "泰语 (th-TH)"
+        "message": "泰語 (th-TH)"
     },
     "lang_id_id": {
-        "message": "印度尼西亚语 (id-ID)"
+        "message": "印尼語 (id-ID)"
     },
     "lang_ms_my": {
-        "message": "马来语 (ms-MY)"
+        "message": "馬來語 (ms-MY)"
     },
     "rpm_limit_label": {
         "message": "RPM 速率限制"
@@ -278,12 +239,6 @@
     "settings_load_failed": {
         "message": "無法載入設定，請重新開啟彈出視窗重試。"
     },
-    "settings_saved": {
-        "message": "翻譯設定已儲存。"
-    },
-    "saved_reload_failed": {
-        "message": "設定已儲存，但無法重新整理頁面。"
-    },
     "style_close": {
         "message": "關閉字幕設定"
     },
@@ -323,38 +278,8 @@
     "extension_reload_required": {
         "message": "擴充功能已更新，請重新整理頁面後繼續。"
     },
-    "log_max_retries_failed": {
-        "message": "已達最大重試次數"
-    },
-    "log_model_no_json": {
-        "message": "模型未傳回有效的 JSON 物件"
-    },
-    "log_critical_error": {
-        "message": "嚴重 HTTP 錯誤"
-    },
-    "log_google_translation_failed": {
-        "message": "Google 翻譯失敗，正在重試"
-    },
-    "log_retry_attempt": {
-        "message": "嘗試次數"
-    },
-    "log_batch_translation_failed": {
-        "message": "批次翻譯失敗"
-    },
-    "log_subtitle_data": {
-        "message": "字幕資料"
-    },
-    "log_json_parse_failed": {
-        "message": "無法解析模型回應"
-    },
-    "model_placeholder": {
-        "message": "nvidia/nemotron-3-super-120b-a12b:free"
-    },
     "api_key_placeholder": {
         "message": "sk-or-v1-..."
-    },
-    "api_url_placeholder": {
-        "message": "https://openrouter.ai/api/v1/chat/completions"
     },
     "tools_toggle": {
         "message": "翻譯工具"
@@ -484,5 +409,14 @@
     },
     "player_tools_history": {
         "message": "翻譯與歷史"
+    },
+    "lang_none": {
+        "message": "關閉（停用雙語字幕）"
+    },
+    "error_insecure_api_url": {
+        "message": "自訂 API 網址必須使用 HTTPS（僅 localhost 允許 HTTP）。"
+    },
+    "error_host_permission_denied": {
+        "message": "需要授予主機權限才能連線至此自訂 API 端點。"
     }
 }

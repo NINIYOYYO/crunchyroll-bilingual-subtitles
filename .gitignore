@@ -20,3 +20,8 @@ Thumbs.db
 tmp/
 temp/
 *.tmp
+
+# Extension packaging and signing keys
+*.pem
+*.crx
+*.zip

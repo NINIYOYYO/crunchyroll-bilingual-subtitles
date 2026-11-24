@@ -1,10 +1,4 @@
 {
-    "effort_medium": {
-        "message": "中 (デフォルト自然推論)"
-    },
-    "toast_translation_missing": {
-        "message": "[翻訳なし]"
-    },
     "mode_fallback": {
         "message": "公式優先、AI フォールバック"
     },
@@ -18,13 +12,10 @@
         "message": "推論強度（オフで無料トークン節約・高速化）"
     },
     "lang_en_us": {
-        "message": "English (en-US)"
+        "message": "英語 (en-US)"
     },
     "lang_zh_cn": {
-        "message": "Simplified Chinese (zh-CN)"
-    },
-    "effort_low": {
-        "message": "低 (1文まで推論)"
+        "message": "簡体字中国語 (zh-CN)"
     },
     "mode_force_ai": {
         "message": "強制 AI 翻訳"
@@ -35,20 +26,11 @@
     "saving": {
         "message": "保存中..."
     },
-    "effort_high": {
-        "message": "高 (深い推論、低速)"
-    },
     "save_button": {
         "message": "翻訳設定を保存"
     },
     "target_language": {
         "message": "目標言語"
-    },
-    "toast_fetching": {
-        "message": "[地域翻訳を取得中...]"
-    },
-    "effort_ultra": {
-        "message": "超高 (極限推論、非常に低速)"
     },
     "concurrency_label": {
         "message": "同時リクエスト数"
@@ -56,26 +38,17 @@
     "model_label": {
         "message": "モデル名"
     },
-    "saved_refreshing": {
-        "message": "保存しました！更新中..."
-    },
-    "toast_ai_translating": {
-        "message": "[AI翻訳生成中...]"
-    },
     "extension_name": {
-        "message": "Crunchyroll AI バイリンガル字幕 Pro"
+        "message": "バイリンガル字幕 for Crunchyroll"
     },
     "lang_zh_hk": {
-        "message": "Traditional Chinese (zh-HK)"
+        "message": "繁体字中国語 (zh-HK)"
     },
     "engine_google": {
         "message": "Google 無料翻訳"
     },
     "api_key_label": {
         "message": "APIキー"
-    },
-    "effort_none": {
-        "message": "なし (高速応答、推論スキップ)"
     },
     "popup_title": {
         "message": "Crunchyroll バイリンガル字幕"
@@ -90,124 +63,115 @@
         "message": "翻訳モード"
     },
     "toast_parse_failed": {
-        "message": "Parse failed! No official subtitles, no backup for translation."
+        "message": "翻訳に使用できる字幕ソースがありません。"
     },
     "toast_no_official_subs": {
-        "message": "No official subtitles found, AI fallback disabled."
+        "message": "公式字幕が見つからず、AI 補完も無効になっています。"
     },
     "toast_loaded": {
         "message": "字幕の準備ができました。"
     },
-    "toast_connection_lost": {
-        "message": "[Connection lost]"
-    },
     "toast_api_error": {
-        "message": "Batch API error: "
+        "message": "翻訳 API エラー："
     },
     "toast_download_failed": {
-        "message": "Subtitle file download failed."
-    },
-    "toast_no_dialogue": {
-        "message": "No dialogue parsed!"
+        "message": "字幕ファイルのダウンロードに失敗しました。"
     },
     "font_color_label": {
-        "message": "Font Color"
+        "message": "文字色"
     },
     "bg_opacity_label": {
-        "message": "Background Opacity"
-    },
-    "reset_style_btn": {
-        "message": "Reset Style & Pos"
+        "message": "背景の不透明度"
     },
     "auto_repair_label": {
         "message": "字幕補填機能 (AIがセリフを省略した際の自動再取得)"
     },
     "lang_ja_jp": {
-        "message": "Japanese (ja-JP)"
+        "message": "日本語 (ja-JP)"
     },
     "lang_ko_kr": {
-        "message": "Korean (ko-KR)"
+        "message": "韓国語 (ko-KR)"
     },
     "lang_es_419": {
-        "message": "Spanish - LA (es-419)"
+        "message": "スペイン語・ラテンアメリカ (es-419)"
     },
     "lang_es_es": {
-        "message": "Spanish - ES (es-ES)"
+        "message": "スペイン語・スペイン (es-ES)"
     },
     "lang_pt_br": {
-        "message": "Portuguese - BR (pt-BR)"
+        "message": "ポルトガル語・ブラジル (pt-BR)"
     },
     "lang_fr_fr": {
-        "message": "French (fr-FR)"
+        "message": "フランス語 (fr-FR)"
     },
     "lang_de_de": {
-        "message": "German (de-DE)"
+        "message": "ドイツ語 (de-DE)"
     },
     "lang_it_it": {
-        "message": "Italian (it-IT)"
+        "message": "イタリア語 (it-IT)"
     },
     "lang_ru_ru": {
-        "message": "Russian (ru-RU)"
+        "message": "ロシア語 (ru-RU)"
     },
     "lang_tr_tr": {
-        "message": "Turkish (tr-TR)"
+        "message": "トルコ語 (tr-TR)"
     },
     "lang_hi_in": {
-        "message": "Hindi (hi-IN)"
+        "message": "ヒンディー語 (hi-IN)"
     },
     "lang_pl_pl": {
-        "message": "Polish (pl-PL)"
+        "message": "ポーランド語 (pl-PL)"
     },
     "lang_nl_nl": {
-        "message": "Dutch (nl-NL)"
+        "message": "オランダ語 (nl-NL)"
     },
     "lang_sv_se": {
-        "message": "Swedish (sv-SE)"
+        "message": "スウェーデン語 (sv-SE)"
     },
     "lang_fi_fi": {
-        "message": "Finnish (fi-FI)"
+        "message": "フィンランド語 (fi-FI)"
     },
     "lang_no_no": {
-        "message": "Norwegian (no-NO)"
+        "message": "ノルウェー語 (no-NO)"
     },
     "lang_da_dk": {
-        "message": "Danish (da-DK)"
+        "message": "デンマーク語 (da-DK)"
     },
     "lang_cs_cz": {
-        "message": "Czech (cs-CZ)"
+        "message": "チェコ語 (cs-CZ)"
     },
     "lang_hu_hu": {
-        "message": "Hungarian (hu-HU)"
+        "message": "ハンガリー語 (hu-HU)"
     },
     "lang_ro_ro": {
-        "message": "Romanian (ro-RO)"
+        "message": "ルーマニア語 (ro-RO)"
     },
     "lang_uk_ua": {
-        "message": "Ukrainian (uk-UA)"
+        "message": "ウクライナ語 (uk-UA)"
     },
     "lang_el_gr": {
-        "message": "Greek (el-GR)"
+        "message": "ギリシャ語 (el-GR)"
     },
     "lang_he_il": {
-        "message": "Hebrew (he-IL)"
+        "message": "ヘブライ語 (he-IL)"
     },
     "lang_tl_ph": {
-        "message": "Tagalog (tl-PH)"
+        "message": "タガログ語 (tl-PH)"
     },
     "lang_ar_sa": {
-        "message": "Arabic (ar-SA)"
+        "message": "アラビア語 (ar-SA)"
     },
     "lang_vi_vn": {
-        "message": "Vietnamese (vi-VN)"
+        "message": "ベトナム語 (vi-VN)"
     },
     "lang_th_th": {
-        "message": "Thai (th-TH)"
+        "message": "タイ語 (th-TH)"
     },
     "lang_id_id": {
-        "message": "Indonesian (id-ID)"
+        "message": "インドネシア語 (id-ID)"
     },
     "lang_ms_my": {
-        "message": "Malay (ms-MY)"
+        "message": "マレー語 (ms-MY)"
     },
     "rpm_limit_label": {
         "message": "RPM レート制限"
@@ -281,12 +245,6 @@
     "settings_load_failed": {
         "message": "設定を読み込めませんでした。この画面を開き直してください。"
     },
-    "settings_saved": {
-        "message": "翻訳設定を保存しました。"
-    },
-    "saved_reload_failed": {
-        "message": "設定は保存されましたが、ページを再読み込みできませんでした。"
-    },
     "style_close": {
         "message": "字幕設定を閉じる"
     },
@@ -320,41 +278,8 @@
     "extension_reload_required": {
         "message": "拡張機能が更新されました。ページを再読み込みしてください。"
     },
-    "log_max_retries_failed": {
-        "message": "再試行回数の上限に達しました"
-    },
-    "log_model_no_json": {
-        "message": "モデルが有効な JSON オブジェクトを返しませんでした"
-    },
-    "log_critical_error": {
-        "message": "重大な HTTP エラー"
-    },
-    "log_google_translation_failed": {
-        "message": "Google 翻訳に失敗しました。再試行中"
-    },
-    "log_retry_attempt": {
-        "message": "試行"
-    },
-    "log_batch_translation_failed": {
-        "message": "一括翻訳に失敗しました"
-    },
-    "log_subtitle_data": {
-        "message": "字幕データ"
-    },
-    "log_json_parse_failed": {
-        "message": "モデルの応答を解析できませんでした"
-    },
-    "log_network_interceptor_loaded": {
-        "message": "ネットワーク監視を読み込みました"
-    },
-    "model_placeholder": {
-        "message": "nvidia/nemotron-3-super-120b-a12b:free"
-    },
     "api_key_placeholder": {
         "message": "sk-or-v1-..."
-    },
-    "api_url_placeholder": {
-        "message": "https://openrouter.ai/api/v1/chat/completions"
     },
     "tools_toggle": {
         "message": "翻訳ツール"
@@ -484,5 +409,14 @@
     },
     "player_tools_history": {
         "message": "翻訳と履歴"
+    },
+    "lang_none": {
+        "message": "オフ（二言語字幕を無効にする）"
+    },
+    "error_insecure_api_url": {
+        "message": "カスタム API URL には HTTPS を使用してください（HTTP は localhost のみ許可されます）。"
+    },
+    "error_host_permission_denied": {
+        "message": "このカスタム API エンドポイントに接続するにはホスト権限が必要です。"
     }
 }

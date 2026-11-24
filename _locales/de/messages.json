@@ -1,10 +1,4 @@
 {
-    "effort_medium": {
-        "message": "Mittel (Standardmäßiges natürliches Reasoning)"
-    },
-    "toast_translation_missing": {
-        "message": "[Übersetzung fehlt]"
-    },
     "mode_fallback": {
         "message": "Offiziell zuerst, KI-Fallback"
     },
@@ -18,13 +12,10 @@
         "message": "Reasoning-Aufwand (aus für weniger Token & mehr Tempo)"
     },
     "lang_en_us": {
-        "message": "English (en-US)"
+        "message": "Englisch (en-US)"
     },
     "lang_zh_cn": {
-        "message": "Simplified Chinese (zh-CN)"
-    },
-    "effort_low": {
-        "message": "Niedrig (Reasoning auf einen Satz begrenzen)"
+        "message": "Chinesisch (vereinfacht) (zh-CN)"
     },
     "mode_force_ai": {
         "message": "KI-Übersetzung erzwingen"
@@ -35,20 +26,11 @@
     "saving": {
         "message": "Speichern..."
     },
-    "effort_high": {
-        "message": "Hoch (Tiefes Reasoning, langsamer)"
-    },
     "save_button": {
         "message": "Übersetzungseinstellungen speichern"
     },
     "target_language": {
         "message": "Zielsprache"
-    },
-    "toast_fetching": {
-        "message": "[Regionale Übersetzung wird abgerufen...]"
-    },
-    "effort_ultra": {
-        "message": "Ultra (Extremes Reasoning, sehr langsam)"
     },
     "concurrency_label": {
         "message": "Gleichzeitige Anfragen"
@@ -56,26 +38,17 @@
     "model_label": {
         "message": "Modellname"
     },
-    "saved_refreshing": {
-        "message": "Gespeichert! Aktualisiere..."
-    },
-    "toast_ai_translating": {
-        "message": "[KI-Übersetzung läuft...]"
-    },
     "extension_name": {
-        "message": "CrunchyrollKI Bilinguale Untertitel Pro"
+        "message": "Zweisprachige Untertitel für Crunchyroll"
     },
     "lang_zh_hk": {
-        "message": "Traditional Chinese (zh-HK)"
+        "message": "Chinesisch (traditionell) (zh-HK)"
     },
     "engine_google": {
         "message": "Google Kostenlose Übersetzung"
     },
     "api_key_label": {
         "message": "API-Schlüssel"
-    },
-    "effort_none": {
-        "message": "Kein (Blitzantwort, Reasoning überspringen)"
     },
     "popup_title": {
         "message": "Crunchyroll Bilinguale Untertitel"
@@ -90,124 +63,115 @@
         "message": "Übersetzungsmodus"
     },
     "toast_parse_failed": {
-        "message": "Parse failed! No official subtitles, no backup for translation."
+        "message": "Keine Untertitelquelle für die Übersetzung verfügbar."
     },
     "toast_no_official_subs": {
-        "message": "No official subtitles found, AI fallback disabled."
+        "message": "Keine offiziellen Untertitel gefunden; KI-Fallback ist deaktiviert."
     },
     "toast_loaded": {
         "message": "Untertitel bereit."
     },
-    "toast_connection_lost": {
-        "message": "[Connection lost]"
-    },
     "toast_api_error": {
-        "message": "Batch API error: "
+        "message": "Übersetzungs-API-Fehler: "
     },
     "toast_download_failed": {
-        "message": "Subtitle file download failed."
-    },
-    "toast_no_dialogue": {
-        "message": "No dialogue parsed!"
+        "message": "Herunterladen der Untertiteldatei fehlgeschlagen."
     },
     "font_color_label": {
-        "message": "Font Color"
+        "message": "Schriftfarbe"
     },
     "bg_opacity_label": {
-        "message": "Background Opacity"
-    },
-    "reset_style_btn": {
-        "message": "Reset Style & Pos"
+        "message": "Hintergrund-Deckkraft"
     },
     "auto_repair_label": {
         "message": "Untertitel-Autoreparatur (Automatische Korrektur bei fehlenden Zeilen)"
     },
     "lang_ja_jp": {
-        "message": "Japanese (ja-JP)"
+        "message": "Japanisch (ja-JP)"
     },
     "lang_ko_kr": {
-        "message": "Korean (ko-KR)"
+        "message": "Koreanisch (ko-KR)"
     },
     "lang_es_419": {
-        "message": "Spanish - LA (es-419)"
+        "message": "Spanisch - Lateinamerika (es-419)"
     },
     "lang_es_es": {
-        "message": "Spanish - ES (es-ES)"
+        "message": "Spanisch - Spanien (es-ES)"
     },
     "lang_pt_br": {
-        "message": "Portuguese - BR (pt-BR)"
+        "message": "Portugiesisch - Brasilien (pt-BR)"
     },
     "lang_fr_fr": {
-        "message": "French (fr-FR)"
+        "message": "Französisch (fr-FR)"
     },
     "lang_de_de": {
-        "message": "German (de-DE)"
+        "message": "Deutsch (de-DE)"
     },
     "lang_it_it": {
-        "message": "Italian (it-IT)"
+        "message": "Italienisch (it-IT)"
     },
     "lang_ru_ru": {
-        "message": "Russian (ru-RU)"
+        "message": "Russisch (ru-RU)"
     },
     "lang_tr_tr": {
-        "message": "Turkish (tr-TR)"
+        "message": "Türkisch (tr-TR)"
     },
     "lang_hi_in": {
         "message": "Hindi (hi-IN)"
     },
     "lang_pl_pl": {
-        "message": "Polish (pl-PL)"
+        "message": "Polnisch (pl-PL)"
     },
     "lang_nl_nl": {
-        "message": "Dutch (nl-NL)"
+        "message": "Niederländisch (nl-NL)"
     },
     "lang_sv_se": {
-        "message": "Swedish (sv-SE)"
+        "message": "Schwedisch (sv-SE)"
     },
     "lang_fi_fi": {
-        "message": "Finnish (fi-FI)"
+        "message": "Finnisch (fi-FI)"
     },
     "lang_no_no": {
-        "message": "Norwegian (no-NO)"
+        "message": "Norwegisch (no-NO)"
     },
     "lang_da_dk": {
-        "message": "Danish (da-DK)"
+        "message": "Dänisch (da-DK)"
     },
     "lang_cs_cz": {
-        "message": "Czech (cs-CZ)"
+        "message": "Tschechisch (cs-CZ)"
     },
     "lang_hu_hu": {
-        "message": "Hungarian (hu-HU)"
+        "message": "Ungarisch (hu-HU)"
     },
     "lang_ro_ro": {
-        "message": "Romanian (ro-RO)"
+        "message": "Rumänisch (ro-RO)"
     },
     "lang_uk_ua": {
-        "message": "Ukrainian (uk-UA)"
+        "message": "Ukrainisch (uk-UA)"
     },
     "lang_el_gr": {
-        "message": "Greek (el-GR)"
+        "message": "Griechisch (el-GR)"
     },
     "lang_he_il": {
-        "message": "Hebrew (he-IL)"
+        "message": "Hebräisch (he-IL)"
     },
     "lang_tl_ph": {
         "message": "Tagalog (tl-PH)"
     },
     "lang_ar_sa": {
-        "message": "Arabic (ar-SA)"
+        "message": "Arabisch (ar-SA)"
     },
     "lang_vi_vn": {
-        "message": "Vietnamese (vi-VN)"
+        "message": "Vietnamesisch (vi-VN)"
     },
     "lang_th_th": {
-        "message": "Thai (th-TH)"
+        "message": "Thailändisch (th-TH)"
     },
     "lang_id_id": {
-        "message": "Indonesian (id-ID)"
+        "message": "Indonesisch (id-ID)"
     },
     "lang_ms_my": {
-        "message": "Malay (ms-MY)"
+        "message": "Malaiisch (ms-MY)"
     },
     "rpm_limit_label": {
         "message": "RPM-Ratenbegrenzung"
@@ -281,12 +245,6 @@
     "settings_load_failed": {
         "message": "Einstellungen konnten nicht geladen werden. Dieses Fenster erneut öffnen."
     },
-    "settings_saved": {
-        "message": "Übersetzungseinstellungen gespeichert."
-    },
-    "saved_reload_failed": {
-        "message": "Einstellungen gespeichert, aber Neuladen fehlgeschlagen."
-    },
     "style_close": {
         "message": "Untertiteleinstellungen schließen"
     },
@@ -320,41 +278,8 @@
     "extension_reload_required": {
         "message": "Erweiterung aktualisiert. Zum Fortfahren die Seite neu laden."
     },
-    "log_max_retries_failed": {
-        "message": "Maximale Wiederholungsanzahl erreicht"
-    },
-    "log_model_no_json": {
-        "message": "Das Modell hat kein gültiges JSON-Objekt zurückgegeben"
-    },
-    "log_critical_error": {
-        "message": "Kritischer HTTP-Fehler"
-    },
-    "log_google_translation_failed": {
-        "message": "Google-Übersetzung fehlgeschlagen; neuer Versuch"
-    },
-    "log_retry_attempt": {
-        "message": "Versuch"
-    },
-    "log_batch_translation_failed": {
-        "message": "Stapelübersetzung fehlgeschlagen"
-    },
-    "log_subtitle_data": {
-        "message": "Untertiteldaten"
-    },
-    "log_json_parse_failed": {
-        "message": "Modellantwort konnte nicht ausgewertet werden"
-    },
-    "log_network_interceptor_loaded": {
-        "message": "Netzwerküberwachung geladen"
-    },
-    "model_placeholder": {
-        "message": "nvidia/nemotron-3-super-120b-a12b:free"
-    },
     "api_key_placeholder": {
         "message": "sk-or-v1-..."
-    },
-    "api_url_placeholder": {
-        "message": "https://openrouter.ai/api/v1/chat/completions"
     },
     "tools_toggle": {
         "message": "Übersetzungswerkzeuge"
@@ -484,5 +409,14 @@
     },
     "player_tools_history": {
         "message": "Übersetzung und Verlauf"
+    },
+    "lang_none": {
+        "message": "Aus (Zweisprachige Untertitel deaktivieren)"
+    },
+    "error_insecure_api_url": {
+        "message": "Benutzerdefinierte API-URL muss HTTPS verwenden (HTTP ist nur für localhost zulässig)."
+    },
+    "error_host_permission_denied": {
+        "message": "Host-Berechtigung erforderlich, um diesen benutzerdefinierten API-Endpunkt zu verbinden."
     }
 }
