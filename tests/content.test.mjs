@@ -1115,14 +1115,16 @@ test('readTrack routes webvtt and srt formats to parseVTT and blocks untrusted s
     await flush();
     assert.equal(fetched.length, 0);
 
-    // Untrusted subtitle URLs must be blocked.
+    // Dangerous or private subtitle URLs must be blocked.
     for (const badUrl of [
         'http://v.vrv.co/sub.vtt',
-        'https://evil.example/sub.vtt',
         'javascript:alert(1)',
         'data:text/vtt,WEBVTT',
         'file:///etc/passwd',
-        'https://127.0.0.1/sub.vtt'
+        'https://127.0.0.1/sub.vtt',
+        'https://localhost/sub.vtt',
+        'https://intranet/sub.vtt',
+        'https://user:pass@v.vrv.co/sub.vtt'
     ]) {
         await h.context.initDualSubs(
             { url: 'https://www.crunchyroll.com/playback/v3/A/play', data: { subtitles: { 'en-US': { url: badUrl, format: 'vtt' } } } },
@@ -1131,12 +1133,18 @@ test('readTrack routes webvtt and srt formats to parseVTT and blocks untrusted s
     }
     assert.equal(fetched.length, 0);
 
-    // Trusted CDN HTTPS SRT/WebVTT URLs succeed.
-    await h.context.initDualSubs(
-        { url: 'https://www.crunchyroll.com/playback/v3/A/play', data: { subtitles: { 'en-US': { url: 'https://v.vrv.co/evs3/sub.srt', format: 'srt' } } } },
-        h.settings({ transMode: 'force_ai' })
-    );
-    assert.equal(fetched.length, 1);
+    // Public HTTPS subtitle CDN URLs (including rotating Crunchyroll/Sony/regional CDNs) succeed.
+    for (const cdnUrl of [
+        'https://v.vrv.co/evs3/sub.srt',
+        'https://static.crunchyrollcdn.com/assets/sub.srt',
+        'https://dl.playstation.net/cr/sub.srt'
+    ]) {
+        await h.context.initDualSubs(
+            { url: 'https://www.crunchyroll.com/playback/v3/A/play', data: { subtitles: { 'en-US': { url: cdnUrl, format: 'srt' } } } },
+            h.settings({ transMode: 'force_ai' })
+        );
+    }
+    assert.equal(fetched.length, 3);
     assert.equal(h.messages[0].message.lines[0].text, 'SRT line');
 });
 

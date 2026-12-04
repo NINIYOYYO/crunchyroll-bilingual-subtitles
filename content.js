@@ -11,17 +11,6 @@ const FALLBACK_OVERLAP_RATIO = 0.45;
 const MAX_RETRY_ATTEMPTS = 2;
 const FAILURE_EXPIRY_GRACE_SECONDS = 2;
 const PLAYBACK_GUID_PATTERN = /\/(?:playback\/)?(v\d+\/manifest|v\d+)\/([^/?]+)(?=\/|\?|$)/;
-const TRUSTED_SUBTITLE_DOMAINS = Object.freeze([
-    'crunchyroll.com',
-    'crunchyrollsvc.com',
-    'vrv.co',
-    'akamaized.net',
-    'cloudfront.net',
-    'fastly.net',
-    'llnwd.net',
-    'edgesuite.net',
-    'storage.googleapis.com'
-]);
 const SIMPLIFIED_CHINESE_LOCALES = new Set(['zh-cn', 'zh-hans', 'zh-sg']);
 const TRADITIONAL_CHINESE_LOCALES = new Set(['zh-tw', 'zh-hk', 'zh-hant', 'zh-mo']);
 
@@ -98,7 +87,8 @@ function matchesDomain(hostname, domain) {
  */
 function isPrivateOrIpHost(hostname) {
     if (!hostname) return true;
-    if (hostname === 'localhost' || hostname.endsWith('.local') || hostname.endsWith('.internal')) return true;
+    if (hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.endsWith('.local') || hostname.endsWith('.internal')) return true;
+    if (!hostname.includes('.')) return true;
     if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname)) return true;
     if (hostname.includes(':') || hostname.startsWith('[')) return true;
     return false;
@@ -126,10 +116,14 @@ function isTrustedCrunchyrollUrl(rawUrl) {
 }
 
 /**
- * Validate that a subtitle track URL uses HTTPS on an allowlisted Crunchyroll/CDN domain.
+ * Validate that a subtitle track URL uses HTTPS on a public non-IP host without credentials.
+ *
+ * Crunchyroll serves subtitle assets from multiple rotating third-party CDNs across regions,
+ * so hardcoding a static CDN domain list causes false download failures while manifest origin
+ * verification is already enforced by isTrustedCrunchyrollUrl.
  *
  * @param {string} rawUrl - Subtitle resource URL.
- * @returns {boolean} True when trusted for fetching.
+ * @returns {boolean} True when safe to fetch.
  */
 function isTrustedSubtitleUrl(rawUrl) {
     if (typeof rawUrl !== 'string' || !rawUrl.trim()) return false;
@@ -140,7 +134,7 @@ function isTrustedSubtitleUrl(rawUrl) {
         if (parsed.username || parsed.password) return false;
         const host = parsed.hostname.toLowerCase();
         if (isPrivateOrIpHost(host)) return false;
-        return TRUSTED_SUBTITLE_DOMAINS.some(domain => matchesDomain(host, domain));
+        return true;
     } catch (_) {
         return false;
     }
@@ -859,7 +853,7 @@ async function initDualSubs(detail, settings, session = activeEpisodeSession) {
     const readTrack = async track => {
         if (!track || !track.url) return [];
         if (!isTrustedSubtitleUrl(track.url)) {
-            throw new Error('Blocked untrusted subtitle URL');
+            throw new Error(`Blocked untrusted subtitle URL: ${track.url}`);
         }
         if (!downloads.has(track.url)) downloads.set(track.url, (async () => {
             const text = await fetchSessionResource(session, track.url, {}, 'text');
@@ -922,9 +916,12 @@ async function initDualSubs(detail, settings, session = activeEpisodeSession) {
             renderSubtitlesOnVideo(parsedSubs, missing.length > 0, settings, session, { preserveTools: official.length > 0 });
         }
         showToast(safeGetMessage('toast_loaded', 'Subtitles ready.'), false);
-    } catch (_) {
+    } catch (error) {
         if (isCurrentSession(session)) {
             session.manifestState = 'failed';
+            console.warn('[CR Bilingual Subtitles] Subtitle download failed:', error?.message || error, {
+                trackUrl: session.trackUrl || ''
+            });
             showToast(safeGetMessage('toast_download_failed', 'Subtitle file download failed.'));
         }
     }
